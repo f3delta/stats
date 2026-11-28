@@ -12,8 +12,8 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=22">
-<link rel="stylesheet" href="charts.css?v=22">
+<link rel="stylesheet" href="site.css?v=23">
+<link rel="stylesheet" href="charts.css?v=23">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -59,6 +59,9 @@
 table.t th .info{margin-left:2px;vertical-align:-4px}
 .tpct b{display:inline-flex;align-items:center;gap:4px}
 .tpct b .info{font-family:var(--body)}
+/* Card header with a button on the right (Region tables › Export list) */
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-head .more{margin-left:auto}
 /* Export dialog */
 .xp{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0;width:min(560px,calc(100vw - 32px));box-shadow:0 16px 40px rgba(10,20,40,.25)}
 .xp::backdrop{background:rgba(10,15,25,.45)}
@@ -205,10 +208,10 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   </div>
 
   <section class="panel" id="tables">
-    <h2>Region tables<span id="tblInfo"></span></h2>
+    <div class="card-head"><h2>Region tables<span id="tblInfo"></span></h2><button type="button" class="more" id="tblExport" hidden>Export list</button></div>
     <div class="ttabs" id="tblTabs" role="tablist" aria-label="Region tables"></div>
     <p class="sub" id="tblSub" style="margin:0"></p>
-    <div class="tools"><input type="search" id="tblSearch" placeholder="Find a PAX" aria-label="Find a PAX in the table"><span class="filters" id="tblFilters" role="group" aria-label="Show these PAX"></span><span class="source" id="tblCount"></span><button type="button" class="more" id="tblExport" hidden>Export list</button></div>
+    <div class="tools"><input type="search" id="tblSearch" placeholder="Find a PAX" aria-label="Find a PAX in the table"><span class="filters" id="tblFilters" role="group" aria-label="Show these PAX"></span><span class="source" id="tblCount"></span></div>
     <div class="tbl-wrap"><table class="t" id="tbl"></table></div>
     <button class="more" id="tblMore" type="button"></button>
   </section>
@@ -230,10 +233,10 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=22"></script>
-<script src="config.js?v=22"></script>
-<script src="data.js?v=22"></script>
-<script src="site.js?v=22"></script>
-<script src="vault.js?v=22"></script>
+<script src="site-config.js?v=23"></script>
+<script src="config.js?v=23"></script>
+<script src="data.js?v=23"></script>
+<script src="site.js?v=23"></script>
+<script src="vault.js?v=23"></script>
 </body>
 </html>
