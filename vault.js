@@ -292,7 +292,7 @@ function boards(){
 // ---- Region tables: All PAX, Kotter, Q Kotter, Q Source, AOs (as on the F3 South Fork tools)
 const KOTTER_FROM = 14, Q_KOTTER_FROM = 30, KOTTER_TO = 364, TABLE_ROWS = 50;
 const todayT = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())/DAY };   // Kotter "days since" counts to today
-const TBL = {tab:"pax", q:"", all:false, sort:{pax:{key:"posts",dir:-1}, kotter:{key:"days",dir:1}, qkotter:{key:"days",dir:1}, qsource:{key:"posts",dir:-1}, aos:{key:"aos",dir:-1}}};
+const TBL = {tab:"pax", q:"", all:false, sort:{pax:{key:"posts",dir:-1}, kotter:{key:"days",dir:-1}, qkotter:{key:"days",dir:-1}, qsource:{key:"posts",dir:-1}, aos:{key:"aos",dir:-1}}};
 const dateCell = t => t == null ? "–" : `${dOf(t).getUTCMonth()+1}/${dOf(t).getUTCDate()}/${String(dOf(t).getUTCFullYear()).slice(2)}`;
 function allTimeStats(){
   const m = new Map();
@@ -358,12 +358,19 @@ function towerOf(p){
 }
 const towerRule = () => `${fmt(G.posts)} posts, every challenge site ${G.siteVisits} times, ${G.qs} Qs, ${G.qsourceQs} Q Source Q${G.qsourceQs===1?"":"s"}, ${G.qsource} Q Source posts and ${G.events} qualifying 1st F event${G.events===1?"":"s"} in ${G.year}`;
 const towerMissing = () => [!QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
+// What Tower % means; with a PAX's numbers when given
+function towerPctTip(t){
+  const sites = challengeSites().length, total = G.posts + sites + G.qs + G.qsource + G.qsourceQs + G.events;
+  let txt = `Tower % = progress on all six goals combined.\nEach goal counts up to its target (extra doesn't carry over), then everything done is divided by everything required: ${fmt(G.posts)} posts + ${sites} sites + ${G.qs} Qs + ${G.qsource} Q Source + ${G.qsourceQs} Q Source Q + ${G.events} 1st F event = ${fmt(total)}.`;
+  if (t){ const done = t.parts.reduce((s,x) => s + Math.min(x.value, x.goal), 0); txt += `\nThis PAX: ${t.parts.map(x => `${fmt(Math.min(x.value,x.goal))}`).join(" + ")} = ${fmt(done)} of ${fmt(total)} = ${Math.floor(done/total*100)}%.` }
+  return txt + "\n100% means every goal is met.";
+}
 const pbar = v => `<span class="pbar"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></span>`;
 function towerPanel(p){
   const t = towerOf(p), sites = challengeSites();
   $("towerTitle").textContent = `Tower Challenge ${G.year}`;
   $("towerSub").textContent = `The Tower Challenge is ${towerRule()}. Progress = everything done so far (each goal capped) ÷ everything required.` + (towerMissing().length ? ` Not available yet: ${towerMissing().join("; ")}.` : "");
-  $("towerPct").innerHTML = `<b>${Math.floor(t.pct)}%</b>${pbar(t.pct)}${t.pct >= 100 ? `<span class="done">Complete</span>` : ""}`;
+  $("towerPct").innerHTML = `<b>${Math.floor(t.pct)}%${infoTip(towerPctTip(t), "Tower %")}</b>${pbar(t.pct)}${t.pct >= 100 ? `<span class="done">Complete</span>` : ""}`;
   $("towerParts").innerHTML = t.parts.map(x => `<div class="tp${x.ratio >= 1 ? " ok" : ""}"><span class="lab">${x.label}</span>${pbar(x.ratio*100)}<span class="val"><b>${fmt(x.value)}</b> / ${fmt(x.goal)}</span></div>`).join("");
   $("towerSites").innerHTML = sites.map(a => `<span class="site${t.visits[a] >= G.siteVisits ? " ok" : ""}" data-tip="${esc(a)}\n${t.visits[a]} of ${G.siteVisits} visits in ${G.year}">${esc(a)} <b>${t.visits[a]}</b></span>`).join("");
   $("towerEvents").innerHTML = TOWER ? (t.attended.length ? `Events: ${t.attended.map(esc).join(", ")}` : "No qualifying 1st F events recorded yet.") : "";
@@ -373,22 +380,40 @@ TABLES.tower = {label:"Tower Challenge", cols:[["name","Name"],["pct","Tower %"]
   info: () => `Tower % = everything done (each goal capped at its target) ÷ everything required, e.g. ${fmt(G.posts)} posts + ${challengeSites().length} sites + ${G.qs} Qs + ${G.qsource} Q Source + ${G.qsourceQs} + ${G.events}. All Sites ${G.siteVisits}x = challenge sites (Challenge = Y on ${CONFIG.tabs.sites}) visited ${G.siteVisits}+ times. Q Source posts/Qs come from the QSource columns; 1st F events from the ${CONFIG.tabs.tower} tab. Goals are set in site-config.js.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   rows(){ const names = new Set([...PAX].filter(([,l]) => l.some(w => w.y === G.year)).map(([p]) => p));
     return [...names].map(p => ({name:p, ...towerOf(p)})) },
+  tips: {pct: () => towerPctTip()},
   cell: {pct: v => `<span class="pcell">${pbar(v)}${Math.floor(v)}%</span>`}};
 TBL.sort.tower = {key:"pct", dir:-1};
 
 function drawTabs(){
   $("tblTabs").innerHTML = Object.entries(TABLES).map(([k,t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k===TBL.tab}">${t.label}</button>`).join("");
 }
+// Name filters (unchecked = hidden), remembered in this browser
+const NAME_FILTERS = [
+  ["downrange", "Include downrange", n => /\([^)]*\)/.test(n.replace(/\((?:\s*2\.0\s*|\s*retired\s*)\)/gi, "")), "PAX with a region in parentheses, e.g. Raid (Delta)"],
+  ["v2", "Include 2.0s", n => /\(\s*2\.0\s*\)/.test(n), "PAX marked (2.0)"],
+  ["retired", "Include retired", n => /\(\s*retired\s*\)/i.test(n), "PAX marked (Retired)"]
+];
+let SHOW = {downrange:false, v2:false, retired:false};
+try { SHOW = {...SHOW, ...(JSON.parse(localStorage.getItem("vault-filters")) || {})} } catch(e) {}
+const nameShown = n => NAME_FILTERS.every(([k,,test]) => SHOW[k] || !test(n));
+$("tblFilters").innerHTML = NAME_FILTERS.map(([k,label,,tip]) => `<label class="chk" title="${tip}"><input type="checkbox" data-f="${k}"${SHOW[k] ? " checked" : ""}>${label}</label>`).join("");
+$("tblFilters").addEventListener("change", e => {
+  const k = e.target.dataset.f; if (!k) return;
+  SHOW[k] = e.target.checked;
+  try { localStorage.setItem("vault-filters", JSON.stringify(SHOW)) } catch(err) {}
+  regionTable();
+});
+
 function regionTable(){
   drawTabs();
   const T = TABLES[TBL.tab], st = TBL.sort[TBL.tab], q = TBL.q.trim().toLowerCase();
   $("tblSub").textContent = T.sub();
   $("tblInfo").innerHTML = infoTip(T.info(), T.label);
-  let rows = T.rows().filter(r => !q || r.name.toLowerCase().includes(q));
+  let rows = T.rows().filter(r => nameShown(r.name) && (!q || r.name.toLowerCase().includes(q)));
   rows.sort((a,b) => { const x = a[st.key], y = b[st.key]; return (typeof x === "string" ? x.localeCompare(y) : (x ?? -1e9) - (y ?? -1e9)) * st.dir || b.posts - a.posts || a.name.localeCompare(b.name) });
   const shown = TBL.all || q ? rows : rows.slice(0, TABLE_ROWS);
-  $("tbl").innerHTML = `<thead><tr>${T.cols.map(([k,l]) => `<th${st.key===k ? ` aria-sort="${st.dir>0?"ascending":"descending"}"` : ""}><button type="button" data-sort="${k}">${l}</button></th>`).join("")}</tr></thead><tbody>${
-    shown.length ? shown.map(r => `<tr>${T.cols.map(([k]) => k === "name" ? `<td class="name">${nameBtn(r.name)}</td>` : `<td>${T.cell[k] ? T.cell[k](r[k]) : fmt(r[k])}</td>`).join("")}</tr>`).join("")
+  $("tbl").innerHTML = `<thead><tr>${T.cols.map(([k,l]) => `<th${st.key===k ? ` aria-sort="${st.dir>0?"ascending":"descending"}"` : ""}><button type="button" data-sort="${k}">${l}</button>${T.tips && T.tips[k] ? infoTip(T.tips[k](), l) : ""}</th>`).join("")}</tr></thead><tbody>${
+    shown.length ? shown.map(r => `<tr>${T.cols.map(([k]) => k === "name" ? `<td class="name">${nameBtn(r.name)}</td>` : `<td${TBL.tab === "tower" && k === "pct" ? ` data-tip="${esc(r.name)}\n${esc(towerPctTip(r))}"` : ""}>${T.cell[k] ? T.cell[k](r[k]) : fmt(r[k])}</td>`).join("")}</tr>`).join("")
     : `<tr><td class="empty" colspan="${T.cols.length}">${QSOURCE || TBL.tab !== "qsource" ? "No PAX here." : "Needs the live sheet."}</td></tr>`}</tbody>`;
   $("tblMore").hidden = !!q || rows.length <= TABLE_ROWS;
   $("tblMore").textContent = TBL.all ? `Show the first ${TABLE_ROWS}` : `Show all ${fmt(rows.length)}`;

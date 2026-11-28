@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.13.0 (build 21) - 2026-11-28
+
+- PAX Vault region tables: new checkboxes **Include downrange** (names with a region in parentheses, e.g. Raid (Delta)), **Include 2.0s** and **Include retired**. All unchecked by default, so those PAX are hidden; your choice is remembered in this browser.
+- Kotter and Q Kotter now sort by Days Since, longest first.
+- Tower % explained: an ⓘ on the Tower % column and on the profile panel shows the formula, and hovering a PAX's % shows their own numbers (e.g. 150 + 15 + 15 + 20 + 1 + 1 = 202 of 203 = 99%).
+- Fix: the sort arrow no longer repeats after an ⓘ in a sorted column header.
+
 ## v1.12.1 (build 20) - 2026-11-28
 
 - Hovering a table row now highlights the whole row for easier reading: Insights (AOs, PAX), PAX Vault (workouts and all region tables) and the Heatmap (AO name, average and empty weeks). Works in light and dark mode, and when tabbing through a row with the keyboard.

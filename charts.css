@@ -49,8 +49,8 @@ table.t th:first-child,table.t td:first-child,table.t th.l{text-align:left}
 table.t th button{all:unset;cursor:pointer}
 table.t th button:hover{color:var(--ink)}
 table.t th button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-table.t th[aria-sort] button::after{content:" ▼";font-size:9px}
-table.t th[aria-sort="ascending"] button::after{content:" ▲"}
+table.t th[aria-sort] button[data-sort]::after{content:" ▼";font-size:9px}
+table.t th[aria-sort="ascending"] button[data-sort]::after{content:" ▲"}
 table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.t td.name{font-weight:600;white-space:normal;min-width:120px}
 table.t td.name small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
