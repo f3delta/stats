@@ -66,7 +66,7 @@ footer.foot .notes.version{text-align:center}
 .theme button[aria-checked="true"]{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .theme button[aria-checked="true"] svg{color:var(--ideal)}
 .theme button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.notes{font-size:13px;color:var(--muted);margin:0;max-width:75ch}
+.notes{font-size:13px;color:var(--muted);margin:0;max-width:none}
 /* Page tabs: same pill shape as the theme switch */
 .tabs{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);justify-self:start}
 .tabs a{display:inline-flex;align-items:center;gap:7px;padding:6px 16px;border-radius:999px;font:600 14px var(--body);color:var(--muted);text-decoration:none}

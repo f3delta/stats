@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.14.2 (build 24) - 2026-11-28
+
+- Footnotes now span the full width of the page content (lined up with the tables and cards above) instead of stopping at about 75 characters, on every page.
+
 ## v1.14.1 (build 23) - 2026-11-28
 
 - PAX Vault: the Export list button now sits at the top right of the Region tables card (still shown only on the Kotter and Q Kotter tabs).
