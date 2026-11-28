@@ -12,7 +12,7 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=19">
+<link rel="stylesheet" href="site.css?v=20">
 <style>
 /* Layout: one row per AO grouped by day of week, one column per Mon–Sun week of the chosen month */
 .legend{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -40,6 +40,10 @@ td.c button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 td.c .n{font-family:var(--display);font-size:22px;font-weight:700;line-height:1}
 td.c .d{font-family:var(--mono);font-size:10px;opacity:.75;line-height:1}
 td.c.none{height:46px;border-radius:5px;background:repeating-linear-gradient(45deg,transparent 0 5px,var(--line) 5px 6px);opacity:.6}
+/* Row highlight: the AO name and average shade, and cells without a workout tint, across the hovered row */
+#grid tbody tr:not(.grp):hover td.ao,#grid tbody tr:not(.grp):hover td.avg,#grid tbody tr:not(.grp):focus-within td.ao,#grid tbody tr:not(.grp):focus-within td.avg{background:var(--row-hover);box-shadow:4px 0 0 var(--row-hover)}
+#grid tbody tr:not(.grp):hover td.c.none{opacity:1;background-color:var(--row-hover)}
+td.ao,td.avg{border-radius:5px}
 td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px;white-space:nowrap}
 @media (max-width:600px){
   .grid-wrap{border-radius:6px}
@@ -93,10 +97,10 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=19"></script>
-<script src="config.js?v=19"></script>
-<script src="data.js?v=19"></script>
-<script src="site.js?v=19"></script>
+<script src="site-config.js?v=20"></script>
+<script src="config.js?v=20"></script>
+<script src="data.js?v=20"></script>
+<script src="site.js?v=20"></script>
 <script>
 let WORKOUTS=[]; // {y,m,d,ao,q,pax[],n}
 
