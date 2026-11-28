@@ -1,7 +1,9 @@
-// PAX Vault: one PAX's full record (posts, Qs, streaks, milestones, calendar,
-// favorite AOs, buddies, Q history, workout log) plus region leaderboards.
-// Uses only the configured workout data (date, AO, PAX, post, Q, FNG) and
-// Roster (date joined, region) columns; Sites only to drop Q-Source-only AOs.
+// PAX Vault: one PAX's full record (posts, Qs, Post %, streaks, milestones,
+// calendar, favorite AOs, buddies, special events, Q history, workout log),
+// region leaderboards, and region tables (All PAX, Kotter, Q Kotter, Q Source, AOs).
+// Uses only the configured workout data (date, AO, PAX, post, Q, FNG, QSource,
+// Q QSource) and Roster (date joined, region) columns; Sites only to drop
+// Q-Source-only AOs. Period: all time, a year (2026) or a month (2026-11).
 
 const DAY = 864e5;
 const DOW_ORDER = [1,2,3,4,5,6,0];
@@ -10,7 +12,7 @@ const POST_MILESTONES = [1,25,50,100,150,200,250,300,400,500,750,1000,1500,2000]
 const Q_MILESTONES = [1,10,25,50,100,200];
 const LOG_ROWS = 25, BOARD_ROWS = 10;
 
-let WORKOUTS = [], SITES = sitesFromSnapshot(), ROSTER = null;
+let WORKOUTS = [], SITES = sitesFromSnapshot(), ROSTER = null, QSOURCE = null;
 let PAX = new Map();          // name -> [workouts], all time, oldest first
 let SCOPE = "all", WHO = null, logAll = false;
 
@@ -25,17 +27,43 @@ const ymd = (y,m,d) => Date.UTC(y,m,d)/DAY;
 const W = (f) => colsUsed("master", f);
 
 // ---- Data ------------------------------------------------------------------
+let DAYS = [], DAY_IX = new Map();   // every date with at least one workout in the region
 function prep(){
+  QSOURCE = WORKOUTS.qsource || null;
+  if (QSOURCE) QSOURCE.forEach(r => r.t = Date.UTC(r.y, r.m-1, r.d)/DAY);
   WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly);
   WORKOUTS.forEach(w => { w.t = Date.UTC(w.y, w.m-1, w.d)/DAY; w.dow = dOf(w.t).getUTCDay() });
   WORKOUTS.sort((a,b) => a.t-b.t || a.ao.localeCompare(b.ao));
   PAX = new Map();
   for (const w of WORKOUTS) for (const p of w.pax){ if (!PAX.has(p)) PAX.set(p, []); PAX.get(p).push(w) }
+  DAYS = [...new Set(WORKOUTS.map(w => w.t))]; DAY_IX = new Map(DAYS.map((t,i) => [t,i]));
 }
 const lastT = () => WORKOUTS[WORKOUTS.length-1].t;
 const years = () => [...new Set(WORKOUTS.map(w => w.y))].sort((a,b) => b-a);
-const inScope = w => SCOPE === "all" || w.y === +SCOPE;
-const scopeLabel = () => SCOPE === "all" ? "all time" : SCOPE;
+const months = () => [...new Set(WORKOUTS.map(w => `${w.y}-${String(w.m).padStart(2,"0")}`))].sort().reverse();
+const validScope = s => s === "all" || years().includes(+s) || months().includes(s);
+function scopeRange(){                       // {a,b} day numbers for the period
+  if (SCOPE === "all") return {a:WORKOUTS[0].t, b:lastT()};
+  const [y, m] = SCOPE.split("-").map(Number);
+  return m ? {a:ymd(y,m-1,1), b:ymd(y,m,0)} : {a:ymd(y,0,1), b:ymd(y,11,31)};
+}
+const inScope = w => { const r = scopeRange(); return w.t >= r.a && w.t <= r.b };
+const scopeLabel = () => { if (SCOPE === "all") return "all time"; const [y, m] = SCOPE.split("-").map(Number); return m ? `${MON[m-1]} ${y}` : String(y) };
+
+// Daily streak: consecutive region workout days (days with no workout anywhere don't break it)
+function dailyStreak(list){
+  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)))].sort((a,b) => a-b);
+  let best = 0, end = null, run = 0, prev = null;
+  for (const i of ix){ run = prev != null && i - prev === 1 ? run + 1 : 1; if (run > best){ best = run; end = i } prev = i }
+  return {best, start: end != null ? DAYS[end - best + 1] : null, end: end != null ? DAYS[end] : null};
+}
+// Post %: posts ÷ region workout days from the PAX's first post (or the period start) to the period end
+function postPct(all, list){
+  if (!list.length) return 0;
+  const r = scopeRange(), from = Math.max(all[0].t, r.a), to = Math.min(r.b, lastT());
+  const days = DAYS.filter(t => t >= from && t <= to).length;
+  return days ? Math.min(100, list.length / days * 100) : 0;
+}
 
 function streaks(list){                       // list of workouts, oldest first
   const weeks = [...new Set(list.map(w => weekOf(w.t)))].sort((a,b) => a-b);
@@ -72,6 +100,12 @@ $("find").addEventListener("change", () => {
 });
 $("find").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("find").dispatchEvent(new Event("change")) } });
 function drawScope(){
+  const ms = months(), sel = $("month");
+  if (sel.dataset.keys !== ms.join()){
+    sel.innerHTML = `<option value="">Month…</option>` + ms.map(k => { const [y,m] = k.split("-").map(Number); return `<option value="${k}">${MON[m-1]} ${y}</option>` }).join("");
+    sel.dataset.keys = ms.join();
+  }
+  sel.value = /-/.test(SCOPE) ? SCOPE : ""; sel.classList.toggle("on", /-/.test(SCOPE));
   const opts = [["all","All time"], ...years().map(y => [String(y), String(y)])], el = $("scope");
   if (el.dataset.keys !== opts.map(o => o[0]).join()){        // only rebuild when the list of years changes
     el.innerHTML = opts.map(([k,l]) => `<button type="button" data-k="${k}">${l}</button>`).join("");
@@ -80,6 +114,7 @@ function drawScope(){
   el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === SCOPE));
 }
 $("scope").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; SCOPE = b.dataset.k; logAll = false; saveState(); render() });
+$("month").addEventListener("change", () => { SCOPE = $("month").value || "all"; logAll = false; saveState(); render() });
 document.addEventListener("click", e => { const b = e.target.closest("button.namebtn[data-pax]"); if (b) choose(b.dataset.pax) });
 
 function saveState(){
@@ -91,7 +126,7 @@ function loadState(){
   const h = new URLSearchParams(location.hash.slice(1));
   let st = {who:h.get("pax"), scope:h.get("y")};
   if (!st.who && !st.scope) try { st = JSON.parse(localStorage.getItem("vault")) || {} } catch(e) { st = {} }
-  SCOPE = st.scope && years().includes(+st.scope) ? String(st.scope) : "all";
+  SCOPE = st.scope && validScope(String(st.scope)) ? String(st.scope) : "all";
   WHO = st.who && PAX.has(st.who) ? st.who : null;
   if (WHO) $("find").value = WHO;
 }
@@ -103,6 +138,7 @@ function render(){
   $("profile").hidden = !WHO; $("prompt").hidden = !!WHO;
   if (WHO) profile(WHO);
   boards();
+  regionTable();
 }
 
 const nameBtn = n => `<button type="button" class="namebtn" data-pax="${esc(n)}">${esc(n)}</button>`;
@@ -122,6 +158,7 @@ function profile(p){
   const fngW = all.find(w => w.fng && w.fng.includes(p));
   const qList = list.filter(w => isQ(w, p));
   const st = streaks(all.filter(inScope));
+  const ds = dailyStreak(list), pct = postPct(all, list);
   const stAll = streaks(all);
 
   // header
@@ -138,7 +175,7 @@ function profile(p){
   const counts = new Map(); WORKOUTS.filter(inScope).forEach(w => w.pax.forEach(x => counts.set(x, (counts.get(x)||0) + 1)));
   const rank = list.length ? 1 + [...counts.values()].filter(c => c > list.length).length : null;
   const end = lastT(), first = list.length ? list[0].t : null, lastPost = list.length ? list[list.length-1].t : null;
-  const weeksSpan = first != null ? Math.max(1, Math.round(((SCOPE === "all" ? end : Math.min(end, ymd(+SCOPE,11,31))) - weekOf(first))/7) + 1) : 0;
+  const weeksSpan = first != null ? Math.max(1, Math.round((Math.min(end, scopeRange().b) - weekOf(first))/7) + 1) : 0;
   const avgSize = list.length ? list.reduce((s,w) => s+w.n, 0)/list.length : 0;
   const D = W(["date","ao","pax","post"]);
   const cards = [
@@ -146,15 +183,17 @@ function profile(p){
     ["Q's", fmt(qList.length), list.length ? `${Math.round(qList.length/list.length*100)}% of posts` : "", `Workouts this PAX led.\nCalc: workouts where this PAX has ${CONFIG.cols.master.q} = 1 (co-Qs count for each Q).\nData: ${W(["date","ao","pax","post","q"])}`],
     ["AOs Visited", fmt(Object.keys(aoCount).length), home ? `most at ${home[0]}` : "", `Different AOs this PAX posted at.\nCalc: count of distinct AO names among their workouts.\nData: ${D}`],
     ["Posts per Week", weeksSpan ? (list.length/weeksSpan).toFixed(2) : "0", weeksSpan ? `over ${fmt(weeksSpan)} weeks` : "", `How often this PAX posts.\nCalc: posts ÷ weeks from their first post in ${scopeLabel()} to the end of the period.\nData: ${D}`],
-    ["Longest Streak", `${st.best} wk${st.best===1?"":"s"}`, st.best ? `${short(st.bestStart)} – ${long(st.bestEnd+6)}` : "", `Most consecutive Monday–Sunday weeks with at least one post, in ${scopeLabel()}.\nData: ${D}`],
-    ["Current Streak", `${stAll.current} wk${stAll.current===1?"":"s"}`, `as of ${long(end)}`, `Consecutive weeks with a post, counting back from the latest week in the data (or the week before). Always all time.\nData: ${D}`],
+    ["Post %", `${Math.round(pct)}%`, `of region workout days`, `How often this PAX posts on days the region has a workout.\nCalc: posts ÷ days with at least one workout in the region, from their first post (or the start of ${scopeLabel()}) to the end of the period. Matches Post % on the F3 South Fork tools.\nData: ${D}`],
+    ["Daily Streak", `${ds.best} day${ds.best===1?"":"s"}`, ds.best ? `${short(ds.start)} – ${long(ds.end)}` : "", `Longest run of consecutive region workout days with a post, in ${scopeLabel()}. Days with no workout anywhere in the region don't break it. Matches Daily Streak on the F3 South Fork tools.\nData: ${D}`],
+    ["Longest Weekly Streak", `${st.best} wk${st.best===1?"":"s"}`, st.best ? `${short(st.bestStart)} – ${long(st.bestEnd+6)}` : "", `Most consecutive Monday–Sunday weeks with at least one post, in ${scopeLabel()}.\nData: ${D}`],
+    ["Current Weekly Streak", `${stAll.current} wk${stAll.current===1?"":"s"}`, `as of ${long(end)}`, `Consecutive weeks with a post, counting back from the latest week in the data (or the week before). Always all time.\nData: ${D}`],
     ["Last Post", lastPost != null ? short(lastPost) : "–", lastPost != null ? `${fmt(end - lastPost)} day${end - lastPost === 1 ? "" : "s"} before the latest workout` : "", `Most recent workout this PAX posted at in ${scopeLabel()}.\nData: ${D}`],
     ["Avg Workout Size", avgSize.toFixed(1), "PAX at their workouts", `Average number of PAX at the workouts this PAX attended.\nCalc: sum of PAX at their workouts ÷ their posts.\nData: ${D}`]
   ];
   $("cards").innerHTML = cards.map(([l,v,n,t]) => `<div class="kpi"><span class="lab">${l}${infoTip(t, l)}</span><b>${v}</b><span class="note">${esc(n) || "&nbsp;"}</span></div>`).join("");
 
   calendar(p, all);
-  months(p, list);
+  monthChart(p, list);
   hbars($("aos"), Object.entries(aoCount).sort((a,b) => b[1]-a[1]).slice(0, 10).map(([name,posts]) => ({name, posts, qs:qList.filter(w => w.ao === name).length})),
     r => r.posts, r => `<b>${r.posts}</b>${r.qs ? ` · ${r.qs} Q` : ""}`);
   hbars($("dow"), DOW_ORDER.map(d => ({name:DOW_FULL[d], posts:list.filter(w => w.dow === d).length})).filter(r => r.posts),
@@ -166,13 +205,14 @@ function profile(p){
   $("qSub").textContent = qList.length ? `${qList.length} Q${qList.length===1?"":"s"} in ${scopeLabel()}, newest first, with PAX count.` : `No Qs in ${scopeLabel()}.`;
   $("qList").innerHTML = qList.slice().reverse().map(w => `<li><span>${esc(w.ao)}${w.qs.length > 1 ? ` <small style="color:var(--muted)">· with ${esc(w.qs.filter(x => x !== p).join(", "))}</small>` : ""}</span><span>${long(w.t)} · ${w.n} PAX</span></li>`).join("");
   $("qList").style.cssText = qList.length > 12 ? "max-height:440px;overflow:auto" : "";
+  events(p, list);
   log(p, list);
 }
 
 function calendar(p, all){
   let a, b;
-  if (SCOPE === "all"){ b = lastT(); a = b - 364 } else { a = ymd(+SCOPE,0,1); b = ymd(+SCOPE,11,31) }
-  $("calSub").textContent = SCOPE === "all" ? `The 52 weeks up to ${long(lastT())}. Hover or tap a day for the workout.` : `Every day of ${SCOPE}. Hover or tap a day for the workout.`;
+  if (SCOPE === "all"){ b = lastT(); a = b - 364 } else ({a, b} = scopeRange());
+  $("calSub").textContent = SCOPE === "all" ? `The 52 weeks up to ${long(lastT())}. Hover or tap a day for the workout.` : `Every day of ${scopeLabel()}. Hover or tap a day for the workout.`;
   const byDay = new Map(); all.forEach(w => { if (w.t >= a && w.t <= b){ if (!byDay.has(w.t)) byDay.set(w.t, []); byDay.get(w.t).push(w) } });
   let h = "", lastMonth = -1;
   for (let wk = weekOf(a); wk <= b; wk += 7){
@@ -191,9 +231,10 @@ function calendar(p, all){
   const wrap = $("cal").parentElement; wrap.scrollLeft = wrap.scrollWidth;   // show the latest weeks first on small screens
 }
 
-function months(p, list){
+function monthChart(p, list){
   if (!list.length){ $("months").innerHTML = ""; $("monthsX").innerHTML = ""; return }
-  const a = dOf(list[0].t), b = SCOPE === "all" ? dOf(lastT()) : dOf(ymd(+SCOPE,11,31)), start = SCOPE === "all" ? a : dOf(ymd(+SCOPE,0,1));
+  const yr = SCOPE === "all" ? null : +SCOPE.slice(0,4);       // a month shows its whole year
+  const a = dOf(list[0].t), b = yr ? dOf(ymd(yr,11,31)) : dOf(lastT()), start = yr ? dOf(ymd(yr,0,1)) : a;
   const rows = [];
   for (let y = start.getUTCFullYear(), m = start.getUTCMonth(); y*12+m <= b.getUTCFullYear()*12+b.getUTCMonth(); m === 11 ? (y++, m = 0) : m++){
     const ws = list.filter(w => w.y === y && w.m === m+1);
@@ -218,6 +259,13 @@ function milestones(p, all){
   $("ms").innerHTML = out.map(m => `<li class="${m.done ? "done" : "next"}"><span>${m.text}</span><span>${m.done ? `${esc(m.where)} · ${long(m.t)}` : `next · ${m.where}`}</span></li>`).join("") || `<li><span class="empty">No posts yet.</span></li>`;
 }
 
+// Special events: AOs whose name starts with a year (e.g. "2026 Holla Turkey Bowl")
+function events(p, list){
+  const ev = list.filter(w => /^\d{4}\b/.test(w.ao)).reverse();
+  $("evSub").textContent = ev.length ? `${ev.length} special event${ev.length===1?"":"s"} in ${scopeLabel()}, newest first.` : `No special events in ${scopeLabel()}.`;
+  $("events").innerHTML = ev.map(w => `<li><span>${esc(w.ao)}${isQ(w,p) ? ` <small style="color:var(--muted)">· Q</small>` : ""}</span><span>${long(w.t)} · ${w.n} PAX</span></li>`).join("");
+}
+
 function log(p, list){
   const rows = list.slice().reverse(), shown = logAll ? rows : rows.slice(0, LOG_ROWS);
   $("log").innerHTML = `<thead><tr><th>Date</th><th class="l">AO</th><th>PAX</th><th class="l">Q</th></tr></thead><tbody>${shown.map(w =>
@@ -239,6 +287,74 @@ function boards(){
   $("bStreak").innerHTML = li(top(st), "weeks");
 }
 
+// ---- Region tables: All PAX, Kotter, Q Kotter, Q Source, AOs (as on the F3 South Fork tools)
+const KOTTER_FROM = 14, Q_KOTTER_FROM = 30, KOTTER_TO = 364, TABLE_ROWS = 50;
+const todayT = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())/DAY };   // Kotter "days since" counts to today
+const TBL = {tab:"pax", q:"", all:false, sort:{pax:{key:"posts",dir:-1}, kotter:{key:"days",dir:1}, qkotter:{key:"days",dir:1}, qsource:{key:"posts",dir:-1}, aos:{key:"aos",dir:-1}}};
+const dateCell = t => t == null ? "–" : `${dOf(t).getUTCMonth()+1}/${dOf(t).getUTCDate()}/${String(dOf(t).getUTCFullYear()).slice(2)}`;
+function allTimeStats(){
+  const m = new Map();
+  for (const [p, l] of PAX){ const qs = l.filter(w => isQ(w, p)); m.set(p, {posts:l.length, q:qs.length, last:l[l.length-1].t, lastQ: qs.length ? qs[qs.length-1].t : null, first:l[0].t}) }
+  return m;
+}
+const TABLES = {
+  pax: {label:"All PAX", cols:[["name","Name"],["posts","Posts"],["q","Q"],["first","1st Post"],["pct","Post %"],["streak","Daily Streak"],["ratio","Q Ratio"]],
+    sub: () => `Every PAX who posted in ${scopeLabel()}. 1st Post is all time.`,
+    info: () => `Posts and Qs in the period; 1st Post = first post on record; Post % = posts ÷ region workout days since their first post (or the period start); Daily Streak = longest run of consecutive region workout days with a post; Q Ratio = Qs ÷ posts.\nData: ${W(["date","ao","pax","post","q"])}`,
+    rows(){ const out = [];
+      for (const [p, all] of PAX){ const l = all.filter(inScope); if (!l.length) continue; const q = l.filter(w => isQ(w,p)).length;
+        out.push({name:p, posts:l.length, q, first:all[0].t, pct:postPct(all, l), streak:dailyStreak(l).best, ratio: q/l.length*100}) }
+      return out },
+    cell: {first:dateCell, pct:v => Math.round(v)+"%", ratio:v => Math.round(v)+"%"}},
+  kotter: {label:"Kotter", cols:[["name","Name"],["posts","Posts"],["q","Q"],["last","Last Post"],["days","Days Since"]],
+    sub: () => `PAX whose last post was ${KOTTER_FROM} to ${KOTTER_TO} days ago (as of today, ${long(todayT())}). All-time counts; not affected by the period. Worth a call.`,
+    info: () => `PAX who haven't posted in ${KOTTER_FROM}+ days (up to a year), with all-time posts and Qs. Days Since counts back from today.\nData: ${W(["date","pax","post","q"])}`,
+    rows(){ const end = todayT(); return [...allTimeStats()].map(([p,r]) => ({name:p, ...r, days:end - r.last})).filter(r => r.days >= KOTTER_FROM && r.days <= KOTTER_TO) },
+    cell: {last:dateCell}},
+  qkotter: {label:"Q Kotter", cols:[["name","Name"],["posts","Posts"],["q","Q"],["lastQ","Last Q"],["last","Last Post"],["days","Days Since"]],
+    sub: () => `PAX who have Q'd, but not for ${Q_KOTTER_FROM} to ${KOTTER_TO} days (as of today, ${long(todayT())}). Days Since is since their last Q. Not affected by the period.`,
+    info: () => `PAX with at least one Q whose last Q was ${Q_KOTTER_FROM}+ days ago (up to a year, counted to today), with all-time posts and Qs and their last post.\nData: ${W(["date","pax","post","q"])}`,
+    rows(){ const end = todayT(); return [...allTimeStats()].filter(([,r]) => r.lastQ != null).map(([p,r]) => ({name:p, ...r, days:end - r.lastQ})).filter(r => r.days >= Q_KOTTER_FROM && r.days <= KOTTER_TO) },
+    cell: {last:dateCell, lastQ:dateCell}},
+  qsource: {label:"Q Source", cols:[["name","Name"],["posts","Posts"],["q","Q"]],
+    sub: () => QSOURCE ? (QSOURCE.length ? `Q-Source attendance in ${scopeLabel()} (since ${long(Math.min(...QSOURCE.map(r => r.t)))} overall).` : "No Q-Source rows in the sheet.") : "Needs the live sheet: the built-in copy has no Q-Source columns.",
+    info: () => `Q-Source sessions, which aren't counted as workouts anywhere else. Posts = rows with ${CONFIG.cols.master.qsource} = 1; Q = rows with ${CONFIG.cols.master.qqsource} = 1. One per PAX per date.\nData: ${W(["date","pax","qsource","qqsource"])}`,
+    rows(){ if (!QSOURCE) return []; const r0 = scopeRange(), m = new Map();
+      for (const r of QSOURCE){ if (r.t < r0.a || r.t > r0.b) continue; if (!m.has(r.pax)) m.set(r.pax, {posts:new Set(), q:new Set()}); const x = m.get(r.pax); if (r.post) x.posts.add(r.t); if (r.q) x.q.add(r.t) }
+      return [...m].map(([p,x]) => ({name:p, posts:x.posts.size, q:x.q.size})) },
+    cell: {}},
+  aos: {label:"AOs", cols:[["name","Name"],["posts","Posts"],["aos","AOs Posted"],["aoPct","AO Percent"]],
+    sub: () => { const n = new Set(WORKOUTS.filter(inScope).map(w => w.ao)).size; return `How many different AOs each PAX posted at in ${scopeLabel()}, out of ${n} AO${n===1?"":"s"} that met.` },
+    info: () => `AOs Posted = different AOs a PAX posted at in the period. AO Percent = AOs Posted ÷ AOs with at least one workout in the period. Tip: pick a month for the "this month's AOs" view.\nData: ${W(["date","ao","pax","post"])}`,
+    rows(){ const ws = WORKOUTS.filter(inScope), total = new Set(ws.map(w => w.ao)).size, m = new Map();
+      ws.forEach(w => w.pax.forEach(p => { if (!m.has(p)) m.set(p, {posts:0, aos:new Set()}); const x = m.get(p); x.posts++; x.aos.add(w.ao) }));
+      return [...m].map(([p,x]) => ({name:p, posts:x.posts, aos:x.aos.size, aoPct: total ? x.aos.size/total*100 : 0})) },
+    cell: {aoPct:v => Math.round(v)+"%"}}
+};
+function drawTabs(){
+  $("tblTabs").innerHTML = Object.entries(TABLES).map(([k,t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k===TBL.tab}">${t.label}</button>`).join("");
+}
+function regionTable(){
+  drawTabs();
+  const T = TABLES[TBL.tab], st = TBL.sort[TBL.tab], q = TBL.q.trim().toLowerCase();
+  $("tblSub").textContent = T.sub();
+  $("tblInfo").innerHTML = infoTip(T.info(), T.label);
+  let rows = T.rows().filter(r => !q || r.name.toLowerCase().includes(q));
+  rows.sort((a,b) => { const x = a[st.key], y = b[st.key]; return (typeof x === "string" ? x.localeCompare(y) : (x ?? -1e9) - (y ?? -1e9)) * st.dir || b.posts - a.posts || a.name.localeCompare(b.name) });
+  const shown = TBL.all || q ? rows : rows.slice(0, TABLE_ROWS);
+  $("tbl").innerHTML = `<thead><tr>${T.cols.map(([k,l]) => `<th${st.key===k ? ` aria-sort="${st.dir>0?"ascending":"descending"}"` : ""}><button type="button" data-sort="${k}">${l}</button></th>`).join("")}</tr></thead><tbody>${
+    shown.length ? shown.map(r => `<tr>${T.cols.map(([k]) => k === "name" ? `<td class="name">${nameBtn(r.name)}</td>` : `<td>${T.cell[k] ? T.cell[k](r[k]) : fmt(r[k])}</td>`).join("")}</tr>`).join("")
+    : `<tr><td class="empty" colspan="${T.cols.length}">${QSOURCE || TBL.tab !== "qsource" ? "No PAX here." : "Needs the live sheet."}</td></tr>`}</tbody>`;
+  $("tblMore").hidden = !!q || rows.length <= TABLE_ROWS;
+  $("tblMore").textContent = TBL.all ? `Show the first ${TABLE_ROWS}` : `Show all ${fmt(rows.length)}`;
+  $("tblCount").textContent = `${fmt(rows.length)} PAX`;
+}
+$("tblTabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b) return; TBL.tab = b.dataset.tab; TBL.all = false; regionTable() });
+$("tblTabs").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const ks = Object.keys(TABLES), i = ks.indexOf(TBL.tab); TBL.tab = ks[(i + (e.key === "ArrowRight" ? 1 : ks.length - 1)) % ks.length]; TBL.all = false; regionTable(); $("tblTabs").querySelector('[aria-selected="true"]').focus(); e.preventDefault() });
+$("tbl").addEventListener("click", e => { const b = e.target.closest("button[data-sort]"); if (!b) return; const st = TBL.sort[TBL.tab], k = b.dataset.sort; if (st.key === k) st.dir *= -1; else { st.key = k; st.dir = k === "name" ? 1 : -1 } regionTable() });
+$("tblSearch").addEventListener("input", () => { TBL.q = $("tblSearch").value; regionTable() });
+$("tblMore").addEventListener("click", () => { TBL.all = !TBL.all; regionTable() });
+
 const BOARD_INFO = {
   bPosts: () => `PAX with the most posts in the selected period.\nData: ${W(["date","ao","pax","post"])}`,
   bQs: () => `PAX who Q'd the most workouts in the selected period (co-Qs count for each).\nData: ${W(["date","ao","pax","post","q"])}`,
@@ -250,6 +366,7 @@ const BOARD_INFO = {
   buddies: () => `Calc: for every workout this PAX posted at, count the other PAX there; top 10 with the share of this PAX's workouts they shared.\nData: ${W(["date","ao","pax","post"])}`,
   ms: () => `Post milestones (1st, 25, 50, 100, …) and Q milestones (1st, 10, 25, …) from all of this PAX's data, with the AO and date each was reached, plus the next one to go.\nData: ${W(["date","ao","pax","post","q"])}`,
   qs: () => `Workouts this PAX led in the period, with co-Qs and PAX count.\nData: ${W(["date","ao","pax","post","q"])}`,
+  events: () => `Workouts at special events (AO names that start with a year, e.g. "2026 Holla Turkey Bowl") this PAX posted at in the period.\nData: ${W(["date","ao","pax","post","q"])}`,
   log: () => `Every workout this PAX posted at in the period: date, AO, PAX count and the Q.\nData: ${W(["date","ao","pax","post","q"])}`
 };
 function drawInfo(){ document.querySelectorAll("[data-info]").forEach(el => el.innerHTML = infoTip(BOARD_INFO[el.dataset.info](), el.dataset.what)) }
@@ -258,8 +375,8 @@ function drawInfo(){ document.querySelectorAll("[data-info]").forEach(el => el.i
 const src = $("source");
 function start(){
   drawInfo();
-  if (!WORKOUTS.length){ document.querySelectorAll(".three, #prompt").forEach(el => el.hidden = true); return }
-  document.querySelectorAll(".three").forEach(el => el.hidden = false);
+  if (!WORKOUTS.length){ document.querySelectorAll(".three, #prompt, #tables").forEach(el => el.hidden = true); return }
+  document.querySelectorAll(".three, #tables").forEach(el => el.hidden = false);
   fillPicker(); render();
 }
 WORKOUTS = fromSnapshot(); prep(); if (WORKOUTS.length) loadState(); start();
@@ -271,7 +388,7 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(R
   if (m.status === "fulfilled") try { const l = fromRows(m.value); if (l.length) live = l; else why = "no workouts found" } catch(e) { why = e.message }
   const keep = {who:WHO, scope:SCOPE};
   WORKOUTS = live || fromSnapshot(); prep();
-  if (WORKOUTS.length){ if (keep.who || keep.scope !== "all"){ WHO = PAX.has(keep.who) ? keep.who : null; SCOPE = years().includes(+keep.scope) ? keep.scope : "all" } else loadState() }
+  if (WORKOUTS.length){ if (keep.who || keep.scope !== "all"){ WHO = PAX.has(keep.who) ? keep.who : null; SCOPE = validScope(keep.scope) ? keep.scope : "all" } else loadState() }
   start();
   src.textContent = live ? `Live from the Google Sheet · ${new Date().toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}`
     : WORKOUTS.length ? `Showing snapshot from ${SNAPSHOT_DATE} (couldn't reach the sheet)` : `Couldn't read the sheet: ${why}. See Settings.`;

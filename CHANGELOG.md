@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.11.0 (build 18) - 2026-11-28
+
+- PAX Vault: added what the Data Studio PAX Vault and the F3 South Fork tools show, keeping everything already there. New **Month** filter next to All time and the years. New cards **Post %** and **Daily Streak** (weekly streak cards renamed to say "Weekly"). New **Special events** list. New **Region tables** with tabs: All PAX (posts, Q, 1st post, Post %, Daily Streak, Q ratio), Kotter, Q Kotter, Q Source and AOs, each searchable and sortable, with names that open that PAX's vault. Checked against the South Fork site with live data: the numbers match.
+- Q-Source rows (QSource / Q QSource columns) are now kept for the Q Source table; they still don't count as workouts anywhere.
+
 ## v1.10.0 (build 17) - 2026-11-28
 
 - New **PAX Vault** page (tab between Insights and Settings): find any PAX (or tap a leaderboard name) and pick All time or a year to see their profile (home AO, region, join and FNG dates), cards (posts with rank, Q's, AOs visited, posts per week, longest and current streak, last post, average workout size), an attendance calendar, posts per month, favorite AOs, weekdays, workout buddies, milestones, Q history and a full workout log, plus leaderboards for most posts, most Qs and longest streaks. Every card and chart has an ⓘ explanation. Uses only the approved sheet columns.

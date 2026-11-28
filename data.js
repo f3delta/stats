@@ -34,15 +34,20 @@ function parseDate(s){
 function isOne(v){return String(v||"").trim()==="1"||String(v||"").trim()==="1.0"}
 // Find configured headers (case-insensitive); returns {field: index or -1}
 function headerIndex(row, cols){const hdr=row.map(h=>String(h).trim().toLowerCase()),out={};for(const [f,name] of Object.entries(cols))out[f]=hdr.indexOf(String(name).trim().toLowerCase());return out}
-// Workout data -> one record per AO + date: {y,m,d,ao,q,qs[],pax[],n,fng[]}
+// Workout data -> one record per AO + date: {y,m,d,ao,q,qs[],pax[],n,fng[]}; the array also carries .qsource
 function fromRows(rows){
   const C=CONFIG.cols.master,I=headerIndex(rows[0],C);
   const missing=["date","ao","pax","post"].filter(f=>I[f]<0);
   if(missing.length)throw new Error(`${CONFIG.tabs.master}: column not found: ${missing.map(f=>C[f]).join(", ")}`);
-  const map=new Map();
+  const map=new Map(),qsource=[];
   for(const r of rows.slice(1)){
+    const qs=I.qsource>=0&&isOne(r[I.qsource]),qq=I.qqsource>=0&&isOne(r[I.qqsource]);
+    if(qs||qq){ // Q-Source rows are left out of workouts, but kept for the Q Source leaderboard
+      const dt=parseDate(r[I.date]),pax=(r[I.pax]||"").trim();
+      if(dt&&dt.y<2090&&pax)qsource.push({...dt,ao:(r[I.ao]||"").trim(),pax,post:qs,q:qq});
+      continue;
+    }
     if(!isOne(r[I.post]))continue;
-    if((I.qsource>=0&&isOne(r[I.qsource]))||(I.qqsource>=0&&isOne(r[I.qqsource])))continue; // Q-Source rows are left out
     const dt=parseDate(r[I.date]);if(!dt||dt.y>2090)continue;
     const ao=(r[I.ao]||"").trim(),pax=(r[I.pax]||"").trim();
     if(!ao||!pax||/site closed/i.test(pax)||/^q-?source$/i.test(ao))continue;
@@ -53,7 +58,9 @@ function fromRows(rows){
     if(I.fng>=0&&isOne(r[I.fng]))w.fng.add(pax);
   }
   const hasFng=I.fng>=0;
-  return [...map.values()].map(w=>{const qs=[...w.qs].sort();return{y:w.y,m:w.m,d:w.d,ao:w.ao,q:qs.join(", "),qs,pax:[...w.set].sort(),n:w.set.size,fng:hasFng?[...w.fng]:null}});
+  const out=[...map.values()].map(w=>{const qs=[...w.qs].sort();return{y:w.y,m:w.m,d:w.d,ao:w.ao,q:qs.join(", "),qs,pax:[...w.set].sort(),n:w.set.size,fng:hasFng?[...w.fng]:null}});
+  out.qsource=I.qsource>=0||I.qqsource>=0?qsource:null; // Q-Source posts/Qs: [{y,m,d,ao,pax,post,q}]
+  return out;
 }
 // The snapshot has no FNG column, so fng is null (unknown) there.
 function fromSnapshot(){

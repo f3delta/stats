@@ -12,8 +12,8 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=17">
-<link rel="stylesheet" href="charts.css?v=17">
+<link rel="stylesheet" href="site.css?v=18">
+<link rel="stylesheet" href="charts.css?v=18">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -24,6 +24,15 @@
 .scope button:hover{color:var(--ink)}
 .scope button[aria-pressed="true"]{background:var(--h4);color:var(--t4)}
 .scope button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.month{font:600 14px var(--body);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer}
+.month.on{color:var(--t4);background:var(--h4);border-color:var(--h4)}
+.month:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ttabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);justify-self:start}
+.ttabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;font:600 14px var(--body);color:var(--muted)}
+.ttabs button:hover{color:var(--ink)}
+.ttabs button[aria-selected="true"]{background:var(--h4);color:var(--t4)}
+.ttabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#tbl td.name{min-width:140px}
 .find-err{font-size:13px;color:var(--bad);min-height:1em;margin:-12px 0 0}
 .who{display:grid;gap:4px}
 .who h2{font-size:38px!important}
@@ -60,13 +69,14 @@
     <a class="brand" href="https://f3sactown.com/" aria-label="F3 SacTown home"><img src="icons/icon-192.png" alt="F3 SacTown logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand>F3 SacTown</span> · Workout data</div>
     <h1>PAX Vault</h1>
-    <p class="lede">Every PAX's record in one place: posts, Qs, streaks, milestones, favorite AOs and who they post with. Find a PAX, or tap a name on the leaderboards.</p>
+    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, favorite AOs, special events and who they post with. Find a PAX, or tap any name on the leaderboards and region tables. Pick all time, a year or a month.</p>
   </header>
 
   <div class="finder">
     <input type="search" id="find" list="paxList" placeholder="Find a PAX" aria-label="Find a PAX" autocomplete="off">
     <datalist id="paxList"></datalist>
     <div class="scope" id="scope" role="group" aria-label="Time period"></div>
+    <select class="month" id="month" aria-label="Month"></select>
   </div>
   <p class="find-err" id="findErr" aria-live="polite"></p>
   <span class="source" id="source" style="margin-top:-12px">Loading…</span>
@@ -125,6 +135,12 @@
       </div>
 
       <section class="panel">
+        <h2>Special events<span data-info="events" data-what="Special events"></span></h2>
+        <p class="sub" id="evSub"></p>
+        <ul class="list" id="events"></ul>
+      </section>
+
+      <section class="panel">
         <h2>Workouts<span data-info="log" data-what="Workouts"></span></h2>
         <p class="sub">Newest first.</p>
         <div class="tbl-wrap"><table class="t" id="log"></table></div>
@@ -142,14 +158,23 @@
     <section class="panel"><h2>Longest streaks<span data-info="bStreak" data-what="Longest streaks"></span></h2><ul class="list" id="bStreak"></ul></section>
   </div>
 
-  <p class="notes">Counts follow the same rules as the heatmap: only rows marked as a post count, Q-Source rows are left out, and a PAX listed twice at the same workout counts once. Streaks are consecutive Monday–Sunday weeks with at least one post. Tap any ⓘ for the exact columns and calculation.</p>
+  <section class="panel" id="tables">
+    <h2>Region tables<span id="tblInfo"></span></h2>
+    <div class="ttabs" id="tblTabs" role="tablist" aria-label="Region tables"></div>
+    <p class="sub" id="tblSub" style="margin:0"></p>
+    <div class="tools"><input type="search" id="tblSearch" placeholder="Find a PAX" aria-label="Find a PAX in the table"><span class="source" id="tblCount"></span></div>
+    <div class="tbl-wrap"><table class="t" id="tbl"></table></div>
+    <button class="more" id="tblMore" type="button"></button>
+  </section>
+
+  <p class="notes">Counts follow the same rules as the heatmap: only rows marked as a post count, Q-Source rows are left out, and a PAX listed twice at the same workout counts once. Weekly streaks are consecutive Monday–Sunday weeks with at least one post; daily streaks are consecutive days the region held a workout. Post %, Daily Streak, Kotter, Q Kotter, Q Source and AOs follow the definitions used on the F3 South Fork tools. Tap any ⓘ for the exact columns and calculation.</p>
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=17"></script>
-<script src="config.js?v=17"></script>
-<script src="data.js?v=17"></script>
-<script src="site.js?v=17"></script>
-<script src="vault.js?v=17"></script>
+<script src="site-config.js?v=18"></script>
+<script src="config.js?v=18"></script>
+<script src="data.js?v=18"></script>
+<script src="site.js?v=18"></script>
+<script src="vault.js?v=18"></script>
 </body>
 </html>
