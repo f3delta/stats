@@ -29,16 +29,17 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 
 ## PAX Vault
 
-`vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one on the leaderboards) and pick All time or a year:
+`vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one on the leaderboards or region tables) and pick All time, a year or a month:
 
 - Profile: home AO, region and join date (Roster), FNG AO and date (FNG column), first post.
-- Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, longest and current weekly streak, last post, average workout size.
+- Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), Daily Streak (consecutive region workout days with a post), longest and current weekly streak, last post, average workout size.
 - Attendance calendar (one square per day, Q days ringed in gold), posts per month, favorite AOs, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
-- Q history and a full workout log.
+- Special events (AO names starting with a year), Q history and a full workout log.
 - Vault leaderboards: most posts, most Qs, longest streaks.
+- Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns) and **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs").
 
-Link straight to a PAX with `vault.html#pax=Name` (add `&y=2026` for a year).
+Link straight to a PAX with `vault.html#pax=Name` (add `&y=2026` for a year or `&y=2026-11` for a month).
 
 ## Settings page
 
