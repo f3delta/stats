@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.14.0 (build 22) - 2026-11-28
+
+- PAX Vault: **Export list** button on the Kotter and Q Kotter tables. It asks whether to add formatting: **Yes** gives a `| PAX Name | Days Since |` table with one `| @Name | days |` row per PAX; **No** gives just `@Name @Name …`. Copy to the clipboard or download a .txt. Exports the whole list in the table's current order, following the checkboxes and search.
+
 ## v1.13.0 (build 21) - 2026-11-28
 
 - PAX Vault region tables: new checkboxes **Include downrange** (names with a region in parentheses, e.g. Raid (Delta)), **Include 2.0s** and **Include retired**. All unchecked by default, so those PAX are hidden; your choice is remembered in this browser.

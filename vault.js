@@ -26,6 +26,7 @@ const long = t => `${short(t)}, ${dOf(t).getUTCFullYear()}`;
 const weekOf = t => t - ((dOf(t).getUTCDay()+6)%7);          // Monday of that week
 const ymd = (y,m,d) => Date.UTC(y,m,d)/DAY;
 const W = (f) => colsUsed("master", f);
+const iso = t => dOf(t).toISOString().slice(0,10);
 
 // ---- Data ------------------------------------------------------------------
 let DAYS = [], DAY_IX = new Map();   // every date with at least one workout in the region
@@ -404,6 +405,33 @@ $("tblFilters").addEventListener("change", e => {
   regionTable();
 });
 
+// ---- Export (Kotter / Q Kotter): names + days since, as a table or just @names
+const EXPORTABLE = ["kotter", "qkotter"];
+let EXPORT_ROWS = [];
+function exportText(){
+  const table = document.querySelector('input[name="xpFmt"]:checked').value === "table";
+  return table ? `| PAX Name | Days Since |\n\n` + EXPORT_ROWS.map(r => `| @${r.name} | ${r.days} |`).join("\n")
+               : EXPORT_ROWS.map(r => "@" + r.name).join(" ");
+}
+function drawExport(){ $("xpText").value = exportText(); $("xpMsg").textContent = "" }
+$("tblExport").addEventListener("click", () => {
+  $("xpTitle").textContent = `Export ${TABLES[TBL.tab].label} list`;
+  $("xpSub").textContent = `${fmt(EXPORT_ROWS.length)} PAX, in the table's current order${TBL.q ? " and search" : ""}, using the checkboxes above.`;
+  drawExport(); $("xp").showModal();
+});
+$("xp").addEventListener("change", e => { if (e.target.name === "xpFmt") drawExport() });
+$("xpCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("xpText").value); $("xpMsg").textContent = "Copied." }
+  catch(e) { $("xpText").select(); document.execCommand && document.execCommand("copy"); $("xpMsg").textContent = "Copied." }
+});
+$("xpSave").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("xpText").value + "\n"], {type:"text/plain"}));
+  a.download = `${TBL.tab === "qkotter" ? "q-kotter" : "kotter"}-${iso(todayT())}.txt`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $("xpMsg").textContent = "Downloaded.";
+});
+
 function regionTable(){
   drawTabs();
   const T = TABLES[TBL.tab], st = TBL.sort[TBL.tab], q = TBL.q.trim().toLowerCase();
@@ -418,6 +446,7 @@ function regionTable(){
   $("tblMore").hidden = !!q || rows.length <= TABLE_ROWS;
   $("tblMore").textContent = TBL.all ? `Show the first ${TABLE_ROWS}` : `Show all ${fmt(rows.length)}`;
   $("tblCount").textContent = `${fmt(rows.length)} PAX`;
+  EXPORT_ROWS = rows; $("tblExport").hidden = !EXPORTABLE.includes(TBL.tab) || !rows.length;
 }
 $("tblTabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b) return; TBL.tab = b.dataset.tab; TBL.all = false; regionTable() });
 $("tblTabs").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const ks = Object.keys(TABLES), i = ks.indexOf(TBL.tab); TBL.tab = ks[(i + (e.key === "ArrowRight" ? 1 : ks.length - 1)) % ks.length]; TBL.all = false; regionTable(); $("tblTabs").querySelector('[aria-selected="true"]').focus(); e.preventDefault() });
