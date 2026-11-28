@@ -79,3 +79,30 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 [data-theme="dark"] .cols .band{--band-mix:9%}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cols .band{--band-mix:9%}}
 @media (max-width:600px){.cols{height:160px;padding-left:28px}.cols .gl{left:28px}.xlab{padding-left:28px}.hb{grid-template-columns:8.6em 1fr auto;font-size:13px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:12px}.kpi .lab{font-size:13px}.kpi b{font-size:30px}}
+/* Date range picker: one button that opens presets + an exact start/end range */
+.picker{position:relative}
+.pick-btn{display:inline-flex;align-items:center;gap:10px;font:600 15px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;max-width:100%;text-align:left}
+.pick-btn svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.pick-btn .caret{width:14px;height:14px}
+.pick-btn[aria-expanded="true"]{border-color:var(--h4)}
+.pick-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pick-btn .range{font-weight:400;font-size:14px;color:var(--muted)}
+.pick-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:20;width:min(540px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(10,20,40,.18);display:grid;grid-template-columns:170px 1fr}
+.pick-pop[hidden]{display:none}
+.pick-presets{display:grid;align-content:start;gap:2px;padding:8px;border-right:1px solid var(--line)}
+.pick-presets button{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px;font:600 14px var(--body);color:var(--ink)}
+.pick-presets button:hover{background:var(--bg)}
+.pick-presets button[aria-pressed="true"]{background:var(--h4);color:var(--t4)}
+.pick-presets button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.pick-custom{display:grid;gap:12px;padding:14px 16px;align-content:start}
+.pick-custom h3{margin:0;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pick-custom .dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick-custom label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.pick-custom input{font:15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;min-width:0}
+.pick-custom input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.pick-err{margin:0;font-size:13px;color:var(--ideal-ink);min-height:1em}
+.pick-actions{display:flex;gap:8px;justify-content:flex-end}
+.pick-actions button{font:600 14px var(--body);border-radius:6px;padding:7px 14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pick-actions button[type="submit"]{background:var(--h4);border-color:var(--h4);color:var(--t4)}
+.pick-actions button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:560px){.pick-pop{grid-template-columns:1fr}.pick-presets{grid-template-columns:1fr 1fr;border-right:0;border-bottom:1px solid var(--line)}.pick-custom .dates{grid-template-columns:1fr}.pick-btn{flex-wrap:wrap;row-gap:2px}}

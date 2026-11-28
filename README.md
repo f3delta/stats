@@ -44,6 +44,21 @@ Tower Challenge goals live in `site-config.js` (`tower`) and can be changed on t
 
 Link straight to a PAX with `vault.html#pax=Name` (add `&y=2026` for a year or `&y=2026-11` for a month).
 
+## Q-Source Matrix
+
+`qsource.html` (the **Q-Source** tab) covers Q-Source studies, from the workout data's **QSource** (attended) and **Q QSource** (led) columns. A study is one AO on one date. Pick a date range with the same picker as Insights.
+
+- Cards with % change and a mini trend line: Total Studies, AO Count, Total Posts, Avg Post Per PAX (Q-Source posts ÷ everyone who posted anywhere in the range), Unique Qs, Unique PAX, Avg PAX per Study, Reach (share of active PAX who came to a study), First-timers.
+- Study attendance (one bar per study), attendance by day of week, by AO, and milestones (1, 10, 25, 50… Q-Source posts).
+- Top Q-Source posts and Q's.
+- **Q-Source and workouts:** workout posts, Qs and Q rate for PAX who came to Q-Source vs those who didn't.
+- **Regulars:** at least 1 post a month in 6+ months over the last 180 days.
+- **Ready to lead:** 10+ Q-Source posts and no Q-Source Qs yet.
+- **Q-Source Kotter:** 5+ Q-Source posts, last one 30–364 days ago, with the same Export list as the PAX Vault.
+- Study log with search.
+
+Q-Source data needs the live sheet (the built-in copy has no Q-Source columns).
+
 ## Settings page
 
 `settings.html` (the **Settings** tab) sets:
@@ -103,6 +118,8 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `insights.html`, `insights.js` | Insights page: KPIs, trends, workout-size histogram, AO and PAX leaderboards, new PAX, regulars gone quiet |
 | `vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
 | `charts.css` | Shared card, chart and table styles (Insights, PAX Vault) |
+| `qsource.html`, `qsource.js` | Q-Source Matrix page |
+| `picker.js` | Shared date-range picker (Insights, Q-Source Matrix) |
 | `settings.html`, `settings.js` | Settings page: region, F3/FiA, logo, Google Sheet link, tab and column names |
 | `site-config.js` | Site-wide settings everyone sees (replace it with the file the Settings page downloads) |
 | `config.js` | Merges `site-config.js` with settings saved on one device; column descriptions |

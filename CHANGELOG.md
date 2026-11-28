@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.15.0 (build 25) - 2026-11-28
+
+- New **Q-Source Matrix** page (Q-Source tab), modelled on the Data Studio Q-Source Matrix: cards for Total Studies, AO Count, Total Posts, Avg Post Per PAX, Unique Qs and Unique PAX (plus Avg PAX per Study, Reach and First-timers) with % change and trend lines; study attendance; attendance by day of week; by AO; milestones; top Q-Source posts and Q's; Regulars (1+ post a month in 6+ of the last 180 days); plus new insights: Q-Source vs workouts, Ready to lead, Q-Source Kotter with Export list, and a study log. Numbers checked against the Data Studio report.
+- QSource and Q QSource were already read from Master Data; they now power this page too.
+- The date-range picker moved to a shared `picker.js` used by Insights and the Q-Source Matrix.
+- Phone tabs tightened so all five fit on one line.
+
 ## v1.14.2 (build 24) - 2026-11-28
 
 - Footnotes now span the full width of the page content (lined up with the tables and cards above) instead of stopping at about 75 characters, on every page.
