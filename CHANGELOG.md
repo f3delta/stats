@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.12.1 (build 20) - 2026-11-28
+
+- Hovering a table row now highlights the whole row for easier reading: Insights (AOs, PAX), PAX Vault (workouts and all region tables) and the Heatmap (AO name, average and empty weeks). Works in light and dark mode, and when tabbing through a row with the keyboard.
+
 ## v1.12.0 (build 19) - 2026-11-28
 
 - **Tower Challenge** in the PAX Vault: each PAX's progress toward the 2026 challenge (150 posts, every challenge site 3 times, 15 Qs, 20 Q Source posts, 1 Q Source Q, 1 qualifying 1st F event) with a bar per goal, site chips showing visits, and events attended; plus a ranked **Tower Challenge** tab in the region tables. Numbers and ranking checked against the F3 South Fork tools.

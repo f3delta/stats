@@ -6,6 +6,7 @@
   --t1:#172233; --t2:#172233; --t3:#172233; --t4:#ffffff; --t5:#ffffff; --t6:#ffffff;
   --ideal:#e0a227; --ideal-ink:#8a5f0b;
   --good:#1e7d3a; --bad:#c43d2f;
+  --row-hover:#e8f0fb;
   --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -18,6 +19,7 @@
   --t1:#e6ecf5; --t2:#e6ecf5; --t3:#ffffff; --t4:#ffffff; --t5:#0e1a2e; --t6:#0e1a2e;
   --ideal:#e8b03a; --ideal-ink:#e8b84a;
   --good:#4cc275; --bad:#ff7a6b;
+  --row-hover:#23324a;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
@@ -26,6 +28,7 @@
   --t1:#e6ecf5; --t2:#e6ecf5; --t3:#ffffff; --t4:#ffffff; --t5:#0e1a2e; --t6:#0e1a2e;
   --ideal:#e8b03a; --ideal-ink:#e8b84a;
   --good:#4cc275; --bad:#ff7a6b;
+  --row-hover:#23324a;
   color-scheme:dark;
 }
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
