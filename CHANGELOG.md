@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.12.0 (build 19) - 2026-11-28
+
+- **Tower Challenge** in the PAX Vault: each PAX's progress toward the 2026 challenge (150 posts, every challenge site 3 times, 15 Qs, 20 Q Source posts, 1 Q Source Q, 1 qualifying 1st F event) with a bar per goal, site chips showing visits, and events attended; plus a ranked **Tower Challenge** tab in the region tables. Numbers and ranking checked against the F3 South Fork tools.
+- Now reads the **Tower Data** tab (PAX Name, 1st F Events, event columns) and the Sites **Challenge** column; both added to the approved list in `CLAUDE.md`.
+- Settings: new Tower Challenge section for the year and goals; Tower Data tab and its columns can be renamed and checked like the others.
+
 ## v1.11.0 (build 18) - 2026-11-28
 
 - PAX Vault: added what the Data Studio PAX Vault and the F3 South Fork tools show, keeping everything already there. New **Month** filter next to All time and the years. New cards **Post %** and **Daily Streak** (weekly streak cards renamed to say "Weekly"). New **Special events** list. New **Region tables** with tabs: All PAX (posts, Q, 1st post, Post %, Daily Streak, Q ratio), Kotter, Q Kotter, Q Source and AOs, each searchable and sortable, with names that open that PAX's vault. Checked against the South Fork site with live data: the numbers match.

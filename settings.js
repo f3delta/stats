@@ -2,8 +2,10 @@
 // Saves to this browser (applies straight away) or downloads site-config.js to
 // change the site for everyone.
 const $ = id => document.getElementById(id);
-const REQUIRED = { master: ["date","ao","pax","post"], sites: ["ao"], roster: ["name","joined"] };
-const TAB_HINT = { master: "One row per PAX per workout.", sites: "One row per AO. Optional: adds day, city and Q-Source flags.", roster: "One row per PAX. Optional: adds join dates and home regions." };
+const REQUIRED = { master: ["date","ao","pax","post"], sites: ["ao"], roster: ["name","joined"], tower: ["name"] };
+const TAB_HINT = { master: "One row per PAX per workout.", sites: "One row per AO. Optional: adds day, city and Q-Source flags.", roster: "One row per PAX. Optional: adds join dates and home regions.", tower: "One row per PAX; other columns are 1st F events (Y). Optional: Tower Challenge events." };
+const GOALS = [["year","Challenge year"],["posts","Posts"],["siteVisits","Visits to each challenge site"],["qs","Qs"],["qsource","Q Source posts"],["qsourceQs","Q Source Qs"],["events","Qualifying 1st F events"]];
+$("goals").innerHTML = GOALS.map(([k,l]) => `<label class="field"><span>${l}</span><input id="g-${k}" type="number" min="0" step="1" inputmode="numeric"></label>`).join("");
 const TAB_KEYS = Object.keys(DEFAULT_CONFIG.tabs);
 
 // ---- Build the tab and column inputs
@@ -19,12 +21,14 @@ function fill(cfg){
   document.querySelectorAll('input[name="org"]').forEach(r => r.checked = r.value === cfg.org);
   for (const k of ["region","website","logo","sheet"]) $(k).value = cfg[k];
   for (const t of TAB_KEYS){ $("t-" + t).value = cfg.tabs[t]; for (const f in cfg.cols[t]) $(`c-${t}-${f}`).value = cfg.cols[t][f] }
+  for (const [k] of GOALS) $("g-" + k).value = cfg.tower[k];
   preview(); clearChecks();
 }
 function read(){
   const cfg = { org: (document.querySelector('input[name="org"]:checked') || {}).value || "F3", tabs:{}, cols:{} };
   for (const k of ["region","website","logo","sheet"]) cfg[k] = $(k).value.trim();
   for (const t of TAB_KEYS){ cfg.tabs[t] = $("t-" + t).value.trim(); cfg.cols[t] = {}; for (const f in DEFAULT_CONFIG.cols[t]) cfg.cols[t][f] = $(`c-${t}-${f}`).value.trim() }
+  cfg.tower = {}; for (const [k] of GOALS) cfg.tower[k] = $("g-" + k).value;
   return cfg;
 }
 function preview(){

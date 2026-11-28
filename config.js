@@ -7,9 +7,11 @@ const FIELD_INFO = {
     post: "Marks a counted post (1)", q: "Marks the Q (1)", qsource: "Marks a Q-Source post (1), left out", qqsource: "Marks the Q-Source Q (1), left out" } },
   sites: { label: "Sites", fields: {
     ao: "AO name (matches workout data)", day: "Day of the week", city: "City", qsource: "AO also hosts Q-Source",
-    qsourceOnly: "AO is Q-Source only (left out)", retired: "AO is retired" } },
+    qsourceOnly: "AO is Q-Source only (left out)", retired: "AO is retired", challenge: "AO is a Tower Challenge site (Y)" } },
   roster: { label: "Roster", fields: {
-    name: "PAX name (matches workout data)", joined: "Date joined", region: "Home region" } }
+    name: "PAX name (matches workout data)", joined: "Date joined", region: "Home region" } },
+  tower: { label: "Tower Challenge", fields: {
+    name: "PAX name (matches workout data)", events: "Number of qualifying 1st F events" } }
 };
 
 const CONFIG_KEY = "site-config";
@@ -19,6 +21,7 @@ function mergeConfig(base, over){
   for (const k of ["org","region","website","logo","sheet"]) if (typeof over[k] === "string" && over[k].trim()) out[k] = over[k].trim();
   if (out.org !== "FiA") out.org = "F3";
   for (const t of Object.keys(out.tabs)) if (over.tabs && typeof over.tabs[t] === "string" && over.tabs[t].trim()) out.tabs[t] = over.tabs[t].trim();
+  if (over.tower && typeof over.tower === "object") for (const k of Object.keys(out.tower)){ const v = Number(over.tower[k]); if (Number.isFinite(v) && v >= 0) out.tower[k] = Math.round(v) }
   for (const t of Object.keys(out.cols)) for (const f of Object.keys(out.cols[t]))
     if (over.cols && over.cols[t] && typeof over.cols[t][f] === "string" && over.cols[t][f].trim()) out.cols[t][f] = over.cols[t][f].trim();
   return out;

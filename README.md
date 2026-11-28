@@ -35,9 +35,12 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 - Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), Daily Streak (consecutive region workout days with a post), longest and current weekly streak, last post, average workout size.
 - Attendance calendar (one square per day, Q days ringed in gold), posts per month, favorite AOs, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
+- **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits.
 - Special events (AO names starting with a year), Q history and a full workout log.
 - Vault leaderboards: most posts, most Qs, longest streaks.
-- Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns) and **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs").
+- Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked).
+
+Tower Challenge goals live in `site-config.js` (`tower`) and can be changed on the Settings page. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
 
 Link straight to a PAX with `vault.html#pax=Name` (add `&y=2026` for a year or `&y=2026-11` for a month).
 
@@ -60,7 +63,8 @@ Only these sheet columns are used; everything else in the sheet is ignored:
 | Tab | Columns |
 | --- | --- |
 | Master Data | Post Date, AO Name, PAX Name, FNG, Post, Q, QSource, Q QSource |
-| Sites | AO Name, Day, City, Q Source, Q Source Only, Retired |
+| Sites | AO Name, Day, City, Q Source, Q Source Only, Retired, Challenge |
+| Tower Data | PAX Name, 1st F Events, and one column per qualifying 1st F event (Y = attended) |
 | Roster | F3 Name, Date Joined, Region |
 
 Counting rules:

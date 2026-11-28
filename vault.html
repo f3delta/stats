@@ -12,8 +12,8 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=18">
-<link rel="stylesheet" href="charts.css?v=18">
+<link rel="stylesheet" href="site.css?v=19">
+<link rel="stylesheet" href="charts.css?v=19">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -33,6 +33,26 @@
 .ttabs button[aria-selected="true"]{background:var(--h4);color:var(--t4)}
 .ttabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #tbl td.name{min-width:140px}
+/* Tower Challenge */
+.pbar{display:inline-block;position:relative;height:10px;border-radius:5px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;vertical-align:middle}
+.pbar i{position:absolute;inset:0 auto 0 0;background:var(--h4);border-radius:5px}
+.tpct{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tpct b{font-family:var(--display);font-size:44px;line-height:1}
+.tpct .pbar{flex:1;min-width:160px;height:14px;border-radius:7px}
+.tpct .done{font:600 13px var(--body);color:var(--good)}
+.tparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px}
+.tp{display:grid;grid-template-columns:7.5em 1fr auto;align-items:center;gap:10px;font-size:14px}
+.tp .lab{font-weight:600}
+.tp .pbar{width:100%}
+.tp .val{font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
+.tp .val b{color:var(--ink);font-weight:500}
+.tp.ok .pbar i{background:var(--good)}
+.sites{display:flex;flex-wrap:wrap;gap:6px}
+.site{font-size:13px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);cursor:default}
+.site b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.site.ok{border-color:var(--good);color:var(--ink)}
+.pcell{display:inline-flex;align-items:center;gap:8px}
+.pcell .pbar{width:70px}
 .find-err{font-size:13px;color:var(--bad);min-height:1em;margin:-12px 0 0}
 .who{display:grid;gap:4px}
 .who h2{font-size:38px!important}
@@ -69,7 +89,7 @@
     <a class="brand" href="https://f3sactown.com/" aria-label="F3 SacTown home"><img src="icons/icon-192.png" alt="F3 SacTown logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand>F3 SacTown</span> · Workout data</div>
     <h1>PAX Vault</h1>
-    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, favorite AOs, special events and who they post with. Find a PAX, or tap any name on the leaderboards and region tables. Pick all time, a year or a month.</p>
+    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, favorite AOs, special events, Tower Challenge progress and who they post with. Find a PAX, or tap any name on the leaderboards and region tables. Pick all time, a year or a month.</p>
   </header>
 
   <div class="finder">
@@ -89,6 +109,15 @@
       </section>
 
       <div class="kpis vault" id="cards"></div>
+
+      <section class="panel tower">
+        <h2><span id="towerTitle">Tower Challenge</span><span data-info="tower" data-what="Tower Challenge"></span></h2>
+        <p class="sub" id="towerSub"></p>
+        <div class="tpct" id="towerPct"></div>
+        <div class="tparts" id="towerParts"></div>
+        <div class="sites" id="towerSites"></div>
+        <p class="sub" id="towerEvents" style="margin:0"></p>
+      </section>
 
       <section class="panel">
         <h2>Attendance calendar<span data-info="cal" data-what="Attendance calendar"></span></h2>
@@ -171,10 +200,10 @@
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=18"></script>
-<script src="config.js?v=18"></script>
-<script src="data.js?v=18"></script>
-<script src="site.js?v=18"></script>
-<script src="vault.js?v=18"></script>
+<script src="site-config.js?v=19"></script>
+<script src="config.js?v=19"></script>
+<script src="data.js?v=19"></script>
+<script src="site.js?v=19"></script>
+<script src="vault.js?v=19"></script>
 </body>
 </html>
