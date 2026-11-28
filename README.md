@@ -38,7 +38,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 - **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits.
 - Special events (AO names starting with a year), Q history and a full workout log.
 - Vault leaderboards: most posts, most Qs, longest streaks.
-- Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked).
+- Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked). Checkboxes above the region tables choose whether to include downrange PAX (a region in parentheses, e.g. Raid (Delta)), 2.0s and retired PAX; all unchecked by default and remembered in the browser. Kotter and Q Kotter list the longest-gone first.
 
 Tower Challenge goals live in `site-config.js` (`tower`) and can be changed on the Settings page. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
 
