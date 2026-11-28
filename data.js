@@ -71,8 +71,8 @@ function fromSnapshot(){
 
 // ---- Sites tab: day, city, Q Source flags and retired for each AO ----------
 const SITES_CSV_URL = csvUrl(CONFIG, CONFIG.tabs.sites);
-// Built-in copy of the Sites tab (Nov 22, 2026): [AO, Day, City, Q Source, Q Source Only, Retired]
-const SITES_SNAPSHOT = [["Statehouse","Monday","Sacramento","","",""],["Chain Breakers","Monday","West Sacramento","","","Y"],["The Ruff","Monday","West Sacramento","","",""],["Q-Source","Monday","West Sacramento","TRUE","TRUE",""],["The Rock","Tuesday","Sacramento","","",""],["Talko Tuesday","Tuesday","Sacramento","","",""],["SafariLand","Tuesday","Sacramento","","",""],["The American","Wednesday","Sacramento","","",""],["The Oak","Wednesday","Sacramento","","",""],["The Beacon","Wednesday","West Sacramento","","",""],["Terminus","Thursday","Sacramento","","",""],["The River","Thursday","Sacramento","","",""],["The Burbs","Thursday","Sacramento","","",""],["Camp West","Thursday","Sacramento","","","Y"],["McKinley","Friday","Sacramento","TRUE","",""],["Ironstride","Friday","Sacramento","","",""],["Rumble","Saturday","Sacramento","","","Y"],["The Refinery","Saturday","Sacramento","","",""],["The Gate","Saturday","West Sacramento","","",""],["Winds of Change","Saturday","West Sacramento","","",""],["The Lake","Sunday","West Sacramento","","",""],["Sunday Funday","Sunday","Rancho Cordova","","",""]];
+// Built-in copy of the Sites tab (Nov 28, 2026): [AO, Day, City, Q Source, Q Source Only, Retired, Challenge]
+const SITES_SNAPSHOT = [["Statehouse","Monday","Sacramento","","","","Y"],["Chain Breakers","Monday","West Sacramento","","","Y",""],["The Ruff","Monday","West Sacramento","","","","Y"],["Q-Source","Monday","West Sacramento","TRUE","TRUE","",""],["The Rock","Tuesday","Sacramento","","","","Y"],["Talko Tuesday","Tuesday","Sacramento","","","","Y"],["SafariLand","Tuesday","Sacramento","","","","Y"],["The American","Wednesday","Sacramento","","","","Y"],["The Oak","Wednesday","Sacramento","","","","Y"],["The Beacon","Wednesday","West Sacramento","","","","Y"],["Terminus","Thursday","Sacramento","","","","Y"],["The River","Thursday","Sacramento","","","","Y"],["The Burbs","Thursday","Sacramento","","","","Y"],["Camp West","Thursday","Sacramento","","","Y",""],["McKinley","Friday","Sacramento","TRUE","","","Y"],["Ironstride","Friday","Sacramento","","","","Y"],["Rumble","Saturday","Sacramento","","","Y",""],["The Refinery","Saturday","Sacramento","","","","Y"],["The Gate","Saturday","West Sacramento","","","","Y"],["Winds of Change","Saturday","West Sacramento","","","","Y"],["The Lake","Sunday","West Sacramento","","","",""],["Sunday Funday","Sunday","Rancho Cordova","","","",""]];
 const yes=v=>/^(true|y|yes|1)$/i.test(String(v||"").trim());
 function sitesFromRows(rows){
   const C=CONFIG.cols.sites,I=headerIndex(rows[0],C);
@@ -80,10 +80,10 @@ function sitesFromRows(rows){
   const v=(r,f)=>I[f]>=0?(r[I[f]]||"").trim():"";
   const map=new Map();
   for(const r of rows.slice(1)){const ao=v(r,"ao");if(!ao)continue;
-    map.set(ao,{day:v(r,"day"),city:v(r,"city"),qsource:yes(v(r,"qsource")),qsourceOnly:yes(v(r,"qsourceOnly")),retired:yes(v(r,"retired"))})}
+    map.set(ao,{day:v(r,"day"),city:v(r,"city"),qsource:yes(v(r,"qsource")),qsourceOnly:yes(v(r,"qsourceOnly")),retired:yes(v(r,"retired")),challenge:yes(v(r,"challenge"))})}
   return map;
 }
-function sitesFromSnapshot(){if(!USING_DEFAULT_SHEET)return new Map();return new Map(SITES_SNAPSHOT.map(([ao,day,city,q,qo,ret])=>[ao,{day,city,qsource:yes(q),qsourceOnly:yes(qo),retired:yes(ret)}]))}
+function sitesFromSnapshot(){if(!USING_DEFAULT_SHEET)return new Map();return new Map(SITES_SNAPSHOT.map(([ao,day,city,q,qo,ret,chal])=>[ao,{day,city,qsource:yes(q),qsourceOnly:yes(qo),retired:yes(ret),challenge:yes(chal)}]))}
 
 // ---- Roster tab: name, date joined, home region -----------------------------
 const ROSTER_CSV_URL = csvUrl(CONFIG, CONFIG.tabs.roster);
@@ -97,5 +97,19 @@ function rosterFromRows(rows){
     const prev=map.get(name);if(prev&&prev.joined<=t)continue; // duplicates: keep the earliest join
     map.set(name,{joined:t,region:(I.region>=0&&(r[I.region]||"").trim())||"Unknown"})}
   return map;
+}
+// ---- Tower Data tab: qualifying 1st F events per PAX (Tower Challenge) -------
+const TOWER_CSV_URL = csvUrl(CONFIG, CONFIG.tabs.tower);
+// -> {events:[event column names], pax: Map name -> {count, attended:[event names]}}
+function towerFromRows(rows){
+  const C=CONFIG.cols.tower,I=headerIndex(rows[0],C);
+  if(I.name<0)throw new Error(`${CONFIG.tabs.tower}: column not found: ${C.name}`);
+  const events=rows[0].map((h,i)=>({h:String(h).trim(),i})).filter(e=>e.h&&e.i!==I.name&&e.i!==I.events);
+  const pax=new Map();
+  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name)continue;
+    const attended=events.filter(e=>yes(r[e.i])).map(e=>e.h);
+    const n=I.events>=0?parseInt(r[I.events],10):NaN;
+    pax.set(name,{count:Number.isFinite(n)?n:attended.length,attended})}
+  return {events:events.map(e=>e.h),pax};
 }
 function fetchCSV(url){return fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(parseCSV)}
