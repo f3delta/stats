@@ -12,8 +12,8 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=21">
-<link rel="stylesheet" href="charts.css?v=21">
+<link rel="stylesheet" href="site.css?v=22">
+<link rel="stylesheet" href="charts.css?v=22">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -59,6 +59,17 @@
 table.t th .info{margin-left:2px;vertical-align:-4px}
 .tpct b{display:inline-flex;align-items:center;gap:4px}
 .tpct b .info{font-family:var(--body)}
+/* Export dialog */
+.xp{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0;width:min(560px,calc(100vw - 32px));box-shadow:0 16px 40px rgba(10,20,40,.25)}
+.xp::backdrop{background:rgba(10,15,25,.45)}
+.xp-in{display:grid;gap:12px;padding:18px}
+.xp h2{font-family:var(--display);font-size:24px;margin:0}
+.xp .sub{margin:-6px 0 0;font-size:13px;color:var(--muted)}
+.xp-q{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0;display:grid;gap:8px}
+.xp-q legend{font-weight:600;font-size:14px;padding:0 4px}
+.xp textarea{font:13px/1.5 var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical;width:100%}
+.xp-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.xp-act .msg{margin-right:auto;font-size:13px;color:var(--good)}
 .find-err{font-size:13px;color:var(--bad);min-height:1em;margin:-12px 0 0}
 .who{display:grid;gap:4px}
 .who h2{font-size:38px!important}
@@ -197,19 +208,32 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
     <h2>Region tables<span id="tblInfo"></span></h2>
     <div class="ttabs" id="tblTabs" role="tablist" aria-label="Region tables"></div>
     <p class="sub" id="tblSub" style="margin:0"></p>
-    <div class="tools"><input type="search" id="tblSearch" placeholder="Find a PAX" aria-label="Find a PAX in the table"><span class="filters" id="tblFilters" role="group" aria-label="Show these PAX"></span><span class="source" id="tblCount"></span></div>
+    <div class="tools"><input type="search" id="tblSearch" placeholder="Find a PAX" aria-label="Find a PAX in the table"><span class="filters" id="tblFilters" role="group" aria-label="Show these PAX"></span><span class="source" id="tblCount"></span><button type="button" class="more" id="tblExport" hidden>Export list</button></div>
     <div class="tbl-wrap"><table class="t" id="tbl"></table></div>
     <button class="more" id="tblMore" type="button"></button>
   </section>
+
+  <dialog class="xp" id="xp" aria-labelledby="xpTitle">
+    <form method="dialog" class="xp-in">
+      <h2 id="xpTitle">Export list</h2>
+      <p class="sub" id="xpSub"></p>
+      <fieldset class="xp-q"><legend>Add formatting?</legend>
+        <label class="chk"><input type="radio" name="xpFmt" value="table" checked>Yes: a table of names and days since</label>
+        <label class="chk"><input type="radio" name="xpFmt" value="plain">No: just @names</label>
+      </fieldset>
+      <textarea id="xpText" rows="12" readonly aria-label="Exported list"></textarea>
+      <div class="xp-act"><span class="msg" id="xpMsg" aria-live="polite"></span><button type="button" class="more" id="xpCopy">Copy</button><button type="button" class="more" id="xpSave">Download .txt</button><button class="more" value="close">Close</button></div>
+    </form>
+  </dialog>
 
   <p class="notes">Counts follow the same rules as the heatmap: only rows marked as a post count, Q-Source rows are left out, and a PAX listed twice at the same workout counts once. Weekly streaks are consecutive Monday–Sunday weeks with at least one post; daily streaks are consecutive days the region held a workout. Post %, Daily Streak, Kotter, Q Kotter, Q Source and AOs follow the definitions used on the F3 South Fork tools. Tap any ⓘ for the exact columns and calculation.</p>
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=21"></script>
-<script src="config.js?v=21"></script>
-<script src="data.js?v=21"></script>
-<script src="site.js?v=21"></script>
-<script src="vault.js?v=21"></script>
+<script src="site-config.js?v=22"></script>
+<script src="config.js?v=22"></script>
+<script src="data.js?v=22"></script>
+<script src="site.js?v=22"></script>
+<script src="vault.js?v=22"></script>
 </body>
 </html>
