@@ -83,4 +83,4 @@ footer.foot .notes.version{text-align:center}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font:500 12px/1.5 var(--mono);padding:7px 9px;border-radius:6px;white-space:pre-line;max-width:min(340px,calc(100vw - 16px));opacity:0;transition:opacity .08s;text-transform:none;letter-spacing:0}
 #tip.on{opacity:1}
 .eyebrow [data-brand]{text-transform:none;letter-spacing:.02em}
-@media (max-width:480px){.tabs a{padding:6px 11px;font-size:13px}.tabs a svg{display:none}}
+@media (max-width:480px){.tabs{gap:0;padding:3px}.tabs a{padding:6px 7px;font-size:12.5px;letter-spacing:-.01em}.tabs a svg{display:none}}
