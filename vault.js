@@ -396,10 +396,9 @@ function drawTabs(){
 // Name filters (unchecked = hidden), remembered in this browser
 const NAME_FILTERS = [
   ["downrange", "Include downrange", isDownrangeName, "PAX with a region in parentheses, e.g. Raid (Delta)"],
-  ["v2", "Include 2.0s", n => /\(\s*2\.0\s*\)/.test(n), "PAX marked (2.0)"],
-  ["retired", "Include retired", n => /\(\s*retired\s*\)/i.test(n), "PAX marked (Retired)"]
+  ["v2", "Include 2.0s", n => /\(\s*2\.0\s*\)/.test(n), "PAX marked (2.0)"]
 ];
-let SHOW = {downrange:false, v2:false, retired:false};
+let SHOW = {downrange:false, v2:false};   // retired PAX are hidden site-wide (data.js)
 try { SHOW = {...SHOW, ...(JSON.parse(localStorage.getItem("vault-filters")) || {})} } catch(e) {}
 const nameShown = n => NAME_FILTERS.every(([k,,test]) => SHOW[k] || !test(n));
 $("tblFilters").innerHTML = NAME_FILTERS.map(([k,label,,tip]) => `<label class="chk" title="${tip}"><input type="checkbox" data-f="${k}"${SHOW[k] ? " checked" : ""}>${label}</label>`).join("");
