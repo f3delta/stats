@@ -120,4 +120,11 @@ function towerFromRows(rows){
     pax.set(name,{count:Number.isFinite(n)?n:attended.length,attended})}
   return {events:events.map(e=>e.h),pax};
 }
+// "Last Updated · Nov 27, 2026": the date of the latest post entry in the data (workouts and any extra rows with y/m/d)
+function lastUpdated(...lists){
+  let best=0;for(const l of lists)for(const r of (l||[])){const k=r.y*10000+r.m*100+r.d;if(k>best)best=k}
+  if(!best)return "Last Updated · –";
+  const y=Math.floor(best/10000),m=Math.floor(best/100)%100,d=best%100;
+  return `Last Updated · ${MON[m-1].slice(0,3)} ${d}, ${y}`;
+}
 function fetchCSV(url){return fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(parseCSV)}

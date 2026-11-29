@@ -221,7 +221,7 @@ function start(rows, workouts, live, why){
   document.querySelectorAll(".needs-data").forEach(el => el.hidden = !has);
   picker.disabled = !has;
   if (has){ CUR = picker.pick(CUR); render() }
-  src.textContent = has ? (live ? `Live from the Google Sheet · ${new Date().toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}` : "")
+  src.textContent = has ? (live ? lastUpdated(WORKOUTS, QS) : "")
     : why || "Loading from the Google Sheet…";
 }
 start(null, fromSnapshot(), false, "Loading Q-Source data from the Google Sheet… (the built-in copy has no Q-Source columns)");

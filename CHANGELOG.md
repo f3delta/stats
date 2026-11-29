@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.21.1 (build 34) - 2026-11-29
+
+- The status line under the date picker now reads **"Last Updated · Nov 27, 2026"**: the date of the latest post entry in the sheet (workouts, plus Q-Source sessions on the PAX Vault and Q-Source pages), instead of "Live from the Google Sheet" and the time the page loaded. The snapshot / error messages are unchanged.
+
 ## v1.21.0 (build 33) - 2026-11-29
 
 - **Retired PAX are hidden everywhere** (names marked "(Retired)", e.g. "Wedge (Retired)"): no list, table, leaderboard, search, profile, export, tooltip or attendee list shows them, and per-person counts (unique PAX, Qs, regulars, Kotter, Tower Challenge, Q-Source, Roster…) leave them out. Each workout's headcount still includes them, so attendance totals stay accurate. Done once in the shared data layer.
