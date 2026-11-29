@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.19.1 (build 30) - 2026-11-29
+
+- Gloom Report: in the Home region card, "Other" is now always at the bottom (after "Not on roster"); named regions stay ordered by posts.
+
 ## v1.19.0 (build 29) - 2026-11-29
 
 - Gloom Report: removed the New PAX card (the New PAX list further down stays).

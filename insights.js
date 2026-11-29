@@ -300,7 +300,9 @@ function byRegion(ws){
     if (!m.has(reg)) m.set(reg, {name:reg, posts:0, pax:new Set()});
     const r = m.get(reg); r.posts++; r.pax.add(p);
   }));
-  const rows = [...m.values()].sort((a,b) => (a.name==="Not on roster") - (b.name==="Not on roster") || b.posts - a.posts);
+  // named regions by posts, then "Not on roster", then "Other" at the bottom
+  const last = n => n === "Other" ? 2 : n === "Not on roster" ? 1 : 0;
+  const rows = [...m.values()].sort((a,b) => last(a.name) - last(b.name) || b.posts - a.posts);
   hbars(el, rows, r => r.posts, r => `<b>${fmt(r.posts)}</b> · ${r.pax.size} PAX`);
 }
 
