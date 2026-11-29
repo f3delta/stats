@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.22.1 (build 36) - 2026-11-29
+
+- The **Install app** button is now always shown (except inside the installed app). If the browser's install prompt is ready, tapping it opens that; otherwise it shows the steps for your device, e.g. Android Chrome: ⋮ menu → Install app; iPhone Safari: Share → Add to Home Screen. Previously it only appeared once Chrome offered an install, which Chrome on Android often holds back.
+
 ## v1.22.0 (build 35) - 2026-11-29
 
 - **Installable app.** Install from the new footer button (Chrome / Edge / Android) or Share → Add to Home Screen (iPhone). It opens full-screen on the Gloom Report and works offline with the last data it fetched; new data and updates still show as soon as there's a connection.

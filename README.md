@@ -18,7 +18,7 @@ Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of
 
 The site is an installable web app (`manifest.webmanifest` + service worker `sw.js`):
 
-- **Android / desktop Chrome or Edge:** use the **Install app** button in the footer (it appears when the browser offers it) or the install icon in the address bar.
+- **Android / desktop Chrome or Edge:** tap the **Install app** button in the footer. If the browser's install prompt is ready it opens straight away; otherwise the button shows the steps for that device (Android Chrome: **⋮ menu → Install app**). The button is hidden inside the installed app.
 - **iPhone / iPad:** Share → **Add to Home Screen**.
 
 It opens full-screen on the Gloom Report and works offline with the last data it fetched (everything is network-first, so new data and site updates show as soon as there's a connection). The app icon is the **region logo** from the settings: the built-in SacTown icons by default, or, when Settings or `site-config.js` name a different logo or region, icons and an app name ("FiA Testville Stats") built from them. `scripts/bump.sh` updates the service worker's cache name so installed apps pick up each release.
