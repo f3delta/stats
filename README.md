@@ -26,7 +26,7 @@ The choice is kept in the link and remembered in the browser, e.g. `gloom-report
 
 `gloom-report.html` (the **Gloom Report** tab, formerly Insights) summarises any date range. Click the date button to pick a preset (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) or enter an exact start and end date. It shows:
 
-- Summary cards with % change against the comparison period and a mini trend line: 1st F Days, Total Workouts, Total Posts, Average Posts per Day, Unique Q's, Unique PAX, FNG, AO Count, Average Posts per PAX, Avg PAX per Workout, In 8–15 Range, New PAX.
+- Summary cards with % change against the comparison period and a mini trend line: 1st F Days, Total Workouts, Total Posts, Average Posts per Day, Unique Q's, Unique PAX, FNG, AO Count, Average Posts per PAX, Avg PAX per Workout, In 8–15 Range.
 - An ⓘ on every card and chart: hover or tap it to see which tab and columns it uses and how it's calculated.
 - Posts per week (per month for all time), and a histogram of workout sizes with the 8–15 ideal and the 18 DRTF line marked.
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
@@ -55,7 +55,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 - Attendance calendar (one square per day, Q days ringed in gold), posts per month, favorite AOs, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
 - **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits.
-- Special events (AO names starting with a year), Q history and a full workout log.
+- Special events (AO names with a year or CSAUP), Q history and a full workout log.
 - Vault leaderboards: most posts, most Qs, longest streaks.
 - Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked). Checkboxes above the region tables choose whether to include downrange PAX (a region in parentheses, e.g. Raid (Delta)), 2.0s and retired PAX; all unchecked by default and remembered in the browser. Kotter and Q Kotter list the longest-gone first. Their **Export list** button copies or downloads the list, either formatted as `| @Name | Days Since |` rows or as plain `@Name @Name …`.
 
@@ -106,7 +106,7 @@ Counting rules:
 - Only rows with a `1` in the **Post** column count. Q-Source rows (McKinley's QSource column, and the Q-Source AO) are excluded, as are AOs marked **Q Source Only** on the Sites tab.
 - A PAX listed twice at the same workout counts once.
 - "Site Closed (Archived)" placeholder rows are ignored.
-- AOs whose name starts with a year (e.g. `2026 QvQ Inter-Regional Championship`) are grouped as events.
+- AOs with a year or CSAUP in the name (e.g. `2026 QvQ Inter-Regional Championship`) are grouped as events.
 
 If the sheet can't be reached, the page falls back to a snapshot of the data built into `data.js` (currently through Nov 5, 2026).
 

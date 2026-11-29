@@ -21,7 +21,7 @@ const long = t => `${short(t)}, ${dOf(t).getUTCFullYear()}`;
 const ymd = (y,m,d) => Date.UTC(y,m,d)/DAY;
 const todayT = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())/DAY };
 const W = f => colsUsed("master", f);
-const isEvent = ao => /^\d{4}\b/.test(ao);
+const isEvent = isEventAO;   // shared rule in data.js
 const nameBtn = n => `<a class="namebtn" href="pax-vault.html#pax=${encodeURIComponent(n)}">${esc(n)}</a>`;
 const aoBtn = a => `<button type="button" class="aobtn" data-ao="${esc(a)}">${esc(a)}</button>`;
 

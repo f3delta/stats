@@ -267,9 +267,9 @@ function milestones(p, all){
   $("ms").innerHTML = out.map(m => `<li class="${m.done ? "done" : "next"}"><span>${m.text}</span><span>${m.done ? `${esc(m.where)} · ${long(m.t)}` : `next · ${m.where}`}</span></li>`).join("") || `<li><span class="empty">No posts yet.</span></li>`;
 }
 
-// Special events: AOs whose name starts with a year (e.g. "2026 Holla Turkey Bowl")
+// Special events: AO names with a year or CSAUP (e.g. "2026 Holla Turkey Bowl"); see isEventAO in data.js
 function events(p, list){
-  const ev = list.filter(w => /^\d{4}\b/.test(w.ao)).reverse();
+  const ev = list.filter(w => isEventAO(w.ao)).reverse();
   $("evSub").textContent = ev.length ? `${ev.length} special event${ev.length===1?"":"s"} in ${scopeLabel()}, newest first.` : `No special events in ${scopeLabel()}.`;
   $("events").innerHTML = ev.map(w => `<li><span>${esc(w.ao)}${isQ(w,p) ? ` <small style="color:var(--muted)">· Q</small>` : ""}</span><span>${long(w.t)} · ${w.n} PAX</span></li>`).join("");
 }
@@ -471,7 +471,7 @@ const BOARD_INFO = {
   ms: () => `Post milestones (1st, 25, 50, 100, …) and Q milestones (1st, 10, 25, …) from all of this PAX's data, with the AO and date each was reached, plus the next one to go.\nData: ${W(["date","ao","pax","post","q"])}`,
   qs: () => `Workouts this PAX led in the period, with co-Qs and PAX count.\nData: ${W(["date","ao","pax","post","q"])}`,
   tower: () => `Progress toward the ${G.year} Tower Challenge: ${towerRule()}. Each bar is one goal; the total is everything done (each goal capped) ÷ everything required. Site chips show visits to each challenge site.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
-  events: () => `Workouts at special events (AO names that start with a year, e.g. "2026 Holla Turkey Bowl") this PAX posted at in the period.\nData: ${W(["date","ao","pax","post","q"])}`,
+  events: () => `Workouts at special events (AO names with a year or CSAUP, e.g. "2026 Holla Turkey Bowl") this PAX posted at in the period.\nData: ${W(["date","ao","pax","post","q"])}`,
   log: () => `Every workout this PAX posted at in the period: date, AO, PAX count and the Q.\nData: ${W(["date","ao","pax","post","q"])}`
 };
 function drawInfo(){ document.querySelectorAll("[data-info]").forEach(el => el.innerHTML = infoTip(BOARD_INFO[el.dataset.info](), el.dataset.what)) }

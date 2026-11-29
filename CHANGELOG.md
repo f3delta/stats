@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.19.0 (build 29) - 2026-11-29
+
+- Gloom Report: removed the New PAX card (the New PAX list further down stays).
+- Gloom Report: **AO Count** no longer counts special events.
+- One shared rule for special events on every page: an AO name with a year in it or "CSAUP" (e.g. "2026 Holla Turkey Bowl", "2026 CSAUP - Gloom Beach Classic"). Used by AO Count, the Heatmap's Events group, by-day and by-city charts, the AO table, Site Query and the PAX Vault's special events.
+
 ## v1.18.0 (build 28) - 2026-11-29
 
 - **Insights is now the Gloom Report.**
