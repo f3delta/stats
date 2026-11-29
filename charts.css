@@ -1,4 +1,4 @@
-/* Shared chart, card and table styles (Insights, PAX Vault) */
+/* Shared chart, card and table styles (Gloom Report, PAX Vault, Site Query, Q-Source) */
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px 12px;display:grid;gap:6px;align-content:start;grid-template-rows:auto auto auto 1fr}
 .kpi .lab{font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:6px}

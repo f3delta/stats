@@ -2,108 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>SacTown Insights</title>
-<meta name="color-scheme" content="light dark">
-<script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=27">
-<link rel="stylesheet" href="charts.css?v=27">
-<style>
-/* Insights: KPI tiles, charts and leaderboards for a chosen period */
-
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gloom Report</title>
+<!-- This page moved to gloom-report.html. Forward old bookmarks and links, keeping anything after ? or #. -->
+<script>location.replace("gloom-report.html" + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url=gloom-report.html">
 </head>
-<body data-page="insights" data-title="Insights">
-
-<div class="wrap">
-  <nav class="tabs" id="tabs" aria-label="Pages"></nav>
-  <header>
-    <a class="brand" href="https://f3sactown.com/" aria-label="F3 SacTown home"><img src="icons/icon-192.png" alt="F3 SacTown logo" width="76" height="76"></a>
-    <div class="eyebrow"><span data-brand>F3 SacTown</span> · Workout data</div>
-    <h1 id="title">Insights</h1>
-    <p class="lede">How the region is posting: totals, trends, which AOs land in the 8–15 sweet spot, where PAX come from, and who's leading the way. Pick a date range below.</p>
-  </header>
-
-  <div class="controls">
-    <div class="picker" id="picker"></div>
-  </div>
-  <span class="source" id="source" style="margin-top:-12px">Loading…</span>
-
-  <div class="kpis needs-data" id="kpis"></div>
-
-  <section class="panel needs-data">
-    <h2><span id="trendTitle">Posts per week</span><span data-info="trend" data-what="Posts over time"></span></h2>
-    <p class="sub">Total posts in each <span id="trendUnit">week</span>. Hover or tap a bar for workouts and unique PAX.</p>
-    <div><div class="cols" id="trend"></div><div class="xlab" id="trendX"></div></div>
-  </section>
-
-  <section class="panel needs-data">
-    <h2>Workout size<span data-info="hist" data-what="Workout size"></span></h2>
-    <p class="sub">How many workouts had each PAX count. The gold band is the 8–15 ideal; past 18, DRTF (diminishing returns to fellowship) sets in.</p>
-    <div class="hist"><div class="cols" id="hist"></div><div class="xlab" id="histX"></div></div>
-  </section>
-
-  <div class="three needs-data">
-    <section class="panel needs-data">
-      <h2>By day of week<span data-info="dow" data-what="By day of week"></span></h2>
-      <p class="sub">Average PAX per workout, with the number of workouts.</p>
-      <div class="hbars" id="dow"></div>
-    </section>
-    <section class="panel needs-data">
-      <h2>By city<span data-info="city" data-what="By city"></span></h2>
-      <p class="sub">Total posts by AO city from the Sites tab, with average PAX.</p>
-      <div class="hbars" id="city"></div>
-    </section>
-    <section class="panel needs-data">
-      <h2>Home region<span data-info="region" data-what="Home region"></span></h2>
-      <p class="sub">Posts by each PAX's region on the Roster, with how many PAX.</p>
-      <div class="hbars" id="region"></div>
-    </section>
-  </div>
-
-  <section class="panel needs-data">
-    <h2>AOs<span data-info="ao" data-what="AO table"></span></h2>
-    <p class="sub">Tap a column to sort; one-off events stay at the bottom. Change compares average PAX with the comparison period shown on the totals.</p>
-    <div class="tbl-wrap"><table class="t" id="aoTable"></table></div>
-  </section>
-
-  <section class="panel needs-data">
-    <h2>PAX<span data-info="pax" data-what="PAX table"></span></h2>
-    <p class="sub">Posts, Qs and how many different AOs each PAX visited in the period.</p>
-    <div class="tools"><input type="search" id="paxSearch" placeholder="Find a PAX" aria-label="Find a PAX"></div>
-    <div class="tbl-wrap"><table class="t" id="paxTable"></table></div>
-    <button class="more" id="paxMore" type="button"></button>
-  </section>
-
-  <div class="two needs-data">
-    <section class="panel needs-data">
-      <h2>New PAX<span data-info="newpax" data-what="New PAX"></span></h2>
-      <p class="sub" id="newPaxSub"></p>
-      <ul class="list" id="newPax"></ul>
-    </section>
-    <section class="panel needs-data">
-      <h2>Missing in action<span data-info="mia" data-what="Missing in action"></span></h2>
-      <p class="sub" id="miaSub">Regulars (10+ posts) whose last post was 3 to 26 weeks ago. Worth a call.</p>
-      <ul class="list" id="mia"></ul>
-    </section>
-  </div>
-
-  <p class="notes">Counts follow the same rules as the heatmap: only rows marked as a post count, Q-Source rows are left out, and a PAX listed twice at the same workout counts once. AOs marked Q-Source-only on the Sites tab are left out. Tap any ⓘ to see exactly which columns a card or chart uses and how it's calculated. Which sheet, tabs and columns are read is set on the Settings page.</p>
-  <p class="notes">Max of 18: past 18 PAX at a workout, DRTF (diminishing returns to fellowship) sets in. <cite>Freed to Lead</cite>, Chapter 4.</p>
-  <footer class="foot" id="foot"></footer>
-</div>
-
-<script src="site-config.js?v=27"></script>
-<script src="config.js?v=27"></script>
-<script src="data.js?v=27"></script>
-<script src="site.js?v=27"></script>
-<script src="picker.js?v=27"></script>
-<script src="insights.js?v=27"></script>
-</body>
+<body><p>This page moved to <a href="gloom-report.html">Gloom Report</a>.</p></body>
 </html>

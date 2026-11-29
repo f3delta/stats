@@ -96,7 +96,7 @@ $("form").addEventListener("submit", e => {
   try { localStorage.setItem(CONFIG_KEY, JSON.stringify(mergeConfig(DEFAULT_CONFIG, c))) } catch(err) { return say("This browser won't save settings (private mode?).", false) }
   document.querySelectorAll("[data-brand]").forEach(el => el.textContent = `${c.org} ${c.region}`);
   $("banner").hidden = false;
-  say("Saved on this device. Heatmap and Insights now use these settings here.", true);
+  say("Saved on this device. Every page now uses these settings here.", true);
 });
 $("download").addEventListener("click", () => {
   const c = read(), bad = problems(c);
