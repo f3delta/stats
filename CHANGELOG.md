@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.20.1 (build 32) - 2026-11-29
+
+- Gloom Report: the **Missing in action** card no longer lists downrange PAX (a region in parentheses, e.g. "Raid (Delta)"). The downrange rule is now shared with the PAX Vault's "Include downrange" checkbox.
+
 ## v1.20.0 (build 31) - 2026-11-29
 
 - **Download a picture of any section:** a small ⤓ button at the top right of every card panel, the summary cards and the heatmap grid saves a PNG of that section exactly as shown (current theme, double resolution, scrolling tables in full), with a caption like "F3 SacTown · Site Query · The Rock · Last 90 days (Sep 1 – Nov 29, 2026) · vs prior 90 days". Uses the site's own fonts.

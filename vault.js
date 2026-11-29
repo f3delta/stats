@@ -395,7 +395,7 @@ function drawTabs(){
 }
 // Name filters (unchecked = hidden), remembered in this browser
 const NAME_FILTERS = [
-  ["downrange", "Include downrange", n => /\([^)]*\)/.test(n.replace(/\((?:\s*2\.0\s*|\s*retired\s*)\)/gi, "")), "PAX with a region in parentheses, e.g. Raid (Delta)"],
+  ["downrange", "Include downrange", isDownrangeName, "PAX with a region in parentheses, e.g. Raid (Delta)"],
   ["v2", "Include 2.0s", n => /\(\s*2\.0\s*\)/.test(n), "PAX marked (2.0)"],
   ["retired", "Include retired", n => /\(\s*retired\s*\)/i.test(n), "PAX marked (Retired)"]
 ];
