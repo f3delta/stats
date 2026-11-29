@@ -12,7 +12,7 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=28">
+<link rel="stylesheet" href="site.css?v=29">
 <style>
 /* Layout: one row per AO grouped by day of week, one column per Mon–Sun week of the chosen month */
 .legend{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -90,16 +90,16 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
 
   <div class="detail" id="detail" aria-live="polite"><h2>Pick a workout</h2><p>Select any cell to see who posted.</p></div>
 
-  <p class="notes">Counts use the Post column only, so Q-Source rows are left out, and a PAX listed twice at the same workout counts once. "Site Closed" placeholder rows are excluded. AOs whose name starts with a year (2026 QvQ, half marathon) are grouped as events.</p>
+  <p class="notes">Counts use the Post column only, so Q-Source rows are left out, and a PAX listed twice at the same workout counts once. "Site Closed" placeholder rows are excluded. AOs with a year or CSAUP in the name (2026 QvQ, half marathon) are grouped as events.</p>
   <p class="notes">Max of 18: past 18 PAX at a workout, DRTF (diminishing returns to fellowship) sets in. <cite>Freed to Lead</cite>, Chapter 4.</p>
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=28"></script>
-<script src="config.js?v=28"></script>
-<script src="data.js?v=28"></script>
-<script src="site.js?v=28"></script>
-<script src="picker.js?v=28"></script>
+<script src="site-config.js?v=29"></script>
+<script src="config.js?v=29"></script>
+<script src="data.js?v=29"></script>
+<script src="site.js?v=29"></script>
+<script src="picker.js?v=29"></script>
 <script>
 let WORKOUTS=[]; // {y,m,d,ao,q,pax[],n}
 
@@ -147,7 +147,7 @@ function render(){
   const groups=new Map();
   for(const [ao,list] of byAo){
     let g;
-    if(/^\d{4}\b/.test(ao))g="Event";
+    if(isEventAO(ao))g="Event";
     else{const c={};list.forEach(w=>{const k=DOW[dowOf(w)];c[k]=(c[k]||0)+1});g=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]}
     if(!groups.has(g))groups.set(g,[]);groups.get(g).push(ao);
   }
@@ -191,7 +191,7 @@ const band=document.createElement("div");band.className="band";band.textContent=
 
 // ---- Start: show the snapshot right away, then swap in live data -----------
 const src=document.getElementById("source");
-document.getElementById("heatInfo").innerHTML=infoTip(`Each cell is one workout: the number of PAX who posted at that AO on that date. Rows are AOs grouped by their usual weekday; columns are Monday–Sunday weeks. AOs whose name starts with a year are grouped as events.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,"Heatmap");
+document.getElementById("heatInfo").innerHTML=infoTip(`Each cell is one workout: the number of PAX who posted at that AO on that date. Rows are AOs grouped by their usual weekday; columns are Monday–Sunday weeks. AOs with a year or CSAUP in the name are grouped as events.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,"Heatmap");
 WORKOUTS=fromSnapshot();if(WORKOUTS.length)CUR=picker.pick();render();
 src.textContent=WORKOUTS.length?`Snapshot from ${SNAPSHOT_DATE} · checking the sheet…`:"Loading from the Google Sheet…";
 fetch(SHEET_CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{

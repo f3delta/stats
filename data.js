@@ -31,6 +31,8 @@ function parseDate(s){
   if(/^\d{5}(\.0)?$/.test(s)){const dt=new Date((+s-25569)*864e5);return{y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()}} // sheet serial date
   return null;
 }
+// Special events (not regular AOs): AO names with a year in them (e.g. "2026 Holla Turkey Bowl") or "CSAUP"
+const isEventAO=ao=>/\b(19|20)\d{2}\b/.test(ao)||/csaup/i.test(ao);
 function isOne(v){return String(v||"").trim()==="1"||String(v||"").trim()==="1.0"}
 // Find configured headers (case-insensitive); returns {field: index or -1}
 function headerIndex(row, cols){const hdr=row.map(h=>String(h).trim().toLowerCase()),out={};for(const [f,name] of Object.entries(cols))out[f]=hdr.indexOf(String(name).trim().toLowerCase());return out}

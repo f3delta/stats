@@ -22,7 +22,7 @@ const fmt = n => n.toLocaleString("en-US");
 const dOf = t => new Date(t*DAY);
 const short = t => { const d = dOf(t); return `${MON[d.getUTCMonth()].slice(0,3)} ${d.getUTCDate()}` };
 const long = t => `${short(t)}, ${dOf(t).getUTCFullYear()}`;
-const isEvent = ao => /^\d{4}\b/.test(ao);
+const isEvent = isEventAO;   // shared rule in data.js
 
 // ---- Preparing data --------------------------------------------------------
 function prep(){
@@ -45,11 +45,10 @@ const inRange = (a,b) => WORKOUTS.filter(w => w.t >= a && w.t <= b);
 function metrics(ws, a, b){
   const posts = ws.reduce((s,w) => s+w.n, 0), pax = new Set(), qs = new Set(), days = new Set(), aos = new Set();
   let fng = 0;
-  ws.forEach(w => { w.pax.forEach(p => pax.add(p)); w.qs.forEach(q => qs.add(q)); days.add(w.t); aos.add(w.ao); if (w.fng) fng += w.fng.length });
+  ws.forEach(w => { w.pax.forEach(p => pax.add(p)); w.qs.forEach(q => qs.add(q)); days.add(w.t); if (!isEvent(w.ao)) aos.add(w.ao); if (w.fng) fng += w.fng.length });
   return {days:days.size, workouts:ws.length, posts, postsPerDay: days.size ? posts/days.size : 0, uniqueQ:qs.size, unique:pax.size,
           fng: HAS_FNG() ? fng : null, aoCount:aos.size, postsPerPax: pax.size ? posts/pax.size : 0,
-          avg: ws.length ? posts/ws.length : 0, idealPct: ws.length ? ws.filter(w => ideal(w.n)).length/ws.length*100 : 0,
-          fresh: newPaxList(a, b).length};
+          avg: ws.length ? posts/ws.length : 0, idealPct: ws.length ? ws.filter(w => ideal(w.n)).length/ws.length*100 : 0};
 }
 
 // ---- Date range picker (shared, picker.js) ------------------------------------
@@ -92,13 +91,10 @@ const CARDS = [
   {k:"uniqueQ",     label:"Unique Q's",            f:v => fmt(v),        tip:() => `Different PAX who led at least one workout.\nCalc: distinct names with ${CONFIG.cols.master.q} = 1.\nData: ${colsUsed("master",["pax","q","post"])}`},
   {k:"unique",      label:"Unique PAX",            f:v => fmt(v),        tip:() => `Different PAX who posted at least once.\nCalc: distinct PAX names.\nData: ${colsUsed("master",["pax","post"])}`},
   {k:"fng",         label:"FNG",                   f:v => v == null ? "–" : fmt(v), tip:() => `First-time PAX marked in the workout data.\nCalc: posts with ${CONFIG.cols.master.fng} = 1.\nData: ${colsUsed("master",["pax","fng","post"])}`},
-  {k:"aoCount",     label:"AO Count",              f:v => fmt(v),        tip:() => `AOs with at least one workout.\nCalc: count of distinct AO names.\nData: ${colsUsed("master",["ao","post"])}`},
+  {k:"aoCount",     label:"AO Count",              f:v => fmt(v),        tip:() => `AOs with at least one workout, not counting special events (names with a year or CSAUP, e.g. "2026 Holla Turkey Bowl").\nCalc: count of distinct AO names.\nData: ${colsUsed("master",["ao","post"])}`},
   {k:"postsPerPax", label:"Average Posts per PAX", f:v => v.toFixed(2),  tip:() => `How often the average PAX posted.\nCalc: Total Posts ÷ Unique PAX.\nData: ${W_COLS()}`},
   {k:"avg",         label:"Avg PAX per Workout",   f:v => v.toFixed(1),  tip:() => `Calc: Total Posts ÷ Total Workouts.\nData: ${W_COLS()}`},
-  {k:"idealPct",    label:`In ${IDEAL_LO}–${IDEAL_HI} Range`, f:v => Math.round(v) + "%", pts:true, tip:() => `Share of workouts with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size.\nCalc: workouts with ${IDEAL_LO}–${IDEAL_HI} PAX ÷ Total Workouts. Change is in percentage points.\nData: ${W_COLS()}`},
-  {k:"fresh",       label:"New PAX",               f:v => fmt(v),        tip:() => ROSTER
-      ? `${HOME_REGION} PAX who joined in the range.\nCalc: Roster rows with ${CONFIG.cols.roster.region} = ${HOME_REGION} and ${CONFIG.cols.roster.joined} in the range (not counting the data's first month).\nData: ${colsUsed("roster",["name","joined","region"])}`
-      : `The Roster couldn't be read, so this counts PAX whose first post on record is in the range (not counting the data's first month).\nData: ${colsUsed("master",["date","pax","post"])}`}
+  {k:"idealPct",    label:`In ${IDEAL_LO}–${IDEAL_HI} Range`, f:v => Math.round(v) + "%", pts:true, tip:() => `Share of workouts with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size.\nCalc: workouts with ${IDEAL_LO}–${IDEAL_HI} PAX ÷ Total Workouts. Change is in percentage points.\nData: ${W_COLS()}`}
 ];
 function spark(values){
   const vals = values.map(v => v ?? 0), lo = Math.min(...vals), hi = Math.max(...vals), n = vals.length;
@@ -328,7 +324,7 @@ function mia(){
 const PANEL_INFO = {
   trend: () => `Calc: PAX posts added up for each day, week or month (by range length).\nHover a bar for workouts and unique PAX.\nData: ${W_COLS()}`,
   hist: () => `Calc: number of workouts at each PAX count (25+ grouped). Gold band = ${IDEAL_LO}–${IDEAL_HI} ideal; dashed line = 18, where DRTF sets in.\nData: ${W_COLS()}`,
-  dow: () => `Calc: Total Posts ÷ Total Workouts for each weekday of the workout date; events (AO names starting with a year) left out. The second number is workouts.\nData: ${W_COLS()}`,
+  dow: () => `Calc: Total Posts ÷ Total Workouts for each weekday of the workout date; events (AO names with a year or CSAUP) left out. The second number is workouts.\nData: ${W_COLS()}`,
   city: () => `Calc: posts at AOs in each city, and Total Posts ÷ Total Workouts. AOs not on the Sites tab show as Other.\nData: ${W_COLS()}; ${colsUsed("sites",["ao","city"])}`,
   region: () => `Calc: posts by each PAX's home region, and how many different PAX. PAX missing from the Roster show as Not on roster.\nData: ${colsUsed("master",["pax","post"])}; ${colsUsed("roster",["name","region"])}`,
   ao: () => `Per AO in the range: workouts; average PAX (posts ÷ workouts); share of workouts with ${IDEAL_LO}–${IDEAL_HI} PAX; different PAX; who Q'd most; change in average PAX vs the comparison period. Day, city and retired come from Sites.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
