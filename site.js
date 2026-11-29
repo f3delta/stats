@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.21.1";
-const APP_BUILD = 34;
+const APP_VERSION = "1.22.0";
+const APP_BUILD = 35;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -151,4 +151,56 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
   document.addEventListener("click", e => { const b = e.target.closest("button.snap"); if (b) snap(b.parentElement, b) });
   add();
   new MutationObserver(add).observe(document.body, {childList: true, subtree: true});
+})();
+
+// ---- Installable app: service worker, app icon/name from the region settings, and an "Install app" button
+(function(){
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1"))
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  // The static manifest.webmanifest uses the built-in SacTown icons. When Settings name a
+  // different region or logo, build the app's name and icons from them instead.
+  const custom = CONFIG.logo !== DEFAULT_CONFIG.logo || BRAND !== `${DEFAULT_CONFIG.org} ${DEFAULT_CONFIG.region}`;
+  const abs = u => new URL(u, location.href).href;
+  function iconsFrom(src){
+    return new Promise(ok => {
+      const img = new Image(); img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const make = n => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
+            const s = Math.min(n / img.naturalWidth, n / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+            x.drawImage(img, (n - w) / 2, (n - h) / 2, w, h); return c.toDataURL("image/png") };
+          ok({i192: make(192), i512: make(512), i180: make(180)});
+        } catch(e) { ok(null) }                       // image host doesn't allow it: use the logo link as is
+      };
+      img.onerror = () => ok(null);
+      img.src = abs(src);
+    });
+  }
+  if (custom){
+    iconsFrom(CONFIG.logo).then(ic => {
+      const icons = ic ? [{src: ic.i192, sizes: "192x192", type: "image/png", purpose: "any"}, {src: ic.i512, sizes: "512x512", type: "image/png", purpose: "any"}]
+                       : CONFIG.logo === DEFAULT_CONFIG.logo ? [{src: abs("icons/icon-192.png"), sizes: "192x192", type: "image/png"}, {src: abs("icons/icon-512.png"), sizes: "512x512", type: "image/png"}]
+                       : [{src: abs(CONFIG.logo), sizes: "any"}];
+      const m = {name: `${BRAND} Stats`, short_name: `${CONFIG.region} Stats`, description: "Workout attendance, PAX records and Q stats for the region.",
+        id: abs("./"), start_url: abs("gloom-report.html"), scope: abs("./"), display: "standalone", background_color: "#f5f7fa", theme_color: "#172233", icons};
+      const link = document.querySelector('link[rel="manifest"]');
+      if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(m));
+      const touch = document.querySelector('link[rel="apple-touch-icon"]');
+      if (touch) touch.href = ic ? ic.i180 : abs(CONFIG.logo);
+      const t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = `${CONFIG.region} Stats`;
+    });
+  }
+
+  // "Install app" button in the footer, when the browser offers it
+  const foot = document.getElementById("foot");
+  if (!foot || matchMedia("(display-mode: standalone)").matches) return;
+  let ask = null;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "install"; b.hidden = true;
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Install app';
+  foot.insertBefore(b, foot.querySelector(".version"));
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; b.hidden = false });
+  addEventListener("appinstalled", () => { b.hidden = true; ask = null });
+  b.addEventListener("click", async () => { if (!ask) return; ask.prompt(); await ask.userChoice.catch(() => {}); ask = null; b.hidden = true });
 })();

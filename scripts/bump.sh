@@ -27,6 +27,9 @@ rm -f site.js.bak
 # Cache-busting: bump ?v= on the shared CSS/JS links so browsers never mix old and new files
 sed -i.bak -E "s/\\.(css|js)\\?v=[0-9]+\"/.\\1?v=$build\"/g" *.html
 rm -f *.html.bak
+# Service worker cache name follows the build, so installed apps drop old copies
+sed -i.bak -E "s/^const CACHE = \"stats-build-[0-9]+\";/const CACHE = \"stats-build-$build\";/" sw.js
+rm -f sw.js.bak
 
 today=$(date +%Y-%m-%d)
 tmp=$(mktemp)

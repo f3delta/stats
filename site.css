@@ -148,3 +148,8 @@ footer.foot .notes.version{text-align:center}
 .snapping .list{max-height:none!important;overflow:visible!important}
 .heat-sec.snapping{background:var(--bg)}
 .heat-sec .snap-cap{margin-top:8px}
+/* "Install app" button in the footer */
+.install{display:inline-flex;align-items:center;gap:7px;font:600 14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.install svg{width:16px;height:16px;color:var(--ideal)}
+.install:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.install[hidden]{display:none}

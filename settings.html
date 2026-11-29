@@ -7,12 +7,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#172233">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SacTown Stats">
 <title>Settings</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=34">
+<link rel="stylesheet" href="site.css?v=35">
 <style>
 /* Settings: region, sheet, tabs and column names */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
@@ -81,7 +86,7 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
       <div class="fields">
         <label class="field"><span>Region name</span><input id="region" autocomplete="off" placeholder="SacTown"><small>Just the name, without F3 or FiA.</small></label>
         <label class="field"><span>Website link</span><input id="website" type="url" placeholder="https://f3sactown.com/"><small>Where the logo links to.</small></label>
-        <label class="field"><span>Logo image link</span><input id="logo" placeholder="https://…/logo.png"><small>A full image URL, or a file in the site's repo such as <code>icons/icon-192.png</code>.</small></label>
+        <label class="field"><span>Logo image link</span><input id="logo" placeholder="https://…/logo.png"><small>A full image URL, or a file in the site's repo such as <code>icons/icon-192.png</code>. Also used as the app icon when the site is installed. A square image looks best.</small></label>
       </div>
       <div class="preview" aria-live="polite"><img id="logoPrev" alt=""><div><b id="brandPrev"></b><div class="field"><small>Preview</small></div></div></div>
     </section>
@@ -123,10 +128,10 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=34"></script>
-<script src="config.js?v=34"></script>
-<script src="data.js?v=34"></script>
-<script src="site.js?v=34"></script>
-<script src="settings.js?v=34"></script>
+<script src="site-config.js?v=35"></script>
+<script src="config.js?v=35"></script>
+<script src="data.js?v=35"></script>
+<script src="site.js?v=35"></script>
+<script src="settings.js?v=35"></script>
 </body>
 </html>
