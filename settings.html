@@ -12,13 +12,13 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=25">
+<link rel="stylesheet" href="site.css?v=26">
 <style>
 /* Settings: region, sheet, tabs and column names */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
 .panel h2{font-family:var(--display);font-size:24px;font-weight:700;margin:0;line-height:1.05}
 .panel .sub{margin:-8px 0 0;font-size:13px;color:var(--muted);max-width:75ch}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 18px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px 18px}
 .field{display:grid;gap:5px;align-content:start}
 .field>span{font-weight:600;font-size:14px}
 .field small{font-size:12px;color:var(--muted)}
@@ -29,7 +29,8 @@
 .field .st.ok{color:var(--good)}.field .st.no{color:var(--bad)}
 .seg{display:inline-flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--bg);justify-self:start}
 .seg label{cursor:pointer;padding:6px 18px;border-radius:999px;font:600 14px var(--body);color:var(--muted)}
-.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0;left:0;top:0}
 .seg label:has(input:checked){background:var(--h4);color:var(--t4)}
 .seg label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .preview{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px}
@@ -122,10 +123,10 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=25"></script>
-<script src="config.js?v=25"></script>
-<script src="data.js?v=25"></script>
-<script src="site.js?v=25"></script>
-<script src="settings.js?v=25"></script>
+<script src="site-config.js?v=26"></script>
+<script src="config.js?v=26"></script>
+<script src="data.js?v=26"></script>
+<script src="site.js?v=26"></script>
+<script src="settings.js?v=26"></script>
 </body>
 </html>

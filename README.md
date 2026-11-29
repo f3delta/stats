@@ -27,6 +27,17 @@ Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of
 
 Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-90`, `#this-year`, `#last-year`, `#all`, or an exact range like `#2026-01-01_2026-03-31`. Totals compare against the matching earlier period: the same days last month or last year for the calendar presets, otherwise the same number of days just before.
 
+## Site (Q)uery
+
+`aoquery.html` (the **Site Query** tab) is everything about one AO. Pick the AO (grouped by day; retired AOs at the end) and a date range (the shared picker, default All time). Link to an AO with `aoquery.html?ao=The%20Rock`.
+
+- Cards with % change and a mini trend line: Total Workouts, Unique Q's, Total Posts, Unique PAX, FNG, Average Posts per Day (posts ÷ workouts), In 8–15 Range, Share of Region (share of all posts), First Visits (first post at this AO on record).
+- Attendance for the last 12 months, and one bar per workout in the range (heatmap colours, 8–15 band).
+- Top posts, top Q's and FNG's.
+- **Site regulars:** at least 1 post a month here in 3+ months over the last 90 days; **Site regulars' Q's:** the same PAX, fewest Qs here in the last 90 days first, with their last Q here (who's due to Q).
+- **Its PAX also post at:** other AOs this AO's PAX attend; **Site Kotter:** 5+ posts here in 180 days but none for 21+ days.
+- **All AOs compared** (sortable; tap one to open it) and a searchable workout log.
+
 ## PAX Vault
 
 `vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one on the leaderboards or region tables) and pick All time, a year or a month:
@@ -116,6 +127,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | --- | --- |
 | `index.html` | Heatmap page |
 | `insights.html`, `insights.js` | Insights page: KPIs, trends, workout-size histogram, AO and PAX leaderboards, new PAX, regulars gone quiet |
+| `aoquery.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
 | `vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
 | `charts.css` | Shared card, chart and table styles (Insights, PAX Vault) |
 | `qsource.html`, `qsource.js` | Q-Source Matrix page |
