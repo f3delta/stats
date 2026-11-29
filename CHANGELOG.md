@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.17.0 (build 27) - 2026-11-29
+
+- **One date picker on every page.** The Heatmap's month dropdown and the PAX Vault's year/month buttons are replaced by the shared picker used on Insights, the Q-Source Matrix and Site Query: presets, exact dates, and new **◀ ▶** buttons that step by month or year (or by the range's length). The Heatmap now shows any range, one column per week.
+- **Changeable comparisons.** Wherever a number shows a ▲/▼ change (Insights, Q-Source Matrix, Site Query), the picker has **Compare to**: previous period (as before), same dates last year, custom dates, or no comparison. The button shows what it's comparing with, and the choice is kept in the link.
+- Older links (`#m202610`, `#pax=…&y=2025`) still work. Heatmap totals now use thousands separators.
+
 ## v1.16.0 (build 26) - 2026-11-29
 
 - New **Site (Q)uery** page (Site Query tab), modelled on the Data Studio Site (Q)uery report: pick an AO and a date range to see Total Workouts, Unique Q's, Total Posts, Unique PAX, FNG and Average Posts per Day (plus In 8–15 Range, Share of Region and First Visits) with % change and trend lines; attendance for the last 12 months; every workout as a bar; top posts, top Q's and FNG's; Site regulars and Site regulars' Q's (who's due to Q); where its PAX also post; Site Kotter; all AOs compared; and a workout log. Numbers checked against the Data Studio report (The Rock: 99 workouts, 30 Q's, 103 PAX, 12 FNGs, same regulars and Q order).
