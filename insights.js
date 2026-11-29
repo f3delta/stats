@@ -1,4 +1,4 @@
-// Insights page: summary cards with sparklines, trend, workout-size histogram,
+// Gloom Report page (gloom-report.html): summary cards with sparklines, trend, workout-size histogram,
 // day / city / home-region breakdowns, AO and PAX leaderboards, new PAX and
 // regulars gone quiet. Every card and chart has an ⓘ explaining its data.
 // Sheet, tab and column names come from config.js; counting rules from data.js.
@@ -68,7 +68,7 @@ function render(){
   picker.draw(CUR);
   const ws = inRange(CUR.a, CUR.b);
   const prev = CUR.pa != null ? inRange(CUR.pa, CUR.pb) : null;
-  document.title = pageTitle(`${CUR.k === "custom" ? `${short(CUR.a)} – ${long(CUR.b)}` : CUR.label} Insights`);
+  document.title = pageTitle(`${CUR.k === "custom" ? `${short(CUR.a)} – ${long(CUR.b)}` : CUR.label} Gloom Report`);
   const B = buckets(ws);
   kpis(ws, prev, B);
   trend(B);

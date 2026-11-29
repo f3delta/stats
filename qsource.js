@@ -20,7 +20,7 @@ const ymd = (y,m,d) => Date.UTC(y,m,d)/DAY;
 const todayT = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())/DAY };
 const W = f => colsUsed("master", f);
 const QCOLS = () => W(["date","ao","pax","qsource","qqsource"]);
-const nameBtn = n => `<a class="namebtn" href="vault.html#pax=${encodeURIComponent(n)}">${esc(n)}</a>`;
+const nameBtn = n => `<a class="namebtn" href="pax-vault.html#pax=${encodeURIComponent(n)}">${esc(n)}</a>`;
 
 // ---- Data ------------------------------------------------------------------
 function prep(rows, workouts){

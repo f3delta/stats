@@ -2,7 +2,7 @@
 
 A one-page site that shows every F3 SacTown workout for a chosen month as a heatmap: one row per AO, one column per week, each cell shaded by how many PAX posted. **8–15 PAX is the ideal range** and is ringed in gold; fewer PAX is lighter, more PAX is darker.
 
-**Live site:** https://stats.f3sactown.com/
+**Live site:** https://stats.f3sactown.com/ — pages, left to right: [Gloom Report](https://stats.f3sactown.com/gloom-report.html), [PAX Vault](https://stats.f3sactown.com/pax-vault.html), [Site Query](https://stats.f3sactown.com/site-query.html), [Heatmap](https://stats.f3sactown.com/heatmap.html), [Q-Source](https://stats.f3sactown.com/q-source.html), [Settings](https://stats.f3sactown.com/settings.html).
 
 Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of the page.
 
@@ -18,13 +18,13 @@ Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of
 
 Every page uses the same date picker (`picker.js`): **◀ ▶** step back or forward (by month or year when a whole month or year is shown, otherwise by the length of the range), and the button opens presets (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) and an exact start/end range.
 
-Pages that show ▲/▼ changes (Insights, Q-Source Matrix, Site Query) also have **Compare to**: the previous period (the default: same days last month, the month before, the prior N days…), the same dates last year, custom dates, or no comparison.
+Pages that show ▲/▼ changes (Gloom Report, Q-Source Matrix, Site Query) also have **Compare to**: the previous period (the default: same days last month, the month before, the prior N days…), the same dates last year, custom dates, or no comparison.
 
-The choice is kept in the link and remembered in the browser, e.g. `insights.html#last-month~ly` (last month vs the same dates last year), `#2026-09-01_2026-09-30~2026-08-01_2026-08-31` (September vs August), or `vault.html#pax=Carter&range=this-year`. Older links (`#m202610`, `#p2026`, `&y=2025`) still work.
+The choice is kept in the link and remembered in the browser, e.g. `gloom-report.html#last-month~ly` (last month vs the same dates last year), `#2026-09-01_2026-09-30~2026-08-01_2026-08-31` (September vs August), or `pax-vault.html#pax=Carter&range=this-year`. Older links (`#m202610`, `#p2026`, `&y=2025`) still work.
 
-## Insights page
+## Gloom Report
 
-`insights.html` (the **Insights** tab) summarises any date range. Click the date button to pick a preset (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) or enter an exact start and end date. It shows:
+`gloom-report.html` (the **Gloom Report** tab, formerly Insights) summarises any date range. Click the date button to pick a preset (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) or enter an exact start and end date. It shows:
 
 - Summary cards with % change against the comparison period and a mini trend line: 1st F Days, Total Workouts, Total Posts, Average Posts per Day, Unique Q's, Unique PAX, FNG, AO Count, Average Posts per PAX, Avg PAX per Workout, In 8–15 Range, New PAX.
 - An ⓘ on every card and chart: hover or tap it to see which tab and columns it uses and how it's calculated.
@@ -37,7 +37,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 
 ## Site (Q)uery
 
-`aoquery.html` (the **Site Query** tab) is everything about one AO. Pick the AO (grouped by day; retired AOs at the end) and a date range (the shared picker, default All time). Link to an AO with `aoquery.html?ao=The%20Rock`.
+`site-query.html` (the **Site Query** tab) is everything about one AO. Pick the AO (grouped by day; retired AOs at the end) and a date range (the shared picker, default All time). Link to an AO with `site-query.html?ao=The%20Rock`.
 
 - Cards with % change and a mini trend line: Total Workouts, Unique Q's, Total Posts, Unique PAX, FNG, Average Posts per Day (posts ÷ workouts), In 8–15 Range, Share of Region (share of all posts), First Visits (first post at this AO on record).
 - Attendance for the last 12 months, and one bar per workout in the range (heatmap colours, 8–15 band).
@@ -48,7 +48,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 
 ## PAX Vault
 
-`vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one on the leaderboards or region tables) and pick All time, a year or a month:
+`pax-vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one on the leaderboards or region tables) and pick All time, a year or a month:
 
 - Profile: home AO, region and join date (Roster), FNG AO and date (FNG column), first post.
 - Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), Daily Streak (consecutive region workout days with a post), longest and current weekly streak, last post, average workout size.
@@ -61,11 +61,11 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 
 Tower Challenge goals live in `site-config.js` (`tower`) and can be changed on the Settings page. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
 
-Link straight to a PAX with `vault.html#pax=Name` (add `&y=2026` for a year or `&y=2026-11` for a month).
+Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `&range=2026-01-01_2026-12-31`, …).
 
 ## Q-Source Matrix
 
-`qsource.html` (the **Q-Source** tab) covers Q-Source studies, from the workout data's **QSource** (attended) and **Q QSource** (led) columns. A study is one AO on one date. Pick a date range with the same picker as Insights.
+`q-source.html` (the **Q-Source** tab) covers Q-Source studies, from the workout data's **QSource** (attended) and **Q QSource** (led) columns. A study is one AO on one date. Pick a date range with the same picker as Insights.
 
 - Cards with % change and a mini trend line: Total Studies, AO Count, Total Posts, Avg Post Per PAX (Q-Source posts ÷ everyone who posted anywhere in the range), Unique Qs, Unique PAX, Avg PAX per Study, Reach (share of active PAX who came to a study), First-timers.
 - Study attendance (one bar per study), attendance by day of week, by AO, and milestones (1, 10, 25, 50… Q-Source posts).
@@ -114,7 +114,7 @@ If the page stops loading live data, publish the tab as CSV (**File → Share �
 
 ## Hosting
 
-GitHub Pages serves `index.html` from the `main` branch root of `f3sactown/stats`, at the custom domain in [`CNAME`](CNAME) (`stats.f3sactown.com`). Pages settings: **Settings → Pages → Deploy from a branch → `main` / `(root)`**, custom domain `stats.f3sactown.com`.
+GitHub Pages serves the site from the `main` branch root of `f3sactown/stats`, at the custom domain in [`CNAME`](CNAME) (`stats.f3sactown.com`). Pages settings: **Settings → Pages → Deploy from a branch → `main` / `(root)`**, custom domain `stats.f3sactown.com`.
 
 ## Versioning
 
@@ -133,13 +133,15 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Heatmap page |
-| `insights.html`, `insights.js` | Insights page: KPIs, trends, workout-size histogram, AO and PAX leaderboards, new PAX, regulars gone quiet |
-| `aoquery.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
-| `vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
-| `charts.css` | Shared card, chart and table styles (Insights, PAX Vault) |
-| `qsource.html`, `qsource.js` | Q-Source Matrix page |
-| `picker.js` | Shared date-range picker (Insights, Q-Source Matrix) |
+| `index.html` | Site root: opens the Gloom Report (links with a date after `#` open the Heatmap) |
+| `heatmap.html` | Heatmap page |
+| `gloom-report.html`, `insights.js` | Gloom Report page (formerly Insights): KPIs, trends, workout-size histogram, AO and PAX leaderboards, new PAX, regulars gone quiet |
+| `site-query.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
+| `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
+| `charts.css` | Shared card, chart and table styles |
+| `q-source.html`, `qsource.js` | Q-Source Matrix page |
+| `picker.js` | Shared date picker (every page) |
+| `insights.html`, `vault.html`, `aoquery.html`, `qsource.html` | Old addresses: forward to the new pages, keeping the link details |
 | `settings.html`, `settings.js` | Settings page: region, F3/FiA, logo, Google Sheet link, tab and column names |
 | `site-config.js` | Site-wide settings everyone sees (replace it with the file the Settings page downloads) |
 | `config.js` | Merges `site-config.js` with settings saved on one device; column descriptions |

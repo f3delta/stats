@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.18.0 (build 28) - 2026-11-29
+
+- **Insights is now the Gloom Report.**
+- **New tab order:** Gloom Report, PAX Vault, Site Query, Heatmap, Q-Source, Settings.
+- **Page addresses match their titles:** `gloom-report.html`, `pax-vault.html`, `site-query.html`, `heatmap.html`, `q-source.html`. The old addresses (`insights.html`, `vault.html`, `aoquery.html`, `qsource.html`) forward to the new ones, keeping the PAX, AO and date range. The site root opens the Gloom Report; old root links with a date after `#` still open the Heatmap.
+
 ## v1.17.0 (build 27) - 2026-11-29
 
 - **One date picker on every page.** The Heatmap's month dropdown and the PAX Vault's year/month buttons are replaced by the shared picker used on Insights, the Q-Source Matrix and Site Query: presets, exact dates, and new **◀ ▶** buttons that step by month or year (or by the range's length). The Heatmap now shows any range, one column per week.
