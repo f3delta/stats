@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.16.0 (build 26) - 2026-11-29
+
+- New **Site (Q)uery** page (Site Query tab), modelled on the Data Studio Site (Q)uery report: pick an AO and a date range to see Total Workouts, Unique Q's, Total Posts, Unique PAX, FNG and Average Posts per Day (plus In 8–15 Range, Share of Region and First Visits) with % change and trend lines; attendance for the last 12 months; every workout as a bar; top posts, top Q's and FNG's; Site regulars and Site regulars' Q's (who's due to Q); where its PAX also post; Site Kotter; all AOs compared; and a workout log. Numbers checked against the Data Studio report (The Rock: 99 workouts, 30 Q's, 103 PAX, 12 FNGs, same regulars and Q order).
+- Phones: the page tabs are now one row that scrolls sideways and starts at the current page. Fixed pages that were a little wider than small phones (charts with many bars, long list rows, the Settings org switch).
+
 ## v1.15.0 (build 25) - 2026-11-28
 
 - New **Q-Source Matrix** page (Q-Source tab), modelled on the Data Studio Q-Source Matrix: cards for Total Studies, AO Count, Total Posts, Avg Post Per PAX, Unique Qs and Unique PAX (plus Avg PAX per Study, Reach and First-timers) with % change and trend lines; study attendance; attendance by day of week; by AO; milestones; top Q-Source posts and Q's; Regulars (1+ post a month in 6+ of the last 180 days); plus new insights: Q-Source vs workouts, Ready to lead, Q-Source Kotter with Export list, and a study log. Numbers checked against the Data Studio report.

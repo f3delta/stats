@@ -21,11 +21,11 @@
 .cols{position:relative;height:200px;display:flex;align-items:flex-end;gap:2px;padding-left:34px;border-bottom:1px solid var(--line)}
 .cols .gl{position:absolute;left:34px;right:0;border-top:1px dashed var(--line);pointer-events:none}
 .cols .gl span{position:absolute;right:calc(100% + 6px);top:-8px;font:500 10px var(--mono);color:var(--muted)}
-.cols .bar{flex:1;min-width:2px;height:100%;display:flex;align-items:flex-end;cursor:default;position:relative;z-index:1}
+.cols .bar{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;cursor:default;position:relative;z-index:1}
 .cols .bar i{display:block;width:100%;background:var(--h4);border-radius:4px 4px 0 0;min-height:1px}
 .cols .bar:hover i,.cols .bar.on i{filter:brightness(1.18)}
 .xlab{display:flex;gap:2px;padding-left:34px;font:500 10px var(--mono);color:var(--muted);height:14px;margin-top:5px}
-.xlab span{flex:1;min-width:2px;text-align:center;white-space:nowrap;overflow:visible}
+.xlab span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
 .cols .band{position:absolute;bottom:0;top:0;background:color-mix(in srgb,var(--ideal) var(--band-mix,14%),transparent);border-top:2px solid var(--ideal);pointer-events:none;z-index:0}
 .cols .band span,.cols .cap span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font:500 10px var(--mono);letter-spacing:.06em;color:var(--ideal-ink);white-space:nowrap}
 .cols .cap{position:absolute;bottom:0;top:0;border-left:2px dashed var(--muted);pointer-events:none;z-index:2}
@@ -106,3 +106,7 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 .pick-actions button[type="submit"]{background:var(--h4);border-color:var(--h4);color:var(--t4)}
 .pick-actions button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:560px){.pick-pop{grid-template-columns:1fr}.pick-presets{grid-template-columns:1fr 1fr;border-right:0;border-bottom:1px solid var(--line)}.pick-custom .dates{grid-template-columns:1fr}.pick-btn{flex-wrap:wrap;row-gap:2px}}
+/* Let panel contents shrink on small screens (long lists, many-bar charts) */
+.panel>*{min-width:0}
+.list li>span:first-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:600px){.list li>span:last-child{white-space:normal}}
