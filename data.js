@@ -33,6 +33,8 @@ function parseDate(s){
 }
 // Special events (not regular AOs): AO names with a year in them (e.g. "2026 Holla Turkey Bowl") or "CSAUP"
 const isEventAO=ao=>/\b(19|20)\d{2}\b/.test(ao)||/csaup/i.test(ao);
+// Downrange PAX (from other regions): a region in parentheses, e.g. "Raid (Delta)"; "(2.0)" and "(Retired)" don't count
+const isDownrangeName=n=>/\([^)]*\)/.test(String(n).replace(/\((?:\s*2\.0\s*|\s*retired\s*)\)/gi,""));
 function isOne(v){return String(v||"").trim()==="1"||String(v||"").trim()==="1.0"}
 // Find configured headers (case-insensitive); returns {field: index or -1}
 function headerIndex(row, cols){const hdr=row.map(h=>String(h).trim().toLowerCase()),out={};for(const [f,name] of Object.entries(cols))out[f]=hdr.indexOf(String(name).trim().toLowerCase());return out}

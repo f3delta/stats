@@ -312,9 +312,9 @@ function mia(){
     if (!m.has(p)) m.set(p, {posts:0, last:0, aos:{}});
     const r = m.get(p); r.posts++; r.last = Math.max(r.last, w.t); r.aos[w.ao] = (r.aos[w.ao]||0) + 1;
   }));
-  const list = [...m].filter(([,r]) => r.posts >= MIA_MIN_POSTS && end - r.last >= MIA_FROM_DAYS && end - r.last <= MIA_TO_DAYS)
+  const list = [...m].filter(([p,r]) => !isDownrangeName(p) && r.posts >= MIA_MIN_POSTS && end - r.last >= MIA_FROM_DAYS && end - r.last <= MIA_TO_DAYS)
     .sort((a,b) => b[1].posts - a[1].posts || b[1].last - a[1].last);
-  $("miaSub").textContent = `Regulars (${MIA_MIN_POSTS}+ posts) whose last post was 3 to 26 weeks before ${long(end)}. Worth a call.`;
+  $("miaSub").textContent = `Regulars (${MIA_MIN_POSTS}+ posts) whose last post was 3 to 26 weeks before ${long(end)}. Downrange PAX are left out. Worth a call.`;
   $("mia").innerHTML = list.length ? list.map(([p,r]) => {
     const home = Object.entries(r.aos).sort((a,b) => b[1]-a[1])[0][0], wk = Math.floor((end - r.last)/7);
     return `<li><span>${esc(p)} <small style="color:var(--muted)">· ${r.posts} posts, mostly ${esc(home)}</small></span><span>${short(r.last)} · ${wk} wk${wk===1?"":"s"}</span></li>`;
@@ -333,7 +333,7 @@ const PANEL_INFO = {
   pax: () => `Per PAX in the range: posts; times as Q; different AOs posted at; the AO posted at most; last post date.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
   newpax: () => ROSTER ? `${HOME_REGION} PAX whose join date is in the range, newest first, with the AO of their first post.\nData: ${colsUsed("roster",["name","joined","region"])}; ${colsUsed("master",["date","ao","pax","post"])}`
     : `The Roster couldn't be read, so this lists PAX whose first post on record is in the range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
-  mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`
+  mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Downrange PAX (a region in parentheses, e.g. Raid (Delta)) are left out. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`
 };
 function drawPanelInfo(){
   document.querySelectorAll("[data-info]").forEach(el => { el.innerHTML = infoTip(PANEL_INFO[el.dataset.info](), el.dataset.what) });
