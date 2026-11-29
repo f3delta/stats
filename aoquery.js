@@ -249,6 +249,6 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL)]).then(([m,
   let live = null, why = m.status === "rejected" ? "check the link and that it's shared as Anyone with the link" : "";
   if (m.status === "fulfilled") try { const l = fromRows(m.value); if (l.length) live = l; else why = "no workouts found" } catch(e) { why = e.message }
   WORKOUTS = live || fromSnapshot(); prep(); start();
-  src.textContent = live ? `Live from the Google Sheet · ${new Date().toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}`
+  src.textContent = live ? lastUpdated(WORKOUTS)
     : WORKOUTS.length ? `Showing snapshot from ${SNAPSHOT_DATE} (couldn't reach the sheet)` : `Couldn't read the sheet: ${why}. See Settings.`;
 });

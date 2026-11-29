@@ -358,6 +358,6 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(R
   const keep = CUR; WORKOUTS = live || fromSnapshot(); prep();
   if (WORKOUTS.length) pickRange(keep);
   start();
-  src.textContent = live ? `Live from the Google Sheet · ${new Date().toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}`
+  src.textContent = live ? lastUpdated(WORKOUTS)
     : WORKOUTS.length ? `Showing snapshot from ${SNAPSHOT_DATE} (couldn't reach the sheet)` : `Couldn't read the sheet: ${why}. See Settings.`;
 });
