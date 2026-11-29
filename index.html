@@ -12,7 +12,7 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=26">
+<link rel="stylesheet" href="site.css?v=27">
 <style>
 /* Layout: one row per AO grouped by day of week, one column per Mon–Sun week of the chosen month */
 .legend{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -71,13 +71,11 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
     <a class="brand" href="https://f3sactown.com/" aria-label="F3 SacTown home"><img src="icons/icon-192.png" alt="F3 SacTown logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand>F3 SacTown</span> · Workout data</div>
     <h1 id="title">Workout Attendance</h1>
-    <p class="lede">Every workout in the month by AO and week. The number is PAX posted; the gold ring marks the 8–15 sweet spot. Tap a cell for the Q and the full PAX list.</p>
+    <p class="lede">Every workout in the chosen period by AO and week. The number is PAX posted; the gold ring marks the 8–15 sweet spot. Tap a cell for the Q and the full PAX list.</p>
   </header>
 
   <div class="controls">
-    <button id="prev" type="button" aria-label="Previous month">◀</button>
-    <select id="month" aria-label="Month"></select>
-    <button id="next" type="button" aria-label="Next month">▶</button>
+    <div class="picker" id="picker"></div>
     <span class="source" id="source">Loading…</span>
   </div>
 
@@ -97,51 +95,52 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=26"></script>
-<script src="config.js?v=26"></script>
-<script src="data.js?v=26"></script>
-<script src="site.js?v=26"></script>
+<script src="site-config.js?v=27"></script>
+<script src="config.js?v=27"></script>
+<script src="data.js?v=27"></script>
+<script src="site.js?v=27"></script>
+<script src="picker.js?v=27"></script>
 <script>
 let WORKOUTS=[]; // {y,m,d,ao,q,pax[],n}
 
 // ---- Rendering ----------------------------------------------------------
-const sel=document.getElementById("month");
-function monthKeys(){return [...new Set(WORKOUTS.map(w=>w.y*100+w.m))].sort((a,b)=>a-b)}
-function fillSelect(keep){
-  const keys=monthKeys();
-  sel.innerHTML=keys.slice().reverse().map(k=>`<option value="${k}">${MON[k%100-1]} ${Math.floor(k/100)}</option>`).join("");
-  sel.value=keys.includes(keep)?keep:keys[keys.length-1];
-}
-function weeksOf(y,m){ // Mon–Sun weeks clipped to the month
-  const last=new Date(y,m,0).getDate(),out=[];let start=1;
-  for(let d=1;d<=last;d++){const dw=new Date(y,m-1,d).getDay();if(dw===0||d===last){out.push([start,d]);start=d+1}}
+const DAY=864e5, tOf=w=>Date.UTC(w.y,w.m-1,w.d)/DAY, dOf=t=>new Date(t*DAY);
+let CUR=null;
+// Heatmap links from before the shared picker: #m202610 -> that month
+(function(){const m=location.hash.match(/^#m(\d{4})(\d{2})$/);if(m){const y=+m[1],mo=+m[2];const iso=t=>dOf(t).toISOString().slice(0,10);
+  history.replaceState(null,"",location.pathname+location.search+"#"+iso(Date.UTC(y,mo-1,1)/DAY)+"_"+iso(Date.UTC(y,mo,0)/DAY))}})();
+const picker=makeRangePicker({
+  el:document.getElementById("picker"),storageKey:"hm-range",defaultKey:"this-month",
+  first:()=>Math.min(...WORKOUTS.map(tOf)),last:()=>Math.max(...WORKOUTS.map(tOf)),
+  hasData:(a,b)=>WORKOUTS.some(w=>{const t=tOf(w);return t>=a&&t<=b}),
+  onChange:r=>{CUR=r;render()}
+});
+function weeksOf(a,b){ // Mon–Sun weeks clipped to the range
+  const out=[];for(let s=a;s<=b;){const dow=dOf(s).getUTCDay(),e=Math.min(b,s+((7-dow)%7));out.push([s,e]);s=e+1}
   return out;
 }
+const shortD=t=>{const d=dOf(t);return `${MON[d.getUTCMonth()].slice(0,3)} ${d.getUTCDate()}`};
 function render(){
   if(!WORKOUTS.length){document.getElementById("grid").innerHTML=`<tbody><tr><td class="empty">No workouts to show yet.</td></tr></tbody>`;document.getElementById("stats").innerHTML="";return}
-  const key=+sel.value,y=Math.floor(key/100),m=key%100;
-  try{localStorage.setItem("hm-month",key)}catch(e){}
-  if(location.hash!=="#m"+key)history.replaceState(null,"","#m"+key);
-  const keys=monthKeys(),pos=keys.indexOf(key);
-  document.getElementById("prev").disabled=pos<=0;
-  document.getElementById("next").disabled=pos>=keys.length-1;
-  document.getElementById("title").textContent=`${MON[m-1]} ${y} Workout Attendance`;
-  document.title=pageTitle(`${MON[m-1]} ${y} Attendance`);
+  picker.draw(CUR);
+  const title=CUR.label==="Custom"?`${shortD(CUR.a)} – ${shortD(CUR.b)}, ${dOf(CUR.b).getUTCFullYear()}`:CUR.label;
+  document.getElementById("title").textContent=`${title} Workout Attendance`;
+  document.title=pageTitle(`${title} Attendance`);
 
-  const ws=WORKOUTS.filter(w=>w.y===y&&w.m===m);
-  const WEEKS=weeksOf(y,m);
-  const wk=d=>WEEKS.findIndex(([a,b])=>d>=a&&d<=b);
+  const ws=WORKOUTS.filter(w=>{const t=tOf(w);return t>=CUR.a&&t<=CUR.b});
+  const WEEKS=weeksOf(CUR.a,CUR.b);
+  const wk=w=>{const t=tOf(w);return WEEKS.findIndex(([a,b])=>t>=a&&t<=b)};
   const dowOf=w=>new Date(w.y,w.m-1,w.d).getDay();
 
   // stats
   const tot=ws.reduce((s,r)=>s+r.n,0);
   const W=colsUsed("master",["date","ao","pax","post"]);
-  const STATS=[[ws.length,"workouts",`Workouts this month. Each AO + date with at least one post is one workout.\nData: ${W}`],
-    [tot,"total posts",`PAX posts this month: the sum of PAX at every workout. A PAX listed twice at one workout counts once.\nData: ${W}`],
+  const STATS=[[ws.length,"workouts",`Workouts in the period. Each AO + date with at least one post is one workout.\nData: ${W}`],
+    [tot,"total posts",`PAX posts in the period: the sum of PAX at every workout. A PAX listed twice at one workout counts once.\nData: ${W}`],
     [ws.filter(r=>ideal(r.n)).length,`in the ${IDEAL_LO}–${IDEAL_HI} range`,`Workouts with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size.\nData: ${W}`],
     [ws.filter(r=>r.n<IDEAL_LO).length,`under ${IDEAL_LO}`,`Workouts with fewer than ${IDEAL_LO} PAX.\nData: ${W}`],
     [ws.filter(r=>r.n>IDEAL_HI).length,`over ${IDEAL_HI}`,`Workouts with more than ${IDEAL_HI} PAX.\nData: ${W}`]];
-  document.getElementById("stats").innerHTML=STATS.map(([v,l,t])=>`<div class="stat"><b>${v}</b><span>${l}${infoTip(t,l)}</span></div>`).join("");
+  document.getElementById("stats").innerHTML=STATS.map(([v,l,t])=>`<div class="stat"><b>${v.toLocaleString("en-US")}</b><span>${l}${infoTip(t,l)}</span></div>`).join("");
 
   // group AOs by their usual weekday; year-prefixed names are events
   const byAo=new Map();ws.forEach(w=>{if(!byAo.has(w.ao))byAo.set(w.ao,[]);byAo.get(w.ao).push(w)});
@@ -156,18 +155,20 @@ function render(){
   const cols=WEEKS.length+2;
 
   const g=document.getElementById("grid");
-  if(!ws.length){g.innerHTML=`<tbody><tr><td class="empty">No workouts logged this month.</td></tr></tbody>`;return}
-  let h=`<colgroup><col class="c-ao">${WEEKS.map(()=>"<col>").join("")}<col class="c-avg"></colgroup><thead><tr><th></th>${WEEKS.map(([a,b])=>`<th><span>${MON[m-1].slice(0,3)}</span><span>${a}${a===b?"":"–"+b}</span></th>`).join("")}<th style="text-align:right">Avg</th></tr></thead><tbody>`;
+  g.style.minWidth=WEEKS.length>6?`${(innerWidth<600?92:170)+WEEKS.length*(innerWidth<600?44:60)+52}px`:"";
+  if(!ws.length){g.innerHTML=`<tbody><tr><td class="empty">No workouts logged in this period.</td></tr></tbody>`;return}
+  const head=([a,b])=>{const da=dOf(a),db=dOf(b);return `<span>${MON[da.getUTCMonth()].slice(0,3)}</span><span>${da.getUTCDate()}${a===b?"":"–"+(db.getUTCMonth()!==da.getUTCMonth()?MON[db.getUTCMonth()].slice(0,3)+" ":"")+db.getUTCDate()}</span>`};
+  let h=`<colgroup><col class="c-ao">${WEEKS.map(()=>"<col>").join("")}<col class="c-avg"></colgroup><thead><tr><th></th>${WEEKS.map(w=>`<th>${head(w)}</th>`).join("")}<th style="text-align:right">Avg</th></tr></thead><tbody>`;
   const DAYNAME={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday",Event:"Events"};
   order.forEach((day,gi)=>{
     h+=`<tr class="grp"><th colspan="${cols}" scope="rowgroup"><span>${DAYNAME[day]}</span></th></tr>`;
     groups.get(day).sort().forEach((ao,ai)=>{
-      const rows=byAo.get(ao).sort((a,b)=>a.d-b.d);
+      const rows=byAo.get(ao).sort((a,b)=>tOf(a)-tOf(b));
       const cells=WEEKS.map((_,w)=>{
-        const rs=rows.filter(r=>wk(r.d)===w);
+        const rs=rows.filter(r=>wk(r)===w);
         if(!rs.length)return `<td class="c none" aria-label="No workout"></td>`;
         return `<td class="c"><div class="stack">${rs.map(r=>{const b=bin(r.n),i=WORKOUTS.indexOf(r);
-          return `<button data-i="${i}" class="${ideal(r.n)?"ideal":""}" style="background:var(${b.c});color:${b.t}" aria-label="${ao}, ${DOW[dowOf(r)]} ${MON[m-1]} ${r.d}: ${r.n} PAX"><span><div class="n">${r.n}</div><div class="d">${DOW[dowOf(r)].slice(0,2)} ${r.d}</div></span></button>`}).join("")}</div></td>`;
+          return `<button data-i="${i}" class="${ideal(r.n)?"ideal":""}" style="background:var(${b.c});color:${b.t}" aria-label="${ao}, ${DOW[dowOf(r)]} ${MON[r.m-1]} ${r.d}: ${r.n} PAX"><span><div class="n">${r.n}</div><div class="d">${DOW[dowOf(r)].slice(0,2)} ${r.d}</div></span></button>`}).join("")}</div></td>`;
       }).join("");
       const avg=(rows.reduce((s,r)=>s+r.n,0)/rows.length).toFixed(1);
       h+=`<tr><td class="ao">${ao}</td>${cells}<td class="avg">${avg}</td></tr>`;
@@ -182,10 +183,6 @@ document.getElementById("grid").addEventListener("click",e=>{
   const verdict=ideal(r.n)?"In the ideal range":r.n<IDEAL_LO?`${IDEAL_LO-r.n} short of the ideal range`:`${r.n-IDEAL_HI} over the ideal range`;
   document.getElementById("detail").innerHTML=`<h2>${r.ao} · ${DOW[new Date(r.y,r.m-1,r.d).getDay()]} ${MON[r.m-1]} ${r.d} · ${r.n} PAX</h2><p><strong>Q:</strong> ${r.q||"not recorded"} · ${verdict}</p><p>${r.pax.join(", ")}</p>`;
 });
-sel.addEventListener("change",render);
-function step(dir){const keys=monthKeys(),i=keys.indexOf(+sel.value)+dir;if(i>=0&&i<keys.length){sel.value=keys[i];render()}}
-document.getElementById("prev").addEventListener("click",()=>step(-1));
-document.getElementById("next").addEventListener("click",()=>step(1));
 
 // legend
 const ramp=document.getElementById("ramp");
@@ -193,18 +190,13 @@ BINS.forEach(b=>{const el=document.createElement("div");el.style.background=`var
 const band=document.createElement("div");band.className="band";band.textContent="IDEAL";band.style.left="calc((100% - 15px)/6*2 + 6px)";band.style.width="calc((100% - 15px)/6*2 + 3px)";ramp.appendChild(band);
 
 // ---- Start: show the snapshot right away, then swap in live data -----------
-function initialMonth(){
-  const h=location.hash.match(/^#m(\d{6})$/);if(h)return +h[1];
-  try{const s=+localStorage.getItem("hm-month");if(s)return s}catch(e){}
-  return null;
-}
 const src=document.getElementById("source");
 document.getElementById("heatInfo").innerHTML=infoTip(`Each cell is one workout: the number of PAX who posted at that AO on that date. Rows are AOs grouped by their usual weekday; columns are Monday–Sunday weeks. AOs whose name starts with a year are grouped as events.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,"Heatmap");
-WORKOUTS=fromSnapshot();fillSelect(initialMonth());render();
+WORKOUTS=fromSnapshot();if(WORKOUTS.length)CUR=picker.pick();render();
 src.textContent=WORKOUTS.length?`Snapshot from ${SNAPSHOT_DATE} · checking the sheet…`:"Loading from the Google Sheet…";
 fetch(SHEET_CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
   const live=fromRows(parseCSV(t));if(!live.length)throw new Error("no workouts found");
-  const keep=+sel.value;WORKOUTS=live;fillSelect(keep);render();
+  WORKOUTS=live;CUR=picker.pick(CUR);render();
   src.textContent=`Live from the Google Sheet · ${new Date().toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`;
 }).catch(e=>{src.textContent=WORKOUTS.length?`Showing snapshot from ${SNAPSHOT_DATE} (couldn't reach the sheet)`:`Couldn't read the sheet: ${/column not found|no workouts/.test(e.message)?e.message:"check the link and sharing"}. See Settings.`;});
 </script>

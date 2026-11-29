@@ -8,11 +8,19 @@ Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of
 
 ## Using it
 
-- Pick a month from the dropdown or step through with the arrows.
+- Pick any date range with the date picker (or step through months with ◀ ▶); one column per Monday–Sunday week.
 - Tap any cell to see the Q and who posted.
 - Switch between Light, Dark and System (follows your device) at the bottom of the page. Your choice is remembered on that device.
-- Link straight to a month by adding `#mYYYYMM` to the address, e.g. `https://stats.f3sactown.com/#m202610` for October 2026.
+- Link straight to a range, e.g. `https://stats.f3sactown.com/#2026-10-01_2026-10-31` for October 2026 (older `#m202610` links still work).
 - The line beside the month picker says whether you're seeing live sheet data or the built-in snapshot.
+
+## Date picker (every page)
+
+Every page uses the same date picker (`picker.js`): **◀ ▶** step back or forward (by month or year when a whole month or year is shown, otherwise by the length of the range), and the button opens presets (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) and an exact start/end range.
+
+Pages that show ▲/▼ changes (Insights, Q-Source Matrix, Site Query) also have **Compare to**: the previous period (the default: same days last month, the month before, the prior N days…), the same dates last year, custom dates, or no comparison.
+
+The choice is kept in the link and remembered in the browser, e.g. `insights.html#last-month~ly` (last month vs the same dates last year), `#2026-09-01_2026-09-30~2026-08-01_2026-08-31` (September vs August), or `vault.html#pax=Carter&range=this-year`. Older links (`#m202610`, `#p2026`, `&y=2025`) still work.
 
 ## Insights page
 

@@ -55,6 +55,7 @@ function metrics(ws, a, b){
 // ---- Date range picker (shared, picker.js) ------------------------------------
 const ymd = (y,m,d) => Date.UTC(y,m,d)/DAY;            // month is 0-based; overflow rolls over
 const picker = makeRangePicker({
+  compare: true,
   el: $("picker"), storageKey: "ins-range",
   first: () => WORKOUTS[0].t, last: () => WORKOUTS[WORKOUTS.length-1].t,
   hasData: (a, b) => WORKOUTS.some(w => w.t >= a && w.t <= b),

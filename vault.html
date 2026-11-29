@@ -12,8 +12,8 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=26">
-<link rel="stylesheet" href="charts.css?v=26">
+<link rel="stylesheet" href="site.css?v=27">
+<link rel="stylesheet" href="charts.css?v=27">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -109,14 +109,13 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
     <a class="brand" href="https://f3sactown.com/" aria-label="F3 SacTown home"><img src="icons/icon-192.png" alt="F3 SacTown logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand>F3 SacTown</span> · Workout data</div>
     <h1>PAX Vault</h1>
-    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, favorite AOs, special events, Tower Challenge progress and who they post with. Find a PAX, or tap any name on the leaderboards and region tables. Pick all time, a year or a month.</p>
+    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, favorite AOs, special events, Tower Challenge progress and who they post with. Find a PAX, or tap any name on the leaderboards and region tables. Pick a date range.</p>
   </header>
 
   <div class="finder">
     <input type="search" id="find" list="paxList" placeholder="Find a PAX" aria-label="Find a PAX" autocomplete="off">
     <datalist id="paxList"></datalist>
-    <div class="scope" id="scope" role="group" aria-label="Time period"></div>
-    <select class="month" id="month" aria-label="Month"></select>
+    <div class="picker" id="picker"></div>
   </div>
   <p class="find-err" id="findErr" aria-live="polite"></p>
   <span class="source" id="source" style="margin-top:-12px">Loading…</span>
@@ -233,10 +232,11 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=26"></script>
-<script src="config.js?v=26"></script>
-<script src="data.js?v=26"></script>
-<script src="site.js?v=26"></script>
-<script src="vault.js?v=26"></script>
+<script src="site-config.js?v=27"></script>
+<script src="config.js?v=27"></script>
+<script src="data.js?v=27"></script>
+<script src="site.js?v=27"></script>
+<script src="picker.js?v=27"></script>
+<script src="vault.js?v=27"></script>
 </body>
 </html>

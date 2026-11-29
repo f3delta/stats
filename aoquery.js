@@ -65,6 +65,7 @@ function pickAo(){
 
 // ---- Date range picker (shared) ----------------------------------------------
 const picker = makeRangePicker({
+  compare: true,
   el: $("picker"), storageKey: "aoq-range", defaultKey: "all",
   first: () => WORKOUTS[0].t, last: () => WORKOUTS[WORKOUTS.length-1].t,
   hasData: (a, b) => WORKOUTS.some(w => w.ao === AO && w.t >= a && w.t <= b),

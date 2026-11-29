@@ -15,7 +15,7 @@ const LOG_ROWS = 25, BOARD_ROWS = 10;
 
 let WORKOUTS = [], SITES = sitesFromSnapshot(), ROSTER = null, QSOURCE = null, TOWER = null;
 let PAX = new Map();          // name -> [workouts], all time, oldest first
-let SCOPE = "all", WHO = null, logAll = false;
+let CUR = null, WHO = null, logAll = false;   // CUR = date range from the shared picker
 
 const $ = id => document.getElementById(id);
 const esc = escHTML;
@@ -41,16 +41,14 @@ function prep(){
   DAYS = [...new Set(WORKOUTS.map(w => w.t))]; DAY_IX = new Map(DAYS.map((t,i) => [t,i]));
 }
 const lastT = () => WORKOUTS[WORKOUTS.length-1].t;
-const years = () => [...new Set(WORKOUTS.map(w => w.y))].sort((a,b) => b-a);
-const months = () => [...new Set(WORKOUTS.map(w => `${w.y}-${String(w.m).padStart(2,"0")}`))].sort().reverse();
-const validScope = s => s === "all" || years().includes(+s) || months().includes(s);
-function scopeRange(){                       // {a,b} day numbers for the period
-  if (SCOPE === "all") return {a:WORKOUTS[0].t, b:lastT()};
-  const [y, m] = SCOPE.split("-").map(Number);
-  return m ? {a:ymd(y,m-1,1), b:ymd(y,m,0)} : {a:ymd(y,0,1), b:ymd(y,11,31)};
+const isAll = () => CUR.k === "all";
+function scopeRange(){ return {a: isAll() ? WORKOUTS[0].t : CUR.a, b: CUR.b} }   // {a,b} day numbers for the period
+const inScope = w => w.t >= CUR.a && w.t <= CUR.b;
+function scopeLabel(){
+  if (isAll()) return "all time";
+  if (CUR.k !== "custom") return CUR.label.toLowerCase();        // "this month", "last 30 days", ...
+  return CUR.label === "Custom" ? `${short(CUR.a)} – ${long(CUR.b)}` : CUR.label;   // "October 2026", "2025"
 }
-const inScope = w => { const r = scopeRange(); return w.t >= r.a && w.t <= r.b };
-const scopeLabel = () => { if (SCOPE === "all") return "all time"; const [y, m] = SCOPE.split("-").map(Number); return m ? `${MON[m-1]} ${y}` : String(y) };
 
 // Daily streak: consecutive region workout days (days with no workout anywhere don't break it)
 function dailyStreak(list){
@@ -101,41 +99,46 @@ $("find").addEventListener("change", () => {
   if (n) choose(n); else $("findErr").textContent = `No PAX matches “${v}”.`;
 });
 $("find").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("find").dispatchEvent(new Event("change")) } });
-function drawScope(){
-  const ms = months(), sel = $("month");
-  if (sel.dataset.keys !== ms.join()){
-    sel.innerHTML = `<option value="">Month…</option>` + ms.map(k => { const [y,m] = k.split("-").map(Number); return `<option value="${k}">${MON[m-1]} ${y}</option>` }).join("");
-    sel.dataset.keys = ms.join();
-  }
-  sel.value = /-/.test(SCOPE) ? SCOPE : ""; sel.classList.toggle("on", /-/.test(SCOPE));
-  const opts = [["all","All time"], ...years().map(y => [String(y), String(y)])], el = $("scope");
-  if (el.dataset.keys !== opts.map(o => o[0]).join()){        // only rebuild when the list of years changes
-    el.innerHTML = opts.map(([k,l]) => `<button type="button" data-k="${k}">${l}</button>`).join("");
-    el.dataset.keys = opts.map(o => o[0]).join();
-  }
-  el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === SCOPE));
+// ---- Date range (shared picker); the PAX and range share the link: #pax=Name&range=this-year
+function hashRange(){
+  const h = location.hash.slice(1);
+  if (!h.includes("=")) return h ? decodeURIComponent(h) : null;
+  const p = new URLSearchParams(h), y = p.get("y");
+  if (p.get("range")) return p.get("range");
+  if (/^\d{4}$/.test(y || "")) return "p" + y;                    // older links: &y=2026
+  const m = /^(\d{4})-(\d{2})$/.exec(y || "");                    // older links: &y=2026-11
+  if (m){ const iso = t => new Date(t*DAY).toISOString().slice(0,10); return iso(ymd(+m[1], +m[2]-1, 1)) + "_" + iso(ymd(+m[1], +m[2], 0)) }
+  return null;
 }
-$("scope").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; SCOPE = b.dataset.k; logAll = false; saveState(); render() });
-$("month").addEventListener("change", () => { SCOPE = $("month").value || "all"; logAll = false; saveState(); render() });
+function writeHash(key){
+  const h = new URLSearchParams(); if (WHO) h.set("pax", WHO); if (key && key !== "all") h.set("range", key);
+  history.replaceState(null, "", location.pathname + location.search + (h.toString() ? "#" + h.toString() : ""));
+}
+const picker = makeRangePicker({
+  el: $("picker"), storageKey: "vault-range", defaultKey: "all",
+  first: () => WORKOUTS[0].t, last: () => lastT(),
+  hasData: (a, b) => WORKOUTS.some(w => w.t >= a && w.t <= b),
+  readKey: hashRange, writeKey: writeHash,
+  onChange: r => { CUR = r; logAll = false; render() }
+});
 document.addEventListener("click", e => { const b = e.target.closest("button.namebtn[data-pax]"); if (b) choose(b.dataset.pax) });
 
 function saveState(){
-  const h = new URLSearchParams(); if (WHO) h.set("pax", WHO); if (SCOPE !== "all") h.set("y", SCOPE);
-  history.replaceState(null, "", h.toString() ? "#" + h.toString() : location.pathname + location.search);
-  try { localStorage.setItem("vault", JSON.stringify({who:WHO, scope:SCOPE})) } catch(e) {}
+  writeHash(picker.keyOf(CUR));
+  try { localStorage.setItem("vault", JSON.stringify({who:WHO})) } catch(e) {}
 }
 function loadState(){
-  const h = new URLSearchParams(location.hash.slice(1));
-  let st = {who:h.get("pax"), scope:h.get("y")};
-  if (!st.who && !st.scope) try { st = JSON.parse(localStorage.getItem("vault")) || {} } catch(e) { st = {} }
-  SCOPE = st.scope && validScope(String(st.scope)) ? String(st.scope) : "all";
-  WHO = st.who && PAX.has(st.who) ? st.who : null;
+  const h = location.hash.includes("=") ? new URLSearchParams(location.hash.slice(1)) : new URLSearchParams();
+  let who = h.get("pax");
+  if (!who) try { who = (JSON.parse(localStorage.getItem("vault")) || {}).who } catch(e) {}
+  WHO = who && PAX.has(who) ? who : null;
   if (WHO) $("find").value = WHO;
+  CUR = picker.pick();
 }
 
 // ---- Render ----------------------------------------------------------------
 function render(){
-  drawScope();
+  picker.draw(CUR);
   document.title = pageTitle(WHO ? `${WHO} · PAX Vault` : "PAX Vault");
   $("profile").hidden = !WHO; $("prompt").hidden = !!WHO;
   if (WHO) profile(WHO);
@@ -214,8 +217,8 @@ function profile(p){
 
 function calendar(p, all){
   let a, b;
-  if (SCOPE === "all"){ b = lastT(); a = b - 364 } else ({a, b} = scopeRange());
-  $("calSub").textContent = SCOPE === "all" ? `The 52 weeks up to ${long(lastT())}. Hover or tap a day for the workout.` : `Every day of ${scopeLabel()}. Hover or tap a day for the workout.`;
+  if (isAll()){ b = lastT(); a = b - 364 } else ({a, b} = scopeRange());
+  $("calSub").textContent = isAll() ? `The 52 weeks up to ${long(lastT())}. Hover or tap a day for the workout.` : `Every day of ${scopeLabel()}. Hover or tap a day for the workout.`;
   const byDay = new Map(); all.forEach(w => { if (w.t >= a && w.t <= b){ if (!byDay.has(w.t)) byDay.set(w.t, []); byDay.get(w.t).push(w) } });
   let h = "", lastMonth = -1;
   for (let wk = weekOf(a); wk <= b; wk += 7){
@@ -236,8 +239,10 @@ function calendar(p, all){
 
 function monthChart(p, list){
   if (!list.length){ $("months").innerHTML = ""; $("monthsX").innerHTML = ""; return }
-  const yr = SCOPE === "all" ? null : +SCOPE.slice(0,4);       // a month shows its whole year
-  const a = dOf(list[0].t), b = yr ? dOf(ymd(yr,11,31)) : dOf(lastT()), start = yr ? dOf(ymd(yr,0,1)) : a;
+  const short1 = CUR.b - CUR.a < 100;                        // short ranges show the months of their year
+  const y0 = dOf(CUR.a).getUTCFullYear(), y1 = dOf(CUR.b).getUTCFullYear();
+  const b = isAll() ? dOf(lastT()) : dOf(short1 ? ymd(y1,11,31) : Math.min(CUR.b, Math.max(lastT(), CUR.a)));
+  const start = isAll() ? dOf(list[0].t) : dOf(short1 ? ymd(y0,0,1) : CUR.a);
   const rows = [];
   for (let y = start.getUTCFullYear(), m = start.getUTCMonth(); y*12+m <= b.getUTCFullYear()*12+b.getUTCMonth(); m === 11 ? (y++, m = 0) : m++){
     const ws = list.filter(w => w.y === y && w.m === m+1);
@@ -487,9 +492,9 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(R
   if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}
   let live = null, why = m.status === "rejected" ? "check the link and that it's shared as Anyone with the link" : "";
   if (m.status === "fulfilled") try { const l = fromRows(m.value); if (l.length) live = l; else why = "no workouts found" } catch(e) { why = e.message }
-  const keep = {who:WHO, scope:SCOPE};
+  const keepWho = WHO, keepRange = CUR;
   WORKOUTS = live || fromSnapshot(); prep();
-  if (WORKOUTS.length){ if (keep.who || keep.scope !== "all"){ WHO = PAX.has(keep.who) ? keep.who : null; SCOPE = validScope(keep.scope) ? keep.scope : "all" } else loadState() }
+  if (WORKOUTS.length){ if (keepRange){ WHO = keepWho && PAX.has(keepWho) ? keepWho : null; CUR = picker.pick(keepRange) } else loadState() }
   start();
   src.textContent = live ? `Live from the Google Sheet · ${new Date().toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}`
     : WORKOUTS.length ? `Showing snapshot from ${SNAPSHOT_DATE} (couldn't reach the sheet)` : `Couldn't read the sheet: ${why}. See Settings.`;
