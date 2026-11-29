@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.22.0";
-const APP_BUILD = 35;
+const APP_VERSION = "1.22.1";
+const APP_BUILD = 36;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -192,15 +192,41 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
     });
   }
 
-  // "Install app" button in the footer, when the browser offers it
+  // "Install app" button in the footer, always shown outside the installed app. When Chrome/Edge has
+  // its install prompt ready, tapping opens it; otherwise a short how-to for this device.
   const foot = document.getElementById("foot");
   if (!foot || matchMedia("(display-mode: standalone)").matches) return;
   let ask = null;
   const b = document.createElement("button");
-  b.type = "button"; b.className = "install"; b.hidden = true;
+  b.type = "button"; b.className = "install";
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Install app';
   foot.insertBefore(b, foot.querySelector(".version"));
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; b.hidden = false });
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e });
   addEventListener("appinstalled", () => { b.hidden = true; ask = null });
-  b.addEventListener("click", async () => { if (!ask) return; ask.prompt(); await ask.userChoice.catch(() => {}); ask = null; b.hidden = true });
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua), samsung = /SamsungBrowser/.test(ua), firefox = /Firefox|FxiOS/.test(ua), edge = /Edg\//.test(ua);
+  function steps(){
+    if (ios) return /CriOS|FxiOS|EdgiOS/.test(ua)
+      ? ["Tap the <b>Share</b> button (the square with an arrow).", "Choose <b>Add to Home Screen</b>, then <b>Add</b>.", "If you don't see it, open this page in <b>Safari</b> and do the same."]
+      : ["Tap the <b>Share</b> button (the square with an arrow) at the bottom of Safari.", "Scroll down and choose <b>Add to Home Screen</b>.", "Tap <b>Add</b>. The app opens from your home screen."];
+    if (samsung) return ["Tap the <b>menu</b> (☰) at the bottom right.", "Choose <b>Add page to</b> → <b>Home screen</b>."];
+    if (android && firefox) return ["Tap the <b>⋮ menu</b>.", "Choose <b>Add app to Home screen</b> (or <b>Install</b>)."];
+    if (android) return ["Tap Chrome's <b>⋮ menu</b> (top right).", "Choose <b>Install app</b> (on some phones it's <b>Add to Home screen</b> → <b>Install</b>).", "The app appears on your home screen and in your app drawer."];
+    if (edge) return ["Click the <b>App available</b> icon in the address bar, or open the <b>… menu</b> → <b>Apps</b> → <b>Install this site as an app</b>."];
+    return ["Click the <b>install</b> icon at the right end of the address bar, or open Chrome's <b>⋮ menu</b> → <b>Cast, save and share</b> → <b>Install page as app</b>.", "Safari on a Mac: <b>File</b> → <b>Add to Dock</b>."];
+  }
+  let dlg = null;
+  function howTo(){
+    if (!dlg){
+      dlg = document.createElement("dialog"); dlg.className = "install-help"; dlg.setAttribute("aria-labelledby", "installTitle");
+      document.body.appendChild(dlg);
+      dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close() });
+    }
+    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install ${escHTML(BRAND)} Stats</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon, and works offline with the last data it loaded.</p><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
+    dlg.showModal();
+  }
+  b.addEventListener("click", async () => {
+    if (ask){ ask.prompt(); const r = await ask.userChoice.catch(() => null); ask = null; if (r && r.outcome === "accepted") b.hidden = true; return }
+    howTo();
+  });
 })();
