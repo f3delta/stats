@@ -14,6 +14,15 @@ Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of
 - Link straight to a range, e.g. `https://stats.f3sactown.com/#2026-10-01_2026-10-31` for October 2026 (older `#m202610` links still work).
 - The line beside the month picker says whether you're seeing live sheet data or the built-in snapshot.
 
+## Install as an app
+
+The site is an installable web app (`manifest.webmanifest` + service worker `sw.js`):
+
+- **Android / desktop Chrome or Edge:** use the **Install app** button in the footer (it appears when the browser offers it) or the install icon in the address bar.
+- **iPhone / iPad:** Share → **Add to Home Screen**.
+
+It opens full-screen on the Gloom Report and works offline with the last data it fetched (everything is network-first, so new data and site updates show as soon as there's a connection). The app icon is the **region logo** from the settings: the built-in SacTown icons by default, or, when Settings or `site-config.js` name a different logo or region, icons and an app name ("FiA Testville Stats") built from them. `scripts/bump.sh` updates the service worker's cache name so installed apps pick up each release.
+
 ## Date picker (every page)
 
 Every page uses the same date picker (`picker.js`): **◀ ▶** step back or forward (by month or year when a whole month or year is shown, otherwise by the length of the range), and the button opens presets (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) and an exact start/end range.
@@ -146,6 +155,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
 | `charts.css` | Shared card, chart and table styles |
 | `q-source.html`, `qsource.js` | Q-Source Matrix page |
+| `manifest.webmanifest`, `sw.js` | Installable app: name, icons and start page; offline support |
 | `picker.js` | Shared date picker (every page) |
 | `insights.html`, `vault.html`, `aoquery.html`, `qsource.html` | Old addresses: forward to the new pages, keeping the link details |
 | `settings.html`, `settings.js` | Settings page: region, F3/FiA, logo, Google Sheet link, tab and column names |

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.22.0 (build 35) - 2026-11-29
+
+- **Installable app.** Install from the new footer button (Chrome / Edge / Android) or Share → Add to Home Screen (iPhone). It opens full-screen on the Gloom Report and works offline with the last data it fetched; new data and updates still show as soon as there's a connection.
+- The app icon is the **region logo** from the settings: the built-in SacTown icons by default, or icons (and an app name like "FiA Testville Stats") built from a different logo or region set in Settings / `site-config.js`.
+- New files: `manifest.webmanifest`, `sw.js`. `scripts/bump.sh` keeps the service worker's cache name in step with each build.
+
 ## v1.21.1 (build 34) - 2026-11-29
 
 - The status line under the date picker now reads **"Last Updated · Nov 27, 2026"**: the date of the latest post entry in the sheet (workouts, plus Q-Source sessions on the PAX Vault and Q-Source pages), instead of "Live from the Google Sheet" and the time the page loaded. The snapshot / error messages are unchanged.
