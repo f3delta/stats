@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.21.0 (build 33) - 2026-11-29
+
+- **Retired PAX are hidden everywhere** (names marked "(Retired)", e.g. "Wedge (Retired)"): no list, table, leaderboard, search, profile, export, tooltip or attendee list shows them, and per-person counts (unique PAX, Qs, regulars, Kotter, Tower Challenge, Q-Source, Roster…) leave them out. Each workout's headcount still includes them, so attendance totals stay accurate. Done once in the shared data layer.
+- PAX Vault: the "Include retired" checkbox is gone (nothing retired to include).
+
 ## v1.20.1 (build 32) - 2026-11-29
 
 - Gloom Report: the **Missing in action** card no longer lists downrange PAX (a region in parentheses, e.g. "Raid (Delta)"). The downrange rule is now shared with the PAX Vault's "Include downrange" checkbox.

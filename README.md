@@ -61,7 +61,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 - **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits.
 - Special events (AO names with a year or CSAUP), Q history and a full workout log.
 - Vault leaderboards: most posts, most Qs, longest streaks.
-- Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked). Checkboxes above the region tables choose whether to include downrange PAX (a region in parentheses, e.g. Raid (Delta)), 2.0s and retired PAX; all unchecked by default and remembered in the browser. Kotter and Q Kotter list the longest-gone first. Their **Export list** button copies or downloads the list, either formatted as `| @Name | Days Since |` rows or as plain `@Name @Name …`.
+- Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked). Checkboxes above the region tables choose whether to include downrange PAX (a region in parentheses, e.g. Raid (Delta)) and 2.0s; both unchecked by default and remembered in the browser. Kotter and Q Kotter list the longest-gone first. Their **Export list** button copies or downloads the list, either formatted as `| @Name | Days Since |` rows or as plain `@Name @Name …`.
 
 Tower Challenge goals live in `site-config.js` (`tower`) and can be changed on the Settings page. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
 
@@ -106,6 +106,8 @@ Only these sheet columns are used; everything else in the sheet is ignored:
 | Roster | F3 Name, Date Joined, Region |
 
 Counting rules:
+
+- Retired PAX (names marked "(Retired)") are hidden everywhere: they never appear in a list, table, search or export and aren't counted per person (unique PAX, leaderboards, Qs…). Each workout's headcount still includes them.
 
 - Only rows with a `1` in the **Post** column count. Q-Source rows (McKinley's QSource column, and the Q-Source AO) are excluded, as are AOs marked **Q Source Only** on the Sites tab.
 - A PAX listed twice at the same workout counts once.

@@ -35,6 +35,10 @@ function parseDate(s){
 const isEventAO=ao=>/\b(19|20)\d{2}\b/.test(ao)||/csaup/i.test(ao);
 // Downrange PAX (from other regions): a region in parentheses, e.g. "Raid (Delta)"; "(2.0)" and "(Retired)" don't count
 const isDownrangeName=n=>/\([^)]*\)/.test(String(n).replace(/\((?:\s*2\.0\s*|\s*retired\s*)\)/gi,""));
+// Retired PAX ("Wedge (Retired)") are hidden everywhere: their names never appear and they
+// aren't counted per person, but each workout's headcount (n) still includes them.
+const isRetiredName=n=>/\(\s*retired\s*\)/i.test(String(n));
+const visible=list=>list.filter(n=>!isRetiredName(n));
 function isOne(v){return String(v||"").trim()==="1"||String(v||"").trim()==="1.0"}
 // Find configured headers (case-insensitive); returns {field: index or -1}
 function headerIndex(row, cols){const hdr=row.map(h=>String(h).trim().toLowerCase()),out={};for(const [f,name] of Object.entries(cols))out[f]=hdr.indexOf(String(name).trim().toLowerCase());return out}
@@ -48,7 +52,7 @@ function fromRows(rows){
     const qs=I.qsource>=0&&isOne(r[I.qsource]),qq=I.qqsource>=0&&isOne(r[I.qqsource]);
     if(qs||qq){ // Q-Source rows are left out of workouts, but kept for the Q Source leaderboard
       const dt=parseDate(r[I.date]),pax=(r[I.pax]||"").trim();
-      if(dt&&dt.y<2090&&pax)qsource.push({...dt,ao:(r[I.ao]||"").trim(),pax,post:qs,q:qq});
+      if(dt&&dt.y<2090&&pax&&!isRetiredName(pax))qsource.push({...dt,ao:(r[I.ao]||"").trim(),pax,post:qs,q:qq});
       continue;
     }
     if(!isOne(r[I.post]))continue;
@@ -62,14 +66,14 @@ function fromRows(rows){
     if(I.fng>=0&&isOne(r[I.fng]))w.fng.add(pax);
   }
   const hasFng=I.fng>=0;
-  const out=[...map.values()].map(w=>{const qs=[...w.qs].sort();return{y:w.y,m:w.m,d:w.d,ao:w.ao,q:qs.join(", "),qs,pax:[...w.set].sort(),n:w.set.size,fng:hasFng?[...w.fng]:null}});
+  const out=[...map.values()].map(w=>{const qs=visible([...w.qs].sort());return{y:w.y,m:w.m,d:w.d,ao:w.ao,q:qs.join(", "),qs,pax:visible([...w.set].sort()),n:w.set.size,fng:hasFng?visible([...w.fng]):null}});
   out.qsource=I.qsource>=0||I.qqsource>=0?qsource:null; // Q-Source posts/Qs: [{y,m,d,ao,pax,post,q}]
   return out;
 }
 // The snapshot has no FNG column, so fng is null (unknown) there.
 function fromSnapshot(){
   if(!USING_DEFAULT_SHEET)return [];
-  return SNAPSHOT.map(([ds,ao,q,pax])=>{const[y,m,d]=ds.split("-").map(Number);return{y,m,d,ao,q,qs:q?[q]:[],pax,n:pax.length,fng:null}});
+  return SNAPSHOT.map(([ds,ao,q,pax])=>{const[y,m,d]=ds.split("-").map(Number),qs=visible(q?[q]:[]);return{y,m,d,ao,q:qs.join(", "),qs,pax:visible(pax),n:pax.length,fng:null}});
 }
 
 
@@ -96,7 +100,7 @@ function rosterFromRows(rows){
   const missing=["name","joined"].filter(f=>I[f]<0);
   if(missing.length)throw new Error(`${CONFIG.tabs.roster}: column not found: ${missing.map(f=>C[f]).join(", ")}`);
   const map=new Map();
-  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name)continue;
+  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name||isRetiredName(name))continue;
     const d=parseDate(r[I.joined]);if(!d)continue;const t=Date.UTC(d.y,d.m-1,d.d)/864e5;
     const prev=map.get(name);if(prev&&prev.joined<=t)continue; // duplicates: keep the earliest join
     map.set(name,{joined:t,region:(I.region>=0&&(r[I.region]||"").trim())||"Unknown"})}
@@ -110,7 +114,7 @@ function towerFromRows(rows){
   if(I.name<0)throw new Error(`${CONFIG.tabs.tower}: column not found: ${C.name}`);
   const events=rows[0].map((h,i)=>({h:String(h).trim(),i})).filter(e=>e.h&&e.i!==I.name&&e.i!==I.events);
   const pax=new Map();
-  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name)continue;
+  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name||isRetiredName(name))continue;
     const attended=events.filter(e=>yes(r[e.i])).map(e=>e.h);
     const n=I.events>=0?parseInt(r[I.events],10):NaN;
     pax.set(name,{count:Number.isFinite(n)?n:attended.length,attended})}
