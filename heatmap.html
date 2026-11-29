@@ -12,7 +12,7 @@
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=30">
+<link rel="stylesheet" href="site.css?v=31">
 <style>
 /* Layout: one row per AO grouped by day of week, one column per Mon–Sun week of the chosen month */
 .legend{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -86,7 +86,7 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
     <small><span id="heatInfo"></span>The stronger the blue, the more PAX. Gold-ringed cells are in the 8–15 ideal range. Hatched cells are weeks with no workout logged.</small>
   </div>
 
-  <div class="grid-wrap" id="gridwrap"><table id="grid"></table></div>
+  <div class="heat-sec"><div class="grid-wrap" id="gridwrap"><table id="grid"></table></div></div>
 
   <div class="detail" id="detail" aria-live="polite"><h2>Pick a workout</h2><p>Select any cell to see who posted.</p></div>
 
@@ -95,11 +95,11 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=30"></script>
-<script src="config.js?v=30"></script>
-<script src="data.js?v=30"></script>
-<script src="site.js?v=30"></script>
-<script src="picker.js?v=30"></script>
+<script src="site-config.js?v=31"></script>
+<script src="config.js?v=31"></script>
+<script src="data.js?v=31"></script>
+<script src="site.js?v=31"></script>
+<script src="picker.js?v=31"></script>
 <script>
 let WORKOUTS=[]; // {y,m,d,ao,q,pax[],n}
 

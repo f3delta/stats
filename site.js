@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.19.1";
-const APP_BUILD = 30;
+const APP_VERSION = "1.20.0";
+const APP_BUILD = 31;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -83,4 +83,72 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
   document.addEventListener("focusout", e => { if (target(e) === pinned) hide() });
   document.addEventListener("keydown", e => { if (e.key === "Escape") hide() });
   addEventListener("scroll", hide, {passive:true});
+})();
+
+// ---- Download a picture of a section: a ⤓ button at the top right of every
+// panel, the summary cards and the heatmap grid saves a PNG of what's on screen
+// (scrolling tables shown in full), with a caption naming the page and range.
+(function(){
+  if (document.body.dataset.page === "settings") return;
+  const SEL = ".panel, .kpis, .heat-sec";
+  const LIB = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+  const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+  let lib = null;
+  const loadLib = () => lib || (lib = new Promise((ok, no) => { const s = document.createElement("script"); s.src = LIB; s.onload = () => ok(window.htmlToImage); s.onerror = () => { lib = null; no(new Error("Couldn't load the image tool")) }; document.head.appendChild(s) }));
+  // The site's Google fonts, embedded as data so the picture uses them (Latin characters only, to keep it light)
+  let fontCSS = null;
+  const toData = url => fetch(url).then(r => r.blob()).then(b => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b) }));
+  function fonts(){
+    if (fontCSS) return fontCSS;
+    const link = document.querySelector('link[href*="fonts.googleapis.com/css"]');
+    return fontCSS = (link ? fetch(link.href).then(r => r.text()) : Promise.resolve("")).then(async css => {
+      const blocks = css.split(/(?=\/\* [\w-]+ \*\/)/).filter(b => /^\/\* latin \*\//.test(b));
+      return (await Promise.all(blocks.map(async b => { const m = /url\(([^)]+)\)/.exec(b); return m ? b.replace(m[1], await toData(m[1].replace(/["']/g, ""))) : b }))).join("\n");
+    }).catch(() => "");
+  }
+  const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  const titleOf = el => { const h = el.querySelector("h2"); return h ? h.textContent.trim() : el.classList.contains("kpis") ? "Summary" : el.classList.contains("heat-sec") ? "Heatmap" : "Section" };
+  function add(){
+    document.querySelectorAll(SEL).forEach(el => {
+      if (el.querySelector(":scope > .snap") || el.closest(".snapping")) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "snap"; b.innerHTML = ICON;
+      b.setAttribute("aria-label", `Download a picture of ${titleOf(el)}`); b.title = "Download a picture of this section";
+      el.classList.add("has-snap"); el.appendChild(b);
+    });
+  }
+  async function snap(el, btn){
+    btn.disabled = true; btn.classList.add("busy");
+    const cap = document.createElement("div"); cap.className = "snap-cap";
+    const txt = s => (document.querySelector(s) || {}).textContent || "";
+    const subjEl = [document.getElementById("paxName"), document.getElementById("aoName")].find(e => e && e.firstChild && !e.closest("[hidden]"));
+    const subject = subjEl ? subjEl.firstChild.textContent : "", label = txt(".pick-label").trim(), span = txt(".pick-btn .range").trim();
+    const [dates, vs] = span.split(" · ").map(x => x.trim());        // "Oct 1 – Oct 31, 2026" · "vs the month before"
+    cap.textContent = [BRAND, document.body.dataset.title, subject.trim(), label && (dates ? `${label} (${dates})` : label), vs].filter(Boolean).join(" · ");
+    const old = el.getAttribute("style") || "";
+    try {
+      const [h2i, fontEmbedCSS] = await Promise.all([loadLib(), fonts()]);
+      el.classList.add("snapping"); el.appendChild(cap);
+      // let scrolling tables and lists show in full
+      const inner = [...el.querySelectorAll(".tbl-wrap, .cal-wrap, .list, .grid-wrap")];
+      const wide = Math.max(el.scrollWidth, ...inner.map(i => i.scrollWidth + el.clientWidth - i.clientWidth));
+      el.style.width = wide + "px"; el.style.maxWidth = "none";
+      const bg = getComputedStyle(el).backgroundColor, page = getComputedStyle(document.body).backgroundColor;
+      const opts = {pixelRatio: 2, fontEmbedCSS, backgroundColor: bg && bg !== "rgba(0, 0, 0, 0)" ? bg : page, width: el.scrollWidth, height: el.scrollHeight,
+        filter: n => !(n.classList && (n.classList.contains("snap") || n.classList.contains("info")))};
+      let url;
+      try { url = await h2i.toPng(el, opts) } catch(e) { url = await h2i.toPng(el, {...opts, skipFonts: true}) }
+      const a = document.createElement("a"), d = new Date();
+      a.href = url; a.download = `${slug(document.body.dataset.title || "stats")}-${slug(titleOf(el))}-${d.toISOString().slice(0,10)}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch(e) {
+      alert("Sorry, the picture couldn't be made: " + e.message);
+    } finally {
+      cap.remove(); el.classList.remove("snapping"); el.setAttribute("style", old); if (!old) el.removeAttribute("style");
+      btn.disabled = false; btn.classList.remove("busy");
+    }
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("button.snap"); if (b) snap(b.parentElement, b) });
+  add();
+  new MutationObserver(add).observe(document.body, {childList: true, subtree: true});
 })();

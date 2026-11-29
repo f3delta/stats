@@ -22,6 +22,10 @@ Pages that show ▲/▼ changes (Gloom Report, Q-Source Matrix, Site Query) also
 
 The choice is kept in the link and remembered in the browser, e.g. `gloom-report.html#last-month~ly` (last month vs the same dates last year), `#2026-09-01_2026-09-30~2026-08-01_2026-08-31` (September vs August), or `pax-vault.html#pax=Carter&range=this-year`. Older links (`#m202610`, `#p2026`, `&y=2025`) still work.
 
+## Download a picture of any section
+
+Every card panel, the summary cards and the heatmap grid have a small download button (⤓) at the top right. It saves a PNG of the section as it's shown, in the current light or dark theme, at double resolution, with scrolling tables shown in full and a caption naming the page, PAX or AO, and date range. The picture-making library ([html-to-image](https://github.com/bubkoo/html-to-image)) loads from jsDelivr only the first time someone downloads.
+
 ## Gloom Report
 
 `gloom-report.html` (the **Gloom Report** tab, formerly Insights) summarises any date range. Click the date button to pick a preset (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) or enter an exact start and end date. It shows:
