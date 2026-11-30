@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.32.0 (build 56) - 2026-11-30
+
+- Holiday emojis are spread out instead of bunched up. The main one sits on each side of the region name (🦃 F3 SacTown 🦃), and the others appear in turn after every other card title on every page.
+
 ## v1.31.0 (build 55) - 2026-11-30
 
 - Settings › Theme colors: each swatch now previews the chart bar colors (a mini bar chart) as well as the heatmap shades and ideal ring, and the description explains both.
