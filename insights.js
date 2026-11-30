@@ -250,6 +250,16 @@ onSort("aoTable", aoSort, drawAo);
 // Leaderboards: most posts, most Qs and longest weekly streaks in the range; each name opens the PAX in the PAX Vault
 const BOARD_ROWS = 10;
 const weekOf = t => t - ((dOf(t).getUTCDay()+6)%7);          // Monday of that week
+// Daily streak: consecutive region workout days with a post (days with no workout anywhere don't break it)
+function bestDaily(ts, dayIx){
+  const ix = [...new Set(ts.map(t => dayIx.get(t)))].sort((a,b) => a-b); let best = 0, run = 0, prev = null;
+  for (const i of ix){ run = prev != null && i - prev === 1 ? run + 1 : 1; best = Math.max(best, run); prev = i }
+  return best;
+}
+let STREAK_UNIT = "weeks", streakBoard = () => {};
+try { if (localStorage.getItem("gr-streak") === "days") STREAK_UNIT = "days" } catch(e) {}
+$("streakUnit").addEventListener("click", e => { const b = e.target.closest("button[data-u]"); if (!b) return;
+  STREAK_UNIT = b.dataset.u; try { localStorage.setItem("gr-streak", STREAK_UNIT) } catch(err) {} streakBoard(); drawPanelInfo() });
 function bestWeekly(ts){
   const weeks = [...new Set(ts.map(weekOf))].sort((a,b) => a-b); let best = 0, run = 0, prev = null;
   for (const wk of weeks){ run = prev != null && wk - prev === 7 ? run + 1 : 1; best = Math.max(best, run); prev = wk }
@@ -263,7 +273,12 @@ function boards(ws){
   const li = (rows, unit) => rows.map(([n,v],i) => `<li><span><span class="rank">${i+1}.</span>${vaultLink(n)}</span><span>${fmt(v)} ${unit}</span></li>`).join("") || `<li><span class="empty">No data.</span></li>`;
   $("bPosts").innerHTML = li(top(posts), "posts");
   $("bQs").innerHTML = li(top(qs), "Qs");
-  $("bStreak").innerHTML = li(top(new Map([...days].map(([p,t]) => [p, bestWeekly(t)]))), "weeks");
+  streakBoard = () => {
+    document.querySelectorAll("#streakUnit button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === STREAK_UNIT));
+    const daily = STREAK_UNIT === "days", dayIx = daily ? new Map([...new Set(ws.map(w => w.t))].sort((a,b) => a-b).map((t,i) => [t,i])) : null;
+    $("bStreak").innerHTML = li(top(new Map([...days].map(([p,t]) => [p, daily ? bestDaily(t, dayIx) : bestWeekly(t)]))), daily ? "days" : "weeks");
+  };
+  streakBoard();
 }
 
 // Tower Challenge standings for the challenge year (not the date range): most complete first.
@@ -346,7 +361,7 @@ const PANEL_INFO = {
   ao: () => `Per AO in the range: workouts; average PAX (posts ÷ workouts); share of workouts with ${IDEAL_LO}–${IDEAL_HI} PAX; different PAX; who Q'd most; change in average PAX vs the comparison period. Day, city and retired come from Sites.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
   bPosts: () => `PAX with the most posts in the range. Tap a name to open them in the PAX Vault.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
   bQs: () => `PAX who Q'd the most workouts in the range (co-Qs count for each).\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
-  bStreak: () => `Most consecutive Monday–Sunday weeks with at least one post, within the range.\nData: ${colsUsed("master",["date","pax","post"])}`,
+  bStreak: () => (STREAK_UNIT === "days" ? `Longest run of consecutive region workout days with a post, within the range. Days with no workout anywhere in the region don't break it (as Daily Streak on the PAX Vault).` : `Most consecutive Monday–Sunday weeks with at least one post, within the range.`) + ` Switch with Days / Weeks.\nData: ${colsUsed("master",["date","pax","post"])}`,
   tower: () => `Everyone who posted in ${CONFIG.tower.year}, ranked by Tower %: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Same numbers as the PAX Vault's Tower Challenge table; downrange PAX and 2.0s are left out. Goals are set in site-config.js.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   newpax: () => `PAX marked as an FNG on a post in the range (${CONFIG.cols.master.fng} = 1), newest first, with the AO and date.\nData: ${colsUsed("master",["date","ao","pax","post","fng"])}`,
   mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Downrange PAX (a region in parentheses, e.g. Raid (Delta)) are left out. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.29.0 (build 52) - 2026-11-30
+
+- Gloom Report: Longest streaks has a Days / Weeks toggle (remembered in the browser). Days counts consecutive region workout days with a post, the same as Daily Streak on the PAX Vault.
+
 ## v1.28.0 (build 51) - 2026-11-30
 
 - Gloom Report: new Tower Challenge section ranking PAX from most to least complete, with a progress bar and a chip per goal that wraps on small screens (no sideways scrolling). Names open the PAX in the Vault.
