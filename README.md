@@ -45,7 +45,8 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 - An ⓘ on every card and chart: hover or tap it to see which tab and columns it uses and how it's calculated.
 - Posts per week (per month for all time), and a histogram of workout sizes with the 8–15 ideal and the 18 DRTF line marked.
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
-- Sortable AO and PAX tables, the PAX table with search.
+- Sortable AO table.
+- Leaderboards: most posts, most Qs and longest weekly streaks in the range; tap a name to open that PAX in the PAX Vault.
 - FNG's (PAX marked as an FNG on a post in the period) and "Missing in action": regulars with 10+ posts whose last post was 3–26 weeks ago.
 
 Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-90`, `#this-year`, `#last-year`, `#all`, or an exact range like `#2026-01-01_2026-03-31`. Totals compare against the matching earlier period: the same days last month or last year for the calendar presets, otherwise the same number of days just before.
@@ -59,19 +60,19 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 - Top posts, top Q's and FNG's.
 - **Site regulars:** at least 1 post a month here in 3+ months over the last 90 days; **Site regulars' Q's:** the same PAX, fewest Qs here in the last 90 days first, with their last Q here (who's due to Q).
 - **Its PAX also post at:** other AOs this AO's PAX attend; **Site Kotter:** 5+ posts here in 180 days but none for 21+ days.
-- **All AOs compared** (sortable; tap one to open it) and a searchable workout log.
+- **All AOs compared** (sortable; tap one to open it; special events left out) and a searchable workout log.
 
 ## PAX Vault
 
-`pax-vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one on the leaderboards or region tables) and pick All time, a year or a month:
+`pax-vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one in the region tables, or on the Gloom Report leaderboards) and pick All time, a year or a month:
 
-- Profile: home AO, region and join date (Roster), FNG AO and date (FNG column), first post.
-- Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), Daily Streak (consecutive region workout days with a post), longest and current weekly streak, last post, average workout size.
-- Attendance calendar (one square per day, Q days ringed in gold), posts per month, favorite AOs, posts by weekday, workout buddies.
+- Profile: home AO · region · join date (Roster) · FNG AO and date (FNG column) · first post.
+- Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), Daily Streak (consecutive region workout days with a post), longest and current weekly streak, last post, average workout size, and Q Source (sessions attended and led, from the QSource and Q QSource columns; separate from workouts).
+- Attendance calendar (one square per day; darker with a number when they posted at 2+ workouts that day, Q days ringed in gold, a green dot on Q-Source days), posts per month, favorite AOs, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
 - **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits.
-- Special events (AO names with a year or CSAUP), Q history and a full workout log.
-- Vault leaderboards: most posts, most Qs, longest streaks.
+- **Where they've Q'd:** every active AO (Sites tab, not retired or Q-Source only), filled in where the PAX has Q'd with the count and last Q date, outlined where they haven't yet; all time.
+- Q Source sessions, special events (AO names with a year or CSAUP), Q history and a full workout log (its count matches the Posts card).
 - Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked). Checkboxes above the region tables choose whether to include downrange PAX (a region in parentheses, e.g. Raid (Delta)) and 2.0s; both unchecked by default and remembered in the browser. Kotter and Q Kotter list the longest-gone first. Their **Export list** button copies or downloads the list, either formatted as `| @Name | Days Since |` rows or as plain `@Name @Name …`.
 
 Tower Challenge goals live in `site-config.js` (`tower`) and can be changed on the Settings page. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
@@ -80,7 +81,7 @@ Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `
 
 ## Q-Source Matrix
 
-`q-source.html` (the **Q-Source** tab) covers Q-Source studies, from the workout data's **QSource** (attended) and **Q QSource** (led) columns. A study is one AO on one date. Pick a date range with the same picker as Insights.
+`q-source.html` (the **Q-Source** tab) covers Q-Source studies, from the workout data's **QSource** (attended) and **Q QSource** (led) columns. A study is one AO on one date. Pick a date range with the same picker as the other pages; it starts on this month compared with the same dates last year.
 
 - Cards with % change and a mini trend line: Total Studies, AO Count, Total Posts, Avg Post Per PAX (Q-Source posts ÷ everyone who posted anywhere in the range), Unique Qs, Unique PAX, Avg PAX per Study, Reach (share of active PAX who came to a study), First-timers.
 - Study attendance (one bar per study), attendance by day of week, by AO, and milestones (1, 10, 25, 50… Q-Source posts).
@@ -151,9 +152,9 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | --- | --- |
 | `index.html` | Site root: opens the Gloom Report (links with a date after `#` open the Heatmap) |
 | `heatmap.html` | Heatmap page |
-| `gloom-report.html`, `insights.js` | Gloom Report page (formerly Insights): KPIs, trends, workout-size histogram, AO and PAX leaderboards, new PAX, regulars gone quiet |
+| `gloom-report.html`, `insights.js` | Gloom Report page (formerly Insights): KPIs, trends, workout-size histogram, AO table, leaderboards, FNG's, regulars gone quiet |
 | `site-query.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
-| `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
+| `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the region tables |
 | `charts.css` | Shared card, chart and table styles |
 | `q-source.html`, `qsource.js` | Q-Source Matrix page |
 | `manifest.webmanifest` | Installable app: name, icons and start page |

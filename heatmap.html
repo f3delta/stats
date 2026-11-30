@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="46">
+<meta name="stats-build" content="47">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,12 +18,12 @@
 <title>SacTown Attendance Heatmap</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=46"></script>
+<script src="palette.js?v=47"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=46">
-<link rel="stylesheet" href="palettes.css?v=46">
+<link rel="stylesheet" href="site.css?v=47">
+<link rel="stylesheet" href="palettes.css?v=47">
 <style>
 /* Layout: one row per AO grouped by day of week, one column per Mon–Sun week of the chosen month */
 .legend{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -81,7 +81,7 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
   <header>
     <a class="brand" href="https://f3sactown.com/" aria-label="F3 SacTown home"><img src="icons/icon-192.png" alt="F3 SacTown logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand>F3 SacTown</span></div>
-    <h1 id="title">Workout Attendance</h1>
+    <h1 id="title">Attendance Heatmap</h1>
     <p class="lede">Every workout in the chosen period by AO and week. The number is PAX posted; the ringed cells are the 8–15 sweet spot. Tap a cell for the Q and the full PAX list.</p>
   </header>
 
@@ -106,11 +106,11 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=46"></script>
-<script src="config.js?v=46"></script>
-<script src="data.js?v=46"></script>
-<script src="site.js?v=46"></script>
-<script src="picker.js?v=46"></script>
+<script src="site-config.js?v=47"></script>
+<script src="config.js?v=47"></script>
+<script src="data.js?v=47"></script>
+<script src="site.js?v=47"></script>
+<script src="picker.js?v=47"></script>
 <script>
 let WORKOUTS=[]; // {y,m,d,ao,q,pax[],n}
 
@@ -134,9 +134,7 @@ const shortD=t=>{const d=dOf(t);return `${MON[d.getUTCMonth()].slice(0,3)} ${d.g
 function render(){
   if(!WORKOUTS.length){document.getElementById("grid").innerHTML=`<tbody><tr><td class="empty">No workouts to show yet.</td></tr></tbody>`;document.getElementById("stats").innerHTML="";return}
   picker.draw(CUR);
-  const title=CUR.label==="Custom"?`${shortD(CUR.a)} – ${shortD(CUR.b)}, ${dOf(CUR.b).getUTCFullYear()}`:CUR.label;
-  document.getElementById("title").textContent=`${title} Workout Attendance`;
-  document.title=pageTitle(`${title} Attendance`);
+  document.title=pageTitle("Attendance Heatmap");
 
   const ws=WORKOUTS.filter(w=>{const t=tOf(w);return t>=CUR.a&&t<=CUR.b});
   const WEEKS=weeksOf(CUR.a,CUR.b);

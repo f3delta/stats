@@ -180,7 +180,8 @@ function kotter(){
 }
 function compare(){
   const all = inR(WORKOUTS, CUR.a, CUR.b), region = all.reduce((s,w) => s + w.n, 0), m = new Map();
-  all.forEach(w => { if (!m.has(w.ao)) m.set(w.ao, []); m.get(w.ao).push(w) });
+  // special events (a year or CSAUP in the name) aren't AOs, so they're left out
+  all.forEach(w => { if (isEventAO(w.ao)) return; if (!m.has(w.ao)) m.set(w.ao, []); m.get(w.ao).push(w) });
   const rows = [...m].map(([ao, ws]) => { const posts = ws.reduce((s,w) => s + w.n, 0);
     return {name:ao, day:usualDay(ao), workouts:ws.length, posts, avg: posts/ws.length, ideal: ws.filter(w => ideal(w.n)).length/ws.length*100,
       unique: new Set(ws.flatMap(w => w.pax)).size, uq: new Set(ws.flatMap(w => w.qs)).size, fng: ws.some(w => w.fng) ? ws.reduce((s,w) => s + (w.fng ? w.fng.length : 0), 0) : null, share: region ? posts/region*100 : 0} });
@@ -214,7 +215,7 @@ const INFO = {
   regQs: () => `Site regulars ordered by fewest Qs here in the last ${REG_DAYS} days, with their last Q here ever. The top of the list is who's due to Q.\nData: ${W(["date","ao","pax","post","q"])}`,
   also: () => `Of the PAX who posted here in the range, how many also posted at each other AO in the range (and what share of them). One-off events are left out.\nData: ${WD()}`,
   kotter: () => `PAX with ${KOTTER_MIN}+ posts here in the last ${KOTTER_DAYS} days whose last post here was ${KOTTER_FROM}+ days ago (counted to today), longest first. They may be posting at other AOs.\nData: ${WD()}`,
-  compare: () => `Every AO with a workout in the range: workouts, posts, average PAX, share of workouts with ${IDEAL_LO}–${IDEAL_HI} PAX, unique PAX, unique Qs, FNGs, and share of all posts in the region.\nData: ${W(["date","ao","pax","post","q","fng"])}; ${colsUsed("sites",["ao","day"])}`,
+  compare: () => `Every AO with a workout in the range (special events, with a year or CSAUP in the name, are left out): workouts, posts, average PAX, share of workouts with ${IDEAL_LO}–${IDEAL_HI} PAX, unique PAX, unique Qs, FNGs, and share of all posts in the region.\nData: ${W(["date","ao","pax","post","q","fng"])}; ${colsUsed("sites",["ao","day"])}`,
   log: () => `Every workout here in the range: date, Q, PAX count, FNGs and who came.\nData: ${W(["date","ao","pax","post","q","fng"])}`
 };
 

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="46">
+<meta name="stats-build" content="47">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>PAX Vault</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=46"></script>
+<script src="palette.js?v=47"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=46">
-<link rel="stylesheet" href="palettes.css?v=46">
-<link rel="stylesheet" href="charts.css?v=46">
+<link rel="stylesheet" href="site.css?v=47">
+<link rel="stylesheet" href="palettes.css?v=47">
+<link rel="stylesheet" href="charts.css?v=47">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -87,7 +87,8 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
 .find-err{font-size:13px;color:var(--bad);min-height:1em;margin:-12px 0 0}
 .who{display:grid;gap:4px}
 .who h2{font-size:38px!important}
-.who .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.who .meta{display:flex;flex-wrap:wrap;gap:6px 0;font-size:14px;color:var(--muted)}
+.who .meta span:not(:last-child)::after{content:" · ";white-space:pre;color:var(--muted);font-weight:400}
 .who .meta b{color:var(--ink);font-weight:600}
 .kpis.vault .kpi b{font-size:36px}
 .kpi .note{font-family:var(--mono);font-size:12px;color:var(--muted)}
@@ -95,20 +96,32 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
 .cal-wrap{overflow-x:auto;padding-bottom:4px}
 .cal{display:grid;grid-auto-flow:column;grid-template-rows:14px repeat(7,13px);gap:3px;width:max-content}
 .cal .m{font:500 10px var(--mono);color:var(--muted);white-space:nowrap;grid-row:1}
-.cal .d{width:13px;height:13px;border-radius:3px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.cal .d{position:relative;width:13px;height:13px;border-radius:3px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font:700 9px/13px var(--mono);text-align:center;color:var(--t5)}
 .cal .d.p{background:var(--h3);box-shadow:none}
-.cal .d.q{background:var(--h5);box-shadow:inset 0 0 0 2px var(--ideal)}
+.cal .d.m{background:var(--h5);box-shadow:none}
+.cal .d.q{box-shadow:inset 0 0 0 2px var(--ideal)}
+.cal .d.s::after{content:"";position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 0 1.5px var(--surface)}
+.cal-key .dot{position:relative}
+.cal-key .dot::after{content:"";position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 0 1.5px var(--surface)}
+/* Where they've Q'd */
+.qmap-sum{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qmap-sum b{font-family:var(--display);font-size:40px;line-height:1}
+.qmap-sum .pbar{flex:1;min-width:160px;height:12px;border-radius:6px}
+.qmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.qt{display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--muted);background:var(--bg)}
+.qt .ao{font-weight:600;color:var(--ink);font-size:15px;line-height:1.2}
+.qt .wd{font-size:12px}
+.qt .n{font:500 12px var(--mono)}
+.qt.yes{border:1px solid var(--h4);background:var(--h4);color:var(--t4)}
+.qt.yes .ao{color:var(--t4)}
+.qt.yes .n b{font:700 22px var(--display);margin-right:4px}
+.qmap-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.qmap-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .cal .d.x{visibility:hidden}
 .cal-key{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .cal-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .ms li.done span:first-child::before{content:"✓ ";color:var(--good);font-weight:700}
 .ms li.next span:first-child{color:var(--muted)}
-.namebtn{all:unset;cursor:pointer;font-weight:600}
-.namebtn:hover{text-decoration:underline}
-.namebtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.rank{font:500 12px var(--mono);color:var(--muted);min-width:2.2em;display:inline-block}
-.prompt{text-align:center;padding:28px 16px}
-.prompt p{margin:0;color:var(--muted)}
 @media (max-width:600px){.who h2{font-size:30px!important}.kpis.vault .kpi b{font-size:28px}}
 </style>
 </head>
@@ -120,7 +133,7 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
     <a class="brand" href="https://f3sactown.com/" aria-label="F3 SacTown home"><img src="icons/icon-192.png" alt="F3 SacTown logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand>F3 SacTown</span></div>
     <h1>PAX Vault</h1>
-    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, favorite AOs, special events, Tower Challenge progress and who they post with. Find a PAX, or tap any name on the leaderboards and region tables. Pick a date range.</p>
+    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, favorite AOs, special events, Tower Challenge progress and who they post with. Find a PAX, or tap any name in the region tables (or on the Gloom Report leaderboards). Pick a date range.</p>
   </header>
 
   <div class="finder">
@@ -153,9 +166,17 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
         <h2>Attendance calendar<span data-info="cal" data-what="Attendance calendar"></span></h2>
         <p class="sub" id="calSub"></p>
         <div class="cal-wrap"><div class="cal" id="cal"></div></div>
-        <div class="cal-key"><span><i style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)"></i>No post</span><span><i style="background:var(--h3)"></i>Posted</span><span><i style="background:var(--h5);box-shadow:inset 0 0 0 2px var(--ideal)"></i>Q'd</span></div>
+        <div class="cal-key"><span><i style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)"></i>No post</span><span><i style="background:var(--h3)"></i>Posted</span><span><i style="background:var(--h5);color:var(--t5);font:700 9px/12px var(--mono);text-align:center;font-style:normal">2</i>2+ workouts that day</span><span><i style="background:var(--h3);box-shadow:inset 0 0 0 2px var(--ideal)"></i>Q'd</span><span><i class="dot" style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)"></i>Q Source</span></div>
       </section>
 
+      <section class="panel">
+        <h2>Where they've Q'd<span data-info="qmap" data-what="Where they've Q'd"></span></h2>
+        <p class="sub" id="qmapSub"></p>
+        <div class="qmap-sum" id="qmapSum"></div>
+        <div class="qmap" id="qmap"></div>
+        <div class="qmap-key"><span><i style="background:var(--h4)"></i>Q'd here (Qs · last time)</span><span><i style="background:var(--bg);border:1px dashed var(--line)"></i>Hasn't Q'd here yet</span></div>
+        <p class="sub" id="qmapOther" style="margin:0"></p>
+      </section>
       <section class="panel">
         <h2>Posts per month<span data-info="months" data-what="Posts per month"></span></h2>
         <p class="sub">Hover or tap a bar for posts and Qs that month.</p>
@@ -193,29 +214,28 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
         </section>
       </div>
 
-      <section class="panel">
-        <h2>Special events<span data-info="events" data-what="Special events"></span></h2>
-        <p class="sub" id="evSub"></p>
-        <ul class="list" id="events"></ul>
-      </section>
+      <div class="two">
+        <section class="panel">
+          <h2>Q Source<span data-info="qsrc" data-what="Q Source"></span></h2>
+          <p class="sub" id="qsrcSub"></p>
+          <ul class="list" id="qsrc"></ul>
+        </section>
+        <section class="panel">
+          <h2>Special events<span data-info="events" data-what="Special events"></span></h2>
+          <p class="sub" id="evSub"></p>
+          <ul class="list" id="events"></ul>
+        </section>
+      </div>
 
       <section class="panel">
         <h2>Workouts<span data-info="log" data-what="Workouts"></span></h2>
-        <p class="sub">Newest first.</p>
+        <p class="sub" id="logSub">Newest first.</p>
         <div class="tbl-wrap"><table class="t" id="log"></table></div>
         <button class="more" id="logMore" type="button"></button>
       </section>
     </div>
   </div>
 
-  <section class="panel prompt" id="prompt"><p>Find a PAX above, or tap a name on the leaderboards below.</p></section>
-
-  <h2 style="font-family:var(--display);font-size:30px;margin:8px 0 -8px">Vault leaderboards <span class="range" id="boardScope" style="font:400 15px var(--body);color:var(--muted)"></span></h2>
-  <div class="three">
-    <section class="panel"><h2>Most posts<span data-info="bPosts" data-what="Most posts"></span></h2><ul class="list" id="bPosts"></ul></section>
-    <section class="panel"><h2>Most Qs<span data-info="bQs" data-what="Most Qs"></span></h2><ul class="list" id="bQs"></ul></section>
-    <section class="panel"><h2>Longest streaks<span data-info="bStreak" data-what="Longest streaks"></span></h2><ul class="list" id="bStreak"></ul></section>
-  </div>
 
   <section class="panel" id="tables">
     <div class="card-head"><h2>Region tables<span id="tblInfo"></span></h2><button type="button" class="more" id="tblExport" hidden>Export list</button></div>
@@ -243,11 +263,11 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=46"></script>
-<script src="config.js?v=46"></script>
-<script src="data.js?v=46"></script>
-<script src="site.js?v=46"></script>
-<script src="picker.js?v=46"></script>
-<script src="vault.js?v=46"></script>
+<script src="site-config.js?v=47"></script>
+<script src="config.js?v=47"></script>
+<script src="data.js?v=47"></script>
+<script src="site.js?v=47"></script>
+<script src="picker.js?v=47"></script>
+<script src="vault.js?v=47"></script>
 </body>
 </html>
