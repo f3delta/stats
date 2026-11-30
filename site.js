@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.23.0";
-const APP_BUILD = 37;
+const APP_VERSION = "1.23.1";
+const APP_BUILD = 38;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -13,21 +13,34 @@ function infoTip(text, what){
 // "Workout data (Master Data): Post Date, AO Name" from config field keys
 function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(f => CONFIG.cols[tab][f]).join(", ")}` }
 
-// ---- Launch animation (installed app, once per launch; add ?splash to any page to preview):
-// the logo springs in on black, a gold ring draws around it, the name rises, then it zooms into the app.
+// ---- Launch animation: plays when the app is opened from its home-screen icon (installed app or
+// shortcut; the head script decides) and again when it comes back after 10+ minutes away. Not when
+// moving between pages inside the app. Add ?splash to any page to preview it.
+// The logo springs in on black, a gold ring draws around it, the name rises, then it zooms into the app.
 (function(){
-  const root = document.documentElement;
-  if (!root.classList.contains("splashing")) return;
-  try { sessionStorage.setItem("splashed", "1") } catch(e) {}
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const el = document.createElement("div");
-  el.className = "splash" + (calm ? " calm" : ""); el.setAttribute("aria-hidden", "true");
-  el.innerHTML = `<div class="sp-stage"><div class="sp-glow"></div><svg class="sp-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/></svg><img class="sp-logo" alt="" src="${escHTML(CONFIG.logo || DEFAULT_CONFIG.logo)}"></div><div class="sp-title">${escHTML(BRAND)}<span>Stats</span></div>`;
-  el.querySelector("img").onerror = e => { e.target.src = DEFAULT_CONFIG.logo };
-  document.body.appendChild(el);
-  root.classList.remove("splashing");
-  const hold = calm ? 700 : 2200;
-  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), calm ? 300 : 650) }, hold);
+  const root = document.documentElement, AWAY = 10 * 60 * 1000;
+  const appMode = ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone || /[?&]app\b/.test(location.search);
+  function play(){
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const el = document.createElement("div");
+    el.className = "splash" + (calm ? " calm" : ""); el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<div class="sp-stage"><div class="sp-glow"></div><svg class="sp-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/></svg><img class="sp-logo" alt="" src="${escHTML(CONFIG.logo || DEFAULT_CONFIG.logo)}"></div><div class="sp-title">${escHTML(BRAND)}<span>Stats</span></div>`;
+    el.querySelector("img").onerror = e => { e.target.src = DEFAULT_CONFIG.logo };
+    document.body.appendChild(el);
+    root.classList.remove("splashing");
+    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), calm ? 300 : 650) }, calm ? 700 : 2200);
+  }
+  if (root.classList.contains("splashing")) play();
+  if (/[?&]app\b/.test(location.search)){            // tidy the launch marker out of the address
+    const u = new URL(location.href); u.searchParams.delete("app");
+    history.replaceState(null, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams : "") + u.hash);
+  }
+  if (!appMode) return;
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt >= AWAY && !document.querySelector(".splash")) play();
+  });
 })();
 
 (function(){
