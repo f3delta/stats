@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.23.5 (build 42) - 2026-11-30
+
+- **Install fix, modelled on the Rocket app that installs correctly on the same phone:** no service worker (while one was installing on a first visit, Android Chrome hadn't finished reading the manifest and fell back to a plain install with the white-plated tab icon), and root-based app settings (`id` and `scope` `/`, start `/gloom-report.html`, `/manifest.webmanifest`, `/icons/…`). `sw.js` is now a retire-only worker that clears the old saved copies and unregisters itself. Trade-off: the app no longer opens offline.
+
 ## v1.23.4 (build 41) - 2026-11-30
 
 - **Fix for the white-plated app icon on Android:** the site no longer swaps the app manifest for a browser-made copy when a device has its own Settings saved. Android Chrome ignored that copy and installed Stats as a plain app with no manifest (blank "Manifest URL" in chrome://webapks), using the round tab icon on a white plate. The real `manifest.webmanifest`, with the solid full-bleed icons, is now always used. The app icon is set site-wide by `icons/app-*.png`.

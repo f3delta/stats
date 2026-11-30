@@ -18,12 +18,12 @@ Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of
 
 The app is called **Stats** on the home screen and in the app drawer.
 
-The site is an installable web app (`manifest.webmanifest` + service worker `sw.js`):
+The site is an installable web app (`manifest.webmanifest`, set up like the Rocket app: root-based paths, `id` `/`, no service worker):
 
 - **Android / desktop Chrome or Edge:** tap the **Install app** button in the footer. If the browser's install prompt is ready it opens straight away; otherwise the button shows the steps for that device (Android Chrome: **⋮ menu → Install and create shortcut → Install**; choosing *Create shortcut* instead makes a plain Chrome shortcut with a small icon). The button is hidden inside the installed app.
 - **iPhone / iPad:** Share → **Add to Home Screen**.
 
-It opens with a short logo animation (the logo springs in, a gold ring draws around it, then it zooms into the app). It plays whenever the app is opened from its home-screen icon (installed app or shortcut) and when coming back after 10+ minutes away, not when moving between pages; calmer with reduced motion; preview it on any page by adding `?splash`, then the Gloom Report, and works offline with the last data it fetched (everything is network-first, so new data and site updates show as soon as there's a connection). The app icon is the region logo as solid, full-bleed icons with no transparency (the logo on black running to the edges): `icons/app-192.png`, `icons/app-512.png`, maskable `icons/app-maskable-*.png` (logo inside the central 80%) and `icons/apple-touch-icon.png`, listed in `manifest.webmanifest`. The manifest is always the real file, never generated in the browser (Android Chrome ignores generated ones and installs a shortcut-style app with a white-plated icon). To change the icon for a different region, replace those files. `scripts/bump.sh` updates the service worker's cache name so installed apps pick up each release.
+It opens with a short logo animation (the logo springs in, a gold ring draws around it, then it zooms into the app). It plays whenever the app is opened from its home-screen icon (installed app or shortcut) and when coming back after 10+ minutes away, not when moving between pages; calmer with reduced motion; preview it on any page by adding `?splash`, then the Gloom Report. The app icon is the region logo as solid, full-bleed icons with no transparency (the logo on black running to the edges): `icons/app-192.png`, `icons/app-512.png`, maskable `icons/app-maskable-*.png` (logo inside the central 80%) and `icons/apple-touch-icon.png`, listed in `manifest.webmanifest`. The manifest is always the real file, never generated in the browser (Android Chrome ignores generated ones and installs a shortcut-style app with a white-plated icon). To change the icon for a different region, replace those files. 
 
 ## Date picker (every page)
 
@@ -157,7 +157,8 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
 | `charts.css` | Shared card, chart and table styles |
 | `q-source.html`, `qsource.js` | Q-Source Matrix page |
-| `manifest.webmanifest`, `sw.js` | Installable app: name, icons and start page; offline support |
+| `manifest.webmanifest` | Installable app: name, icons and start page |
+| `sw.js` | Retired service worker: removes the one earlier versions installed, then itself |
 | `picker.js` | Shared date picker (every page) |
 | `insights.html`, `vault.html`, `aoquery.html`, `qsource.html` | Old addresses: forward to the new pages, keeping the link details |
 | `settings.html`, `settings.js` | Settings page: region, F3/FiA, logo, Google Sheet link, tab and column names |
