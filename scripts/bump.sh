@@ -27,6 +27,9 @@ rm -f site.js.bak
 # Cache-busting: bump ?v= on the shared CSS/JS links so browsers never mix old and new files
 sed -i.bak -E "s/\\.(css|js)\\?v=[0-9]+\"/.\\1?v=$build\"/g" *.html
 rm -f *.html.bak
+# The page's own build number (read by the install diagnostics)
+sed -i.bak -E "s/<meta name=\"stats-build\" content=\"[0-9]+\">/<meta name=\"stats-build\" content=\"$build\">/" *.html
+rm -f *.html.bak
 
 today=$(date +%Y-%m-%d)
 tmp=$(mktemp)

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.23.7 (build 44) - 2026-11-30
+
+- **Install fix:** if a phone shows an older cached copy of a page without the app manifest link (GitHub Pages ignores `?v=`, so the newest script could run on an old page), the script now adds the manifest and iPhone icon links itself, so Chrome sees the app setup. Pages also carry their own build number, and the Install app diagnostics now show the page build vs the script build and whether the manifest link came with the page.
+
 ## v1.23.6 (build 43) - 2026-11-30
 
 - The Install app help now includes **"What Chrome sees"**: whether the browser has offered to install, whether the manifest and each icon load, the display mode, service workers and Chrome version, to pin down install problems on a phone.

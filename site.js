@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.23.6";
-const APP_BUILD = 43;
+const APP_VERSION = "1.23.7";
+const APP_BUILD = 44;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -191,6 +191,12 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
   if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
   if (window.caches) caches.keys().then(ks => ks.filter(k => /^stats-build-/.test(k)).forEach(k => caches.delete(k))).catch(() => {});
 
+  // Make sure the app links are in the page, even if a phone shows an older cached copy of it
+  // (GitHub Pages ignores ?v=, so the newest script can run on an old page that lacks them).
+  for (const [rel, href, extra] of [["manifest", "/manifest.webmanifest"], ["apple-touch-icon", "/icons/apple-touch-icon.png", {sizes: "180x180", type: "image/png"}]]){
+    if (document.querySelector(`link[rel="${rel}"]`)) continue;
+    const l = document.createElement("link"); l.rel = rel; l.href = href; Object.assign(l, extra || {}); document.head.appendChild(l);
+  }
   // The app's name and icons always come from the real manifest.webmanifest file (site-wide).
   // Don't swap it for a browser-made one: Android Chrome ignores that and installs a plain
   // shortcut-style app with a white-plated icon. To change the app icon for everyone, replace
@@ -227,7 +233,7 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
       document.body.appendChild(dlg);
       dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close() });
     }
-    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install Stats</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon, and works offline with the last data it loaded.</p><details class="ih-diag" open><summary>What Chrome sees (send a screenshot if installing goes wrong)</summary><ul id="ihDiag"><li>Checking…</li></ul></details><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
+    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install Stats</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon.</p><details class="ih-diag" open><summary>What Chrome sees (send a screenshot if installing goes wrong)</summary><ul id="ihDiag"><li>Checking…</li></ul></details><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
     diagnose();
     dlg.showModal();
   }
@@ -250,7 +256,9 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
     }
     row(null, "Display mode", ["standalone", "minimal-ui", "fullscreen", "browser"].find(m => matchMedia(`(display-mode: ${m})`).matches) || "?");
     row(null, "Service workers", "serviceWorker" in navigator ? String((await navigator.serviceWorker.getRegistrations().catch(() => [])).length) : "n/a");
-    row(null, "Page", `${location.pathname} · build ${APP_BUILD}`);
+    const pageBuild = (document.querySelector('meta[name="stats-build"]') || {}).content;
+    row(pageBuild == APP_BUILD, "Page build", `${location.pathname} · page ${pageBuild || "old (no build marker)"} · script ${APP_BUILD}`);
+    row(window.__manifestInPage === true, "Manifest link in the page as delivered", window.__manifestInPage === true ? "yes" : "no: added by the script");
     const el = document.getElementById("ihDiag"); if (el) el.innerHTML = out.join("");
   }
   b.addEventListener("click", async () => {
