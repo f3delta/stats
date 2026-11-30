@@ -3,7 +3,7 @@
   "short_name": "SacTown Stats",
   "description": "Workout attendance, PAX records and Q stats for the region.",
   "id": "./",
-  "start_url": "gloom-report.html",
+  "start_url": "gloom-report.html?app",
   "scope": "./",
   "display": "standalone",
   "background_color": "#000000",

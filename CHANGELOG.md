@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.23.1 (build 38) - 2026-11-30
+
+- **Launch animation now plays every time the app is opened from its icon**, including from a home-screen shortcut, and again when you come back after 10+ minutes away (it previously showed only once per app session, so reopening from recent apps skipped it). It still doesn't play when moving between pages inside the app.
+- The app's start address is now `gloom-report.html?app` so launches from any kind of home-screen icon are recognised; the marker is removed from the address bar straight away.
+
 ## v1.23.0 (build 37) - 2026-11-30
 
 - **Full app icon:** Android now gets full-bleed ("maskable") icons with the whole region logo filling the icon on its own black, instead of a small logo on a white circle; the iPhone home-screen icon is redone the same way. A custom logo from Settings gets the same treatment on its own edge colour.
