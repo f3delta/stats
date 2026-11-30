@@ -10,14 +10,14 @@ var PALETTES = [
   {k:"crimson",      label:"Crimson",        group:"Everyday"},
   {k:"orange",       label:"Orange",         group:"Everyday"},
   {k:"slate",        label:"Slate",          group:"Everyday"},
-  {k:"newyear",      label:"New Year",       group:"Holiday", emoji:"🎉", when:"Dec 30 – Jan 2"},
-  {k:"valentine",    label:"Valentine's",    group:"Holiday", emoji:"💘", when:"Feb 7 – 14"},
-  {k:"stpatrick",    label:"St. Patrick's",  group:"Holiday", emoji:"☘️", when:"Mar 10 – 17"},
-  {k:"easter",       label:"Easter",         group:"Holiday", emoji:"🐣", when:"the week before Easter"},
-  {k:"july4",        label:"Fourth of July", group:"Holiday", emoji:"🎆", when:"Jun 27 – Jul 5"},
-  {k:"halloween",    label:"Halloween",      group:"Holiday", emoji:"🎃", when:"Oct 15 – 31"},
-  {k:"thanksgiving", label:"Thanksgiving",   group:"Holiday", emoji:"🦃", when:"Nov 1 – the day after Thanksgiving"},
-  {k:"christmas",    label:"Christmas",      group:"Holiday", emoji:"🎄", when:"Dec 1 – 26"}
+  {k:"newyear",      label:"New Year",       group:"Holiday", emoji:"🎉🥂🎆🕛✨", when:"Dec 30 – Jan 2"},
+  {k:"valentine",    label:"Valentine's",    group:"Holiday", emoji:"💘❤️🌹💌💝", when:"Feb 7 – 14"},
+  {k:"stpatrick",    label:"St. Patrick's",  group:"Holiday", emoji:"☘️🍀🌈💰🎩", when:"Mar 10 – 17"},
+  {k:"easter",       label:"Easter",         group:"Holiday", emoji:"🐣🐰🥚🌷🧺", when:"the week before Easter"},
+  {k:"july4",        label:"Fourth of July", group:"Holiday", emoji:"🎆🇺🇸🎇🦅🌭", when:"Jun 27 – Jul 5"},
+  {k:"halloween",    label:"Halloween",      group:"Holiday", emoji:"🎃👻🦇🕷️🍬", when:"Oct 15 – 31"},
+  {k:"thanksgiving", label:"Thanksgiving",   group:"Holiday", emoji:"🦃🥧🍂🌽🏈", when:"Nov 1 – the day after Thanksgiving"},
+  {k:"christmas",    label:"Christmas",      group:"Holiday", emoji:"🎄🎅🎁⛄❄️", when:"Dec 1 – 26"}
 ];
 function easterDate(y){ // Anonymous Gregorian algorithm
   var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),

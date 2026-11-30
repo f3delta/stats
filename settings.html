@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="54">
+<meta name="stats-build" content="55">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,12 +18,12 @@
 <title>Settings</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=54"></script>
+<script src="palette.js?v=55"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=54">
-<link rel="stylesheet" href="palettes.css?v=54">
+<link rel="stylesheet" href="site.css?v=55">
+<link rel="stylesheet" href="palettes.css?v=55">
 <style>
 /* Settings: region, sheet, tabs and column names */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
@@ -74,6 +74,11 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
 .sw .ramp4 i{height:100%;border-radius:4px}
 .sw .ramp4 i:nth-child(1){background:var(--s1)}.sw .ramp4 i:nth-child(2){background:var(--s2)}.sw .ramp4 i:nth-child(3){background:var(--s3)}.sw .ramp4 i:nth-child(4){background:var(--s4)}
 .sw .ramp4 b{width:14px;height:14px;border-radius:50%;background:var(--sa);box-shadow:0 0 0 2px var(--surface)}
+.sw .mini{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;align-items:end;height:26px;margin-top:-2px}
+.sw .mini i{display:block;border-radius:2px 2px 0 0}
+.sw .mini i:nth-child(1){background:var(--sb1)}.sw .mini i:nth-child(2){background:var(--sb2)}.sw .mini i:nth-child(3){background:var(--sb3)}.sw .mini i:nth-child(4){background:var(--sb4)}
+.sw .mini i:nth-child(5){background:var(--sb5)}.sw .mini i:nth-child(6){background:var(--sb6)}.sw .mini i:nth-child(7){background:var(--sb7)}.sw .mini i:nth-child(8){background:var(--sb8)}
+.sw .em{font-size:16px;letter-spacing:2px;margin-top:-4px}
 .sw .nm{font:600 14px var(--body);color:var(--ink)}
 .sw .wh{font-size:11px;color:var(--muted);margin-top:-6px}
 .auto-h{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}
@@ -97,7 +102,7 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
 
   <section class="panel" id="themeColors">
     <h2>Theme colors</h2>
-    <p class="sub">Recolors the heatmap shades, charts, buttons and the "ideal" ring on this device. Works with Light, Dark and System at the bottom of the page.</p>
+    <p class="sub">Each swatch shows the heatmap shades and "ideal" ring (top strip) and the chart bar colors (mini chart). Holidays use a festive mix and add their emojis next to the region name. Saved on this device; works with Light, Dark and System at the bottom of the page.</p>
     <label class="auto-h"><input type="checkbox" id="autoHoliday"><span><b>Automatic holiday colors</b><small>Switches to the holiday colors around each holiday below, then back to your everyday color.</small></span></label>
     <h3 class="sw-h">Everyday</h3>
     <div class="swatches" id="swEveryday" role="radiogroup" aria-label="Everyday colors"></div>
@@ -141,10 +146,10 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=54"></script>
-<script src="config.js?v=54"></script>
-<script src="data.js?v=54"></script>
-<script src="site.js?v=54"></script>
-<script src="settings.js?v=54"></script>
+<script src="site-config.js?v=55"></script>
+<script src="config.js?v=55"></script>
+<script src="data.js?v=55"></script>
+<script src="site.js?v=55"></script>
+<script src="settings.js?v=55"></script>
 </body>
 </html>

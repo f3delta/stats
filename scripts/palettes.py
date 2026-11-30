@@ -12,14 +12,14 @@ PALETTES = {
   "crimson":     ("Crimson",        352, 0.58, "#e0a227", "#7a5408", "#e8b84a", ""),
   "orange":      ("Orange",          24, 0.75, "#2f7fc4", "#1d4f7c", "#7fb6e8", ""),
   "slate":       ("Slate",          215, 0.14, "#e0a227", "#7a5408", "#e8b84a", ""),
-  "newyear":     ("New Year",       250, 0.42, "#d4af37", "#7a6210", "#f0d470", "🎉"),
-  "valentine":   ("Valentine's",    340, 0.66, "#c2185b", "#8a1040", "#f48fb1", "💘"),
-  "stpatrick":   ("St. Patrick's",  128, 0.55, "#e8b923", "#7a5d06", "#f2d264", "☘️"),
-  "easter":      ("Easter",         272, 0.52, "#f2a7c3", "#a0476a", "#f7c6d9", "🐣"),
-  "july4":       ("Fourth of July", 222, 0.62, "#d62839", "#9b1c28", "#ff7d88", "🎆"),
-  "halloween":   ("Halloween",       26, 0.92, "#8e44ad", "#5e2a74", "#c79be0", "🎃"),
-  "thanksgiving":("Thanksgiving",    30, 0.62, "#9e2a3a", "#7a1f2c", "#e8899a", "🦃"),
-  "christmas":   ("Christmas",      142, 0.55, "#d42a35", "#9e1c25", "#ff7b84", "🎄"),
+  "newyear":     ("New Year",       250, 0.42, "#d4af37", "#7a6210", "#f0d470", "🎉🥂🎆🕛✨"),
+  "valentine":   ("Valentine's",    340, 0.66, "#c2185b", "#8a1040", "#f48fb1", "💘❤️🌹💌💝"),
+  "stpatrick":   ("St. Patrick's",  128, 0.55, "#e8b923", "#7a5d06", "#f2d264", "☘️🍀🌈💰🎩"),
+  "easter":      ("Easter",         272, 0.52, "#f2a7c3", "#a0476a", "#f7c6d9", "🐣🐰🥚🌷🧺"),
+  "july4":       ("Fourth of July", 222, 0.62, "#d62839", "#9b1c28", "#ff7d88", "🎆🇺🇸🎇🦅🌭"),
+  "halloween":   ("Halloween",       26, 0.92, "#8e44ad", "#5e2a74", "#c79be0", "🎃👻🦇🕷️🍬"),
+  "thanksgiving":("Thanksgiving",    30, 0.62, "#9e2a3a", "#7a1f2c", "#e8899a", "🦃🥧🍂🌽🏈"),
+  "christmas":   ("Christmas",      142, 0.55, "#d42a35", "#9e1c25", "#ff7b84", "🎄🎅🎁⛄❄️"),
 }
 def hx(h, s, l):
     r, g, b = colorsys.hls_to_rgb(h/360, l, s)
@@ -87,15 +87,16 @@ for key, (label, h, s, acc, ink_l, ink_d, emoji) in PALETTES.items():
     dk = tokens(h, s, acc, ink_d, True) + "; " + bar_css(key, h, s, True)
     css.append(f'@media (prefers-color-scheme:dark){{:root[data-palette="{key}"]:not([data-theme="light"]){{{dk}}}}}')
     css.append(f':root[data-palette="{key}"][data-theme="dark"]{{{dk}}}')
-    if emoji: css.append(f':root[data-palette="{key}"] .eyebrow::before{{content:"{emoji} "}}')
+    if emoji: css.append(f':root[data-palette="{key}"] .eyebrow::before{{content:"{emoji} "}}')   # every holiday emoji before the region name
 # The default (blue) palette's bar colours; its other colours are in site.css
 css.append(f':root{{{bar_css("blue", 214, 0.52, False)}}}')
 css.append(f'@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{bar_css("blue", 214, 0.52, True)}}}}}')
 css.append(f':root[data-theme="dark"]{{{bar_css("blue", 214, 0.52, True)}}}')
 # Swatch previews for the Settings page (light-mode shades and accent)
-css.append('.sw-blue{--s1:#c6d8ef;--s2:#86aee0;--s3:#4a7fc4;--s4:#0e2f63;--sa:#e0a227}')
+sb = lambda cols: "".join(f";--sb{i+1}:{c}" for i, c in enumerate(cols))   # bar colours for the swatch's mini chart
+css.append('.sw-blue{--s1:#c6d8ef;--s2:#86aee0;--s3:#4a7fc4;--s4:#0e2f63;--sa:#e0a227' + sb(bars("blue", 214, 0.52, False)) + '}')
 for key, (label, h, s, acc, ink_l, ink_d, emoji) in PALETTES.items():
     t = dict(x.split(":") for x in tokens(h, s, acc, ink_l, False).split("; "))
-    css.append(f'.sw-{key}{{--s1:{t["--h2"]};--s2:{t["--h3"]};--s3:{t["--h4"]};--s4:{t["--h6"]};--sa:{acc}}}')
+    css.append(f'.sw-{key}{{--s1:{t["--h2"]};--s2:{t["--h3"]};--s3:{t["--h4"]};--s4:{t["--h6"]};--sa:{acc}{sb(bars(key, h, s, False))}}}')
 open("palettes.css", "w").write("\n".join(css) + "\n")
 print(f"wrote palettes.css ({len(PALETTES)} palettes)")
