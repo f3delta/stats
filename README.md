@@ -41,12 +41,12 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 
 `gloom-report.html` (the **Gloom Report** tab, formerly Insights) summarises any date range. Click the date button to pick a preset (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) or enter an exact start and end date. It shows:
 
-- Summary cards with % change against the comparison period and a mini trend line: 1st F Days, Total Workouts, Total Posts, Average Posts per Day, Unique Q's, Unique PAX, FNG, AO Count, Average Posts per PAX, Avg PAX per Workout, In 8–15 Range.
+- Summary cards with % change against the comparison period and a mini trend line: 1st F Days, Total Workouts, Total Posts, Average Posts per Day, Unique Q's, Unique PAX, FNG, AO Count, Average Posts per PAX, Avg PAX per Workout, Ideal Attendance (share of workouts with 8–15 PAX).
 - An ⓘ on every card and chart: hover or tap it to see which tab and columns it uses and how it's calculated.
 - Posts per week (per month for all time), and a histogram of workout sizes with the 8–15 ideal and the 18 DRTF line marked.
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
 - Sortable AO and PAX tables, the PAX table with search.
-- New PAX (SacTown PAX whose Date Joined on the Roster is in the period) and "Missing in action": regulars with 10+ posts whose last post was 3–26 weeks ago.
+- FNG's (PAX marked as an FNG on a post in the period) and "Missing in action": regulars with 10+ posts whose last post was 3–26 weeks ago.
 
 Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-90`, `#this-year`, `#last-year`, `#all`, or an exact range like `#2026-01-01_2026-03-31`. Totals compare against the matching earlier period: the same days last month or last year for the calendar presets, otherwise the same number of days just before.
 
@@ -54,7 +54,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 
 `site-query.html` (the **Site Query** tab) is everything about one AO. Pick the AO (grouped by day; retired AOs at the end) and a date range (the shared picker, default All time). Link to an AO with `site-query.html?ao=The%20Rock`.
 
-- Cards with % change and a mini trend line: Total Workouts, Unique Q's, Total Posts, Unique PAX, FNG, Average Posts per Day (posts ÷ workouts), In 8–15 Range, Share of Region (share of all posts), First Visits (first post at this AO on record).
+- Cards with % change and a mini trend line: Total Workouts, Unique Q's, Total Posts, Unique PAX, FNG, Average Posts per Day (posts ÷ workouts), Ideal Attendance, Share of Region (share of all posts), First Visits (first post at this AO on record).
 - Attendance for the last 12 months, and one bar per workout in the range (heatmap colours, 8–15 band).
 - Top posts, top Q's and FNG's.
 - **Site regulars:** at least 1 post a month here in 3+ months over the last 90 days; **Site regulars' Q's:** the same PAX, fewest Qs here in the last 90 days first, with their last Q here (who's due to Q).

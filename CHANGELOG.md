@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.25.0 (build 46) - 2026-11-30
+
+- "In 8–15 Range" is now "Ideal Attendance" (Gloom Report, Site Query, Heatmap).
+- Gloom Report: Events sit at the bottom of By city.
+- Gloom Report: "New PAX" is now "FNG's", listing PAX marked as an FNG on a post in the period.
+- The region name at the top no longer has "Workout data" (or the page name) after it.
+
 ## v1.24.0 (build 45) - 2026-11-30
 
 - **Theme colors** on the Settings page (saved per device): everyday palettes Blue, Green, Teal, Purple, Crimson, Orange and Slate, plus holiday palettes New Year 🎉, Valentine's 💘, St. Patrick's ☘️, Easter 🐣, Fourth of July 🎆, Halloween 🎃, Thanksgiving 🦃 and Christmas 🎄 (each with its own accent ring and an emoji by the region name). **Automatic holiday colors** switches to the holiday palette around each holiday and back afterwards. Every palette has light and dark versions with readable text on every heat cell.
