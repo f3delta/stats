@@ -44,8 +44,24 @@ function paletteChoice(){
   return c;
 }
 function activePalette(c){c=c||paletteChoice();return (c.auto&&holidayToday())||c.palette}
+// A holiday's emojis, one by one ("☘️" and "🇺🇸" stay whole)
+function paletteEmojis(p){
+  if(!p||!p.emoji)return[];
+  if(window.Intl&&Intl.Segmenter)return Array.from(new Intl.Segmenter().segment(p.emoji),function(s){return s.segment});
+  return p.emoji.match(/\p{RI}\p{RI}|\p{Extended_Pictographic}\uFE0F?/gu)||[];
+}
+// Sprinkle the holiday's other emojis through the page: every other card title gets one, in turn
+function decoratePage(k){
+  var p=PALETTES.find(function(x){return x.k===k}),em=paletteEmojis(p),hs=document.querySelectorAll(".panel h2:not(#paxName)");
+  var extra=em.slice(1).concat(em.slice(0,1)),n=0;
+  for(var i=0;i<hs.length;i++){
+    if(extra.length&&i%2===1)hs[i].setAttribute("data-deco",extra[n++%extra.length]);else hs[i].removeAttribute("data-deco");
+  }
+}
 function applyPalette(k){
   k=k||activePalette();var r=document.documentElement;
   if(!k||k==="blue")r.removeAttribute("data-palette");else r.setAttribute("data-palette",k);
+  if(document.readyState!=="loading")decoratePage(k);
 }
 applyPalette();
+document.addEventListener("DOMContentLoaded",function(){decoratePage(activePalette())});

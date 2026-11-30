@@ -111,3 +111,5 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 /* Card header: title on the left, a button or toggle on the right (wraps under the title on narrow cards) */
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap}
 .card-head .more{margin-left:auto}
+/* Holiday emoji sprinkled after some card titles (palette.js) */
+.panel h2[data-deco]::after{content:attr(data-deco);margin-left:8px;font-size:.72em;vertical-align:2px;font-family:system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}

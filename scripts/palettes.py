@@ -87,7 +87,9 @@ for key, (label, h, s, acc, ink_l, ink_d, emoji) in PALETTES.items():
     dk = tokens(h, s, acc, ink_d, True) + "; " + bar_css(key, h, s, True)
     css.append(f'@media (prefers-color-scheme:dark){{:root[data-palette="{key}"]:not([data-theme="light"]){{{dk}}}}}')
     css.append(f':root[data-palette="{key}"][data-theme="dark"]{{{dk}}}')
-    if emoji: css.append(f':root[data-palette="{key}"] .eyebrow::before{{content:"{emoji} "}}')   # every holiday emoji before the region name
+    if emoji:   # the holiday's main emoji on each side of the region name; palette.js sprinkles the rest through the page
+        first = emoji[:2] if len(emoji) > 1 and emoji[1] == "\ufe0f" else emoji[0]
+        css.append(f':root[data-palette="{key}"] .eyebrow::before{{content:"{first} "}}:root[data-palette="{key}"] .eyebrow::after{{content:" {first}"}}')
 # The default (blue) palette's bar colours; its other colours are in site.css
 css.append(f':root{{{bar_css("blue", 214, 0.52, False)}}}')
 css.append(f'@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{bar_css("blue", 214, 0.52, True)}}}}}')
