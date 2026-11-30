@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.23.4 (build 41) - 2026-11-30
+
+- **Fix for the white-plated app icon on Android:** the site no longer swaps the app manifest for a browser-made copy when a device has its own Settings saved. Android Chrome ignored that copy and installed Stats as a plain app with no manifest (blank "Manifest URL" in chrome://webapks), using the round tab icon on a white plate. The real `manifest.webmanifest`, with the solid full-bleed icons, is now always used. The app icon is set site-wide by `icons/app-*.png`.
+
 ## v1.23.3 (build 40) - 2026-11-30
 
 - **App icons are now solid squares with no transparency** (the logo on black running to the edges), following the standard recipe: `icons/app-192.png` and `icons/app-512.png` ("any"), `icons/app-maskable-192.png` and `icons/app-maskable-512.png` (logo inside the central 80%), and `icons/apple-touch-icon.png`. Previously only the maskable icons were solid; the regular ones were the transparent round logo, which Android puts on a white plate. New file names so phones fetch fresh icons. App background and theme colour are black to match. The page header and browser tab keep the transparent round logo.

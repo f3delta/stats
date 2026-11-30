@@ -19,7 +19,7 @@
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=40">
+<link rel="stylesheet" href="site.css?v=41">
 <style>
 /* Settings: region, sheet, tabs and column names */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
@@ -88,7 +88,7 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
       <div class="fields">
         <label class="field"><span>Region name</span><input id="region" autocomplete="off" placeholder="SacTown"><small>Just the name, without F3 or FiA.</small></label>
         <label class="field"><span>Website link</span><input id="website" type="url" placeholder="https://f3sactown.com/"><small>Where the logo links to.</small></label>
-        <label class="field"><span>Logo image link</span><input id="logo" placeholder="https://…/logo.png"><small>A full image URL, or a file in the site's repo such as <code>icons/icon-192.png</code>. Also used as the app icon when the site is installed. A square image looks best.</small></label>
+        <label class="field"><span>Logo image link</span><input id="logo" placeholder="https://…/logo.png"><small>A full image URL, or a file in the site's repo such as <code>icons/icon-192.png</code>. The installed app's icon is set site-wide by the files in <code>icons/app-*.png</code>, not by this setting.</small></label>
       </div>
       <div class="preview" aria-live="polite"><img id="logoPrev" alt=""><div><b id="brandPrev"></b><div class="field"><small>Preview</small></div></div></div>
     </section>
@@ -130,10 +130,10 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=40"></script>
-<script src="config.js?v=40"></script>
-<script src="data.js?v=40"></script>
-<script src="site.js?v=40"></script>
-<script src="settings.js?v=40"></script>
+<script src="site-config.js?v=41"></script>
+<script src="config.js?v=41"></script>
+<script src="data.js?v=41"></script>
+<script src="site.js?v=41"></script>
+<script src="settings.js?v=41"></script>
 </body>
 </html>
