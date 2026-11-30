@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.27.0 (build 50) - 2026-11-30
+
+- Date picker: a "↺ Reset" button appears once the range differs from the page's default and goes back to it (comparison included).
+- Gloom Report: special events are left out of By city.
+- Chart bars cycle through 8 colours from the theme: shades and neighbouring hues for everyday palettes, a festive mix for each holiday (e.g. red, green, gold and silver for Christmas). Workout-size bars keep their size colours.
+
 ## v1.26.2 (build 49) - 2026-11-30
 
 - Site Query: removed the "challenge site" tag next to the AO name.
