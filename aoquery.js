@@ -90,7 +90,7 @@ const CARDS = [
   {k:"unique", label:"Unique PAX", f:v => fmt(v), tip:() => `Different PAX who posted here.\nData: ${WD()}`},
   {k:"fng", label:"FNG", f:v => v == null ? "–" : fmt(v), tip:() => `First-timers marked at this AO.\nCalc: posts here with ${CONFIG.cols.master.fng} = 1.\nData: ${W(["ao","pax","post","fng"])}`},
   {k:"perDay", label:"Average Posts per Day", f:v => v.toFixed(2), tip:() => `Average PAX per workout day here.\nCalc: Total Posts ÷ Total Workouts.\nData: ${WD()}`},
-  {k:"idealPct", label:`In ${IDEAL_LO}–${IDEAL_HI} Range`, f:v => Math.round(v) + "%", pts:true, tip:() => `Share of workouts here with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size. Change is in percentage points.\nData: ${WD()}`},
+  {k:"idealPct", label:"Ideal Attendance", f:v => Math.round(v) + "%", pts:true, tip:() => `Share of workouts here with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size. Change is in percentage points.\nData: ${WD()}`},
   {k:"share", label:"Share of Region", f:v => v.toFixed(1) + "%", pts:true, tip:() => `This AO's posts as a share of all posts in the region in the range. Change is in percentage points.\nData: ${WD()}`},
   {k:"firsts", label:"First Visits", f:v => fmt(v), tip:() => `PAX whose first post at this AO (on record) is in the range, including PAX new to F3 and regulars of other AOs trying this one.\nData: ${WD()}`}
 ];

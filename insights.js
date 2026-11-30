@@ -7,7 +7,6 @@ const DAY = 864e5;
 const DOW_ORDER = [1,2,3,4,5,6,0];
 const DOW_FULL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const HOME_REGION = CONFIG.region;
-let NEW_PAX_FROM = 0;   // the data starts with existing PAX, so joins in its first month aren't "new" (set in prep)
 const MIA_MIN_POSTS = 10, MIA_FROM_DAYS = 21, MIA_TO_DAYS = 182;
 const PAX_ROWS = 25;
 
@@ -31,7 +30,6 @@ function prep(){
   WORKOUTS.sort((a,b) => a.t-b.t || a.ao.localeCompare(b.ao));
   FIRST = new Map();
   for (const w of WORKOUTS) for (const p of w.pax) if (!FIRST.has(p)) FIRST.set(p, w);
-  NEW_PAX_FROM = WORKOUTS.length ? WORKOUTS[0].t + 31 : 0;
 }
 const HAS_FNG = () => WORKOUTS.some(w => w.fng);
 function siteOf(ao){
@@ -94,7 +92,7 @@ const CARDS = [
   {k:"aoCount",     label:"AO Count",              f:v => fmt(v),        tip:() => `AOs with at least one workout, not counting special events (names with a year or CSAUP, e.g. "2026 Holla Turkey Bowl").\nCalc: count of distinct AO names.\nData: ${colsUsed("master",["ao","post"])}`},
   {k:"postsPerPax", label:"Average Posts per PAX", f:v => v.toFixed(2),  tip:() => `How often the average PAX posted.\nCalc: Total Posts ÷ Unique PAX.\nData: ${W_COLS()}`},
   {k:"avg",         label:"Avg PAX per Workout",   f:v => v.toFixed(1),  tip:() => `Calc: Total Posts ÷ Total Workouts.\nData: ${W_COLS()}`},
-  {k:"idealPct",    label:`In ${IDEAL_LO}–${IDEAL_HI} Range`, f:v => Math.round(v) + "%", pts:true, tip:() => `Share of workouts with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size.\nCalc: workouts with ${IDEAL_LO}–${IDEAL_HI} PAX ÷ Total Workouts. Change is in percentage points.\nData: ${W_COLS()}`}
+  {k:"idealPct",    label:"Ideal Attendance", f:v => Math.round(v) + "%", pts:true, tip:() => `Share of workouts with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size.\nCalc: workouts with ${IDEAL_LO}–${IDEAL_HI} PAX ÷ Total Workouts. Change is in percentage points.\nData: ${W_COLS()}`}
 ];
 function spark(values){
   const vals = values.map(v => v ?? 0), lo = Math.min(...vals), hi = Math.max(...vals), n = vals.length;
@@ -192,7 +190,7 @@ function byDow(ws){
 function byCity(ws){
   const m = new Map();
   ws.forEach(w => { const s = siteOf(w.ao).city; if (!m.has(s)) m.set(s, {name:s, posts:0, workouts:0}); const r = m.get(s); r.posts += w.n; r.workouts++ });
-  const rows = [...m.values()].sort((a,b) => b.posts-a.posts);
+  const rows = [...m.values()].sort((a,b) => (a.name === "Event") - (b.name === "Event") || b.posts-a.posts);   // events last
   hbars($("city"), rows, r => r.posts, r => `<b>${fmt(r.posts)}</b> · ${(r.posts/r.workouts).toFixed(1)} avg`);
 }
 
@@ -274,21 +272,17 @@ onSort("paxTable", paxSort, drawPax);
 $("paxSearch").addEventListener("input", drawPax);
 $("paxMore").addEventListener("click", () => { paxAll = !paxAll; drawPax() });
 
+// FNG's: PAX marked as an FNG (the workout data's FNG column) on a post in the range, newest first
 function newPax(){
-  const list = newPaxList(CUR.a, CUR.b).sort((a,b) => b.t-a.t || a.name.localeCompare(b.name));
-  $("newPaxSub").textContent = ROSTER ? `${HOME_REGION} PAX whose ${CONFIG.cols.roster.joined} on the Roster falls in the range, with their first AO.`
-    : "First post on record during the period (the Roster tab couldn't be read).";
-  $("newPax").innerHTML = list.length ? list.map(r => `<li><span>${esc(r.name)}</span><span>${r.ao ? esc(r.ao) + " · " : ""}${short(r.t)}</span></li>`).join("")
-    : `<li><span class="empty">No new PAX on record in this period.</span></li>`;
+  const list = [];
+  for (const w of inRange(CUR.a, CUR.b)) for (const p of (w.fng || [])) list.push({name:p, ao:w.ao, t:w.t});
+  list.sort((a,b) => b.t-a.t || a.name.localeCompare(b.name));
+  const known = WORKOUTS.some(w => w.fng);
+  $("newPaxSub").textContent = !known ? "Needs the live sheet (the built-in copy has no FNG column)."
+    : `${list.length} FNG${list.length === 1 ? "" : "s"} in the range, newest first, with where they posted.`;
+  $("newPax").innerHTML = list.length ? list.map(r => `<li><span>${esc(r.name)}</span><span>${esc(r.ao)} · ${short(r.t)}</span></li>`).join("")
+    : `<li><span class="empty">${known ? "No FNGs marked in this range." : "No FNG data yet."}</span></li>`;
   $("newPax").style.cssText = list.length > 12 ? "max-height:440px;overflow:auto" : "";
-}
-// New PAX come from the Roster's Date Joined (home region only); without the
-// Roster, fall back to each PAX's first post on record.
-function newPaxList(a, b){
-  const from = Math.max(a, NEW_PAX_FROM);
-  if (ROSTER) return [...ROSTER].filter(([,r]) => r.region === HOME_REGION && r.joined >= from && r.joined <= b)
-    .map(([name,r]) => { const f = FIRST.get(name); return {name, t:r.joined, ao: f && f.t >= r.joined - 7 ? f.ao : ""} });
-  return [...FIRST].filter(([,w]) => w.t >= from && w.t <= b).map(([name,w]) => ({name, t:w.t, ao:w.ao}));
 }
 
 function byRegion(ws){
@@ -331,8 +325,7 @@ const PANEL_INFO = {
   region: () => `Calc: posts by each PAX's home region, and how many different PAX. PAX missing from the Roster show as Not on roster.\nData: ${colsUsed("master",["pax","post"])}; ${colsUsed("roster",["name","region"])}`,
   ao: () => `Per AO in the range: workouts; average PAX (posts ÷ workouts); share of workouts with ${IDEAL_LO}–${IDEAL_HI} PAX; different PAX; who Q'd most; change in average PAX vs the comparison period. Day, city and retired come from Sites.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
   pax: () => `Per PAX in the range: posts; times as Q; different AOs posted at; the AO posted at most; last post date.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
-  newpax: () => ROSTER ? `${HOME_REGION} PAX whose join date is in the range, newest first, with the AO of their first post.\nData: ${colsUsed("roster",["name","joined","region"])}; ${colsUsed("master",["date","ao","pax","post"])}`
-    : `The Roster couldn't be read, so this lists PAX whose first post on record is in the range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
+  newpax: () => `PAX marked as an FNG on a post in the range (${CONFIG.cols.master.fng} = 1), newest first, with the AO and date.\nData: ${colsUsed("master",["date","ao","pax","post","fng"])}`,
   mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Downrange PAX (a region in parentheses, e.g. Raid (Delta)) are left out. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`
 };
 function drawPanelInfo(){
