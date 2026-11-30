@@ -325,7 +325,7 @@ function mia(){
 // ---- ⓘ explanations on each chart and table ---------------------------------
 const PANEL_INFO = {
   trend: () => `Calc: PAX posts added up for each day, week or month (by range length).\nHover a bar for workouts and unique PAX.\nData: ${W_COLS()}`,
-  hist: () => `Calc: number of workouts at each PAX count (25+ grouped). Gold band = ${IDEAL_LO}–${IDEAL_HI} ideal; dashed line = 18, where DRTF sets in.\nData: ${W_COLS()}`,
+  hist: () => `Calc: number of workouts at each PAX count (25+ grouped). Shaded band = ${IDEAL_LO}–${IDEAL_HI} ideal; dashed line = 18, where DRTF sets in.\nData: ${W_COLS()}`,
   dow: () => `Calc: Total Posts ÷ Total Workouts for each weekday of the workout date; events (AO names with a year or CSAUP) left out. The second number is workouts.\nData: ${W_COLS()}`,
   city: () => `Calc: posts at AOs in each city, and Total Posts ÷ Total Workouts. AOs not on the Sites tab show as Other.\nData: ${W_COLS()}; ${colsUsed("sites",["ao","city"])}`,
   region: () => `Calc: posts by each PAX's home region, and how many different PAX. PAX missing from the Roster show as Not on roster.\nData: ${colsUsed("master",["pax","post"])}; ${colsUsed("roster",["name","region"])}`,

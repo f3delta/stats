@@ -206,7 +206,7 @@ $("logMore").addEventListener("click", () => { logAll = !logAll; log() });
 
 const INFO = {
   months: () => `Posts at this AO in each of the last 12 months (to today).\nData: ${WD()}`,
-  workouts: () => `Each bar is one workout here in the range; height = PAX. Colours match the heatmap; the gold band marks ${IDEAL_LO}–${IDEAL_HI} PAX.\nData: ${W(["date","ao","pax","post","q","fng"])}`,
+  workouts: () => `Each bar is one workout here in the range; height = PAX. Colours match the heatmap; the shaded band marks ${IDEAL_LO}–${IDEAL_HI} PAX.\nData: ${W(["date","ao","pax","post","q","fng"])}`,
   topPosts: () => `Most posts at this AO in the range.\nData: ${WD()}`,
   topQs: () => `Most Qs at this AO in the range (co-Qs count for each).\nData: ${W(["ao","pax","post","q"])}`,
   fngs: () => `PAX marked as an FNG at this AO in the range, with the date.\nData: ${W(["date","ao","pax","fng"])}`,

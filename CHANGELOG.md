@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.24.0 (build 45) - 2026-11-30
+
+- **Theme colors** on the Settings page (saved per device): everyday palettes Blue, Green, Teal, Purple, Crimson, Orange and Slate, plus holiday palettes New Year 🎉, Valentine's 💘, St. Patrick's ☘️, Easter 🐣, Fourth of July 🎆, Halloween 🎃, Thanksgiving 🦃 and Christmas 🎄 (each with its own accent ring and an emoji by the region name). **Automatic holiday colors** switches to the holiday palette around each holiday and back afterwards. Every palette has light and dark versions with readable text on every heat cell.
+- Settings no longer shows the Google Sheet, Columns or Tower Challenge sections (those stay as set in `site-config.js`).
+- Wording that assumed blue / gold colours is now colour-neutral ("the stronger the color", "ringed cells", "shaded band").
+
 ## v1.23.7 (build 44) - 2026-11-30
 
 - **Install fix:** if a phone shows an older cached copy of a page without the app manifest link (GitHub Pages ignores `?v=`, so the newest script could run on an old page), the script now adds the manifest and iPhone icon links itself, so Chrome sees the app setup. Pages also carry their own build number, and the Install app diagnostics now show the page build vs the script build and whether the manifest link came with the page.

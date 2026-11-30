@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="44">
+<meta name="stats-build" content="45">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,10 +18,12 @@
 <title>Settings</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="palette.js?v=45"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=44">
+<link rel="stylesheet" href="site.css?v=45">
+<link rel="stylesheet" href="palettes.css?v=45">
 <style>
 /* Settings: region, sheet, tabs and column names */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
@@ -61,6 +63,23 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
 .checks .no::before{content:"✕ ";color:var(--bad);font-weight:700}
 .howto{font-size:14px;color:var(--muted);margin:0;max-width:75ch}
 .howto code{font-family:var(--mono);font-size:13px;color:var(--ink)}
+/* Theme colors */
+.sw-h{margin:4px 0 -4px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{all:unset;cursor:pointer;display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.sw:hover{border-color:var(--muted)}
+.sw[aria-checked="true"]{border-color:var(--h4);box-shadow:inset 0 0 0 2px var(--h4)}
+.sw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sw .ramp4{display:grid;grid-template-columns:repeat(4,1fr) 14px;gap:3px;align-items:center;height:22px}
+.sw .ramp4 i{height:100%;border-radius:4px}
+.sw .ramp4 i:nth-child(1){background:var(--s1)}.sw .ramp4 i:nth-child(2){background:var(--s2)}.sw .ramp4 i:nth-child(3){background:var(--s3)}.sw .ramp4 i:nth-child(4){background:var(--s4)}
+.sw .ramp4 b{width:14px;height:14px;border-radius:50%;background:var(--sa);box-shadow:0 0 0 2px var(--surface)}
+.sw .nm{font:600 14px var(--body);color:var(--ink)}
+.sw .wh{font-size:11px;color:var(--muted);margin-top:-6px}
+.auto-h{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}
+.auto-h input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--h4)}
+.auto-h span{display:grid;gap:2px}
+.auto-h small{color:var(--muted);font-size:12px}
 </style>
 </head>
 <body data-page="settings" data-title="Settings">
@@ -71,10 +90,21 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
     <a class="brand" href="https://f3sactown.com/" aria-label="F3 SacTown home"><img src="icons/icon-192.png" alt="F3 SacTown logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand>F3 SacTown</span> · Setup</div>
     <h1>Settings</h1>
-    <p class="lede">Point the site at a region's Google Sheet: name and logo, which sheet and tabs to read, and which column holds each piece of data.</p>
+    <p class="lede">Theme colors for this device, and the region's name, logo and link.</p>
   </header>
 
   <p class="banner" id="banner" hidden>This device is using its own settings, not the site's. <button type="button" class="btn" id="useSite" style="margin-left:6px;padding:4px 10px;font-size:13px">Use the site's settings</button></p>
+
+  <section class="panel" id="themeColors">
+    <h2>Theme colors</h2>
+    <p class="sub">Recolors the heatmap shades, charts, buttons and the "ideal" ring on this device. Works with Light, Dark and System at the bottom of the page.</p>
+    <label class="auto-h"><input type="checkbox" id="autoHoliday"><span><b>Automatic holiday colors</b><small>Switches to the holiday colors around each holiday below, then back to your everyday color.</small></span></label>
+    <h3 class="sw-h">Everyday</h3>
+    <div class="swatches" id="swEveryday" role="radiogroup" aria-label="Everyday colors"></div>
+    <h3 class="sw-h">Holidays</h3>
+    <div class="swatches" id="swHoliday" role="radiogroup" aria-label="Holiday colors"></div>
+    <p class="msg ok" id="palMsg" aria-live="polite"></p>
+  </section>
 
   <form id="form" novalidate>
   <div style="display:grid;gap:22px">
@@ -96,27 +126,6 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
     </section>
 
     <section class="panel">
-      <h2>Google Sheet</h2>
-      <p class="sub">The sheet must be shared as <b>Anyone with the link can view</b>. Use <b>Check sheet</b> to confirm every tab and column below can be found.</p>
-      <label class="field"><span>Google Sheet link</span><input id="sheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit"><small>Paste the link from the browser's address bar.</small></label>
-      <div class="fields" id="tabs-fields"></div>
-      <div class="actions"><button type="button" class="btn" id="check">Check sheet</button><span class="msg" id="checkMsg" aria-live="polite"></span></div>
-      <ul class="checks" id="checks"></ul>
-    </section>
-
-    <section class="panel">
-      <h2>Columns</h2>
-      <p class="sub">The header text in row 1 of each tab, for each piece of data the site uses. Matching ignores capital letters. Fields marked <span class="req">*</span> are required. After a check, each box suggests the headers found on that tab.</p>
-      <div id="cols" style="display:grid;gap:14px"></div>
-    </section>
-
-    <section class="panel">
-      <h2>Tower Challenge</h2>
-      <p class="sub">Goals for the PAX Vault's Tower Challenge. Challenge sites are the AOs marked in the Sites tab's challenge column (see Columns above); 1st F events come from the Tower Challenge tab.</p>
-      <div class="fields" id="goals"></div>
-    </section>
-
-    <section class="panel">
       <h2>Save</h2>
       <div class="actions">
         <button type="submit" class="btn primary">Save on this device</button>
@@ -132,10 +141,10 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=44"></script>
-<script src="config.js?v=44"></script>
-<script src="data.js?v=44"></script>
-<script src="site.js?v=44"></script>
-<script src="settings.js?v=44"></script>
+<script src="site-config.js?v=45"></script>
+<script src="config.js?v=45"></script>
+<script src="data.js?v=45"></script>
+<script src="site.js?v=45"></script>
+<script src="settings.js?v=45"></script>
 </body>
 </html>
