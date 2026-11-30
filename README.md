@@ -16,12 +16,14 @@ Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of
 
 ## Install as an app
 
+The app is called **Stats** on the home screen and in the app drawer.
+
 The site is an installable web app (`manifest.webmanifest` + service worker `sw.js`):
 
-- **Android / desktop Chrome or Edge:** tap the **Install app** button in the footer. If the browser's install prompt is ready it opens straight away; otherwise the button shows the steps for that device (Android Chrome: **⋮ menu → Install app**). The button is hidden inside the installed app.
+- **Android / desktop Chrome or Edge:** tap the **Install app** button in the footer. If the browser's install prompt is ready it opens straight away; otherwise the button shows the steps for that device (Android Chrome: **⋮ menu → Install and create shortcut → Install**; choosing *Create shortcut* instead makes a plain Chrome shortcut with a small icon). The button is hidden inside the installed app.
 - **iPhone / iPad:** Share → **Add to Home Screen**.
 
-It opens with a short logo animation (the logo springs in, a gold ring draws around it, then it zooms into the app). It plays whenever the app is opened from its home-screen icon (installed app or shortcut) and when coming back after 10+ minutes away, not when moving between pages; calmer with reduced motion; preview it on any page by adding `?splash`, then the Gloom Report, and works offline with the last data it fetched (everything is network-first, so new data and site updates show as soon as there's a connection). The app icon is the **region logo** from the settings, as a full-bleed icon on Android (the logo filling the icon on its own black, `icons/maskable-*.png`) and a rounded square on iPhone: the built-in SacTown icons by default, or, when Settings or `site-config.js` name a different logo or region, icons and an app name ("FiA Testville Stats") built from them. `scripts/bump.sh` updates the service worker's cache name so installed apps pick up each release.
+It opens with a short logo animation (the logo springs in, a gold ring draws around it, then it zooms into the app). It plays whenever the app is opened from its home-screen icon (installed app or shortcut) and when coming back after 10+ minutes away, not when moving between pages; calmer with reduced motion; preview it on any page by adding `?splash`, then the Gloom Report, and works offline with the last data it fetched (everything is network-first, so new data and site updates show as soon as there's a connection). The app icon is the **region logo** from the settings, as a full-bleed icon on Android (the logo filling the icon on its own black, `icons/maskable-*.png`) and a rounded square on iPhone: the built-in SacTown icons by default, or, when Settings or `site-config.js` name a different logo or region, icons built from that logo. `scripts/bump.sh` updates the service worker's cache name so installed apps pick up each release.
 
 ## Date picker (every page)
 

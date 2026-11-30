@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.23.1";
-const APP_BUILD = 38;
+const APP_VERSION = "1.23.2";
+const APP_BUILD = 39;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -222,13 +222,12 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
                           {src: ic.m192, sizes: "192x192", type: "image/png", purpose: "maskable"}, {src: ic.m512, sizes: "512x512", type: "image/png", purpose: "maskable"}]
                        : CONFIG.logo === DEFAULT_CONFIG.logo ? [{src: abs("icons/icon-192.png"), sizes: "192x192", type: "image/png"}, {src: abs("icons/icon-512.png"), sizes: "512x512", type: "image/png"}]
                        : [{src: abs(CONFIG.logo), sizes: "any"}];
-      const m = {name: `${BRAND} Stats`, short_name: `${CONFIG.region} Stats`, description: "Workout attendance, PAX records and Q stats for the region.",
+      const m = {name: "Stats", short_name: "Stats", description: `${BRAND} workout attendance, PAX records and Q stats.`,
         id: abs("./"), start_url: abs("gloom-report.html"), scope: abs("./"), display: "standalone", background_color: ic ? ic.bg : "#000000", theme_color: "#172233", icons};
       const link = document.querySelector('link[rel="manifest"]');
       if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(m));
       const touch = document.querySelector('link[rel="apple-touch-icon"]');
       if (touch) touch.href = ic ? ic.i180 : abs(CONFIG.logo);
-      const t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = `${CONFIG.region} Stats`;
     });
   }
 
@@ -251,7 +250,7 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
       : ["Tap the <b>Share</b> button (the square with an arrow) at the bottom of Safari.", "Scroll down and choose <b>Add to Home Screen</b>.", "Tap <b>Add</b>. The app opens from your home screen."];
     if (samsung) return ["Tap the <b>menu</b> (☰) at the bottom right.", "Choose <b>Add page to</b> → <b>Home screen</b>."];
     if (android && firefox) return ["Tap the <b>⋮ menu</b>.", "Choose <b>Add app to Home screen</b> (or <b>Install</b>)."];
-    if (android) return ["Tap Chrome's <b>⋮ menu</b> (top right).", "Choose <b>Install app</b> (on some phones it's <b>Add to Home screen</b> → <b>Install</b>).", "The app appears on your home screen and in your app drawer."];
+    if (android) return ["Tap Chrome's <b>⋮ menu</b> (top right).", "Choose <b>Install and create shortcut</b> (on some phones <b>Install app</b> or <b>Add to Home screen</b>), then pick <b>Install</b>, not <b>Create shortcut</b>. A shortcut gets a small icon and opens in Chrome.", "<b>Stats</b> appears in your app drawer and on your home screen. If Chrome says it's <b>already installed</b>, open it from the app drawer."];
     if (edge) return ["Click the <b>App available</b> icon in the address bar, or open the <b>… menu</b> → <b>Apps</b> → <b>Install this site as an app</b>."];
     return ["Click the <b>install</b> icon at the right end of the address bar, or open Chrome's <b>⋮ menu</b> → <b>Cast, save and share</b> → <b>Install page as app</b>.", "Safari on a Mac: <b>File</b> → <b>Add to Dock</b>."];
   }
@@ -262,7 +261,7 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
       document.body.appendChild(dlg);
       dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close() });
     }
-    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install ${escHTML(BRAND)} Stats</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon, and works offline with the last data it loaded.</p><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
+    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install Stats</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon, and works offline with the last data it loaded.</p><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
     dlg.showModal();
   }
   b.addEventListener("click", async () => {

@@ -1,7 +1,7 @@
 {
-  "name": "F3 SacTown Stats",
-  "short_name": "SacTown Stats",
-  "description": "Workout attendance, PAX records and Q stats for the region.",
+  "name": "Stats",
+  "short_name": "Stats",
+  "description": "F3 SacTown workout attendance, PAX records and Q stats.",
   "id": "./",
   "start_url": "gloom-report.html?app",
   "scope": "./",
