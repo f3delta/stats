@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.26.2 (build 49) - 2026-11-30
+
+- Site Query: removed the "challenge site" tag next to the AO name.
+
 ## v1.26.1 (build 48) - 2026-11-30
 
 - PAX Vault: fixed the attendance calendar going out of line. Days with 2+ workouts were picking up the month-label style and jumping into the month row.

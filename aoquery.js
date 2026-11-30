@@ -127,7 +127,7 @@ function kpis(){
 // ---- Panels --------------------------------------------------------------------
 function header(){
   const s = SITES.get(AO), all = aoWorkouts(AO), meta = [];
-  $("aoName").innerHTML = esc(AO) + (s && s.retired ? `<span class="tag">retired</span>` : "") + (s && s.challenge ? `<span class="tag">challenge site</span>` : "");
+  $("aoName").innerHTML = esc(AO) + (s && s.retired ? `<span class="tag">retired</span>` : "");
   meta.push(`Day <b>${esc(usualDay(AO))}</b>`);
   if (s && s.city) meta.push(`City <b>${esc(s.city)}</b>`);
   if (all.length) meta.push(`First workout on record <b>${long(all[0].t)}</b>`, `Latest <b>${long(all[all.length-1].t)}</b>`, `All time <b>${fmt(all.length)}</b> workouts · <b>${fmt(all.reduce((x,w) => x + w.n, 0))}</b> posts`);
