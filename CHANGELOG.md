@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.30.1 (build 54) - 2026-11-30
+
+- Gloom Report: fixed the spacing around the Longest streaks Days / Weeks toggle. The shared card-header style had gone missing. Also widened the rank column so "10." no longer touches the name.
+
 ## v1.30.0 (build 53) - 2026-11-30
 
 - PAX Vault: Days / Weeks toggle for streaks. The Longest Streak and Current Streak cards and the All PAX table's streak column switch together. The choice is shared with the Gloom Report's leaderboard.
