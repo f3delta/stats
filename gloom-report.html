@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="51">
+<meta name="stats-build" content="52">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,15 +18,21 @@
 <title>Gloom Report</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=51"></script>
+<script src="palette.js?v=52"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=51">
-<link rel="stylesheet" href="palettes.css?v=51">
-<link rel="stylesheet" href="charts.css?v=51">
+<link rel="stylesheet" href="site.css?v=52">
+<link rel="stylesheet" href="palettes.css?v=52">
+<link rel="stylesheet" href="charts.css?v=52">
 <style>
 /* Gloom Report: KPI tiles, charts and leaderboards for a chosen period */
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.seg button{all:unset;cursor:pointer;padding:4px 10px;border-radius:6px;font:600 13px var(--body);color:var(--muted)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--h4);color:var(--t4)}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* Tower Challenge standings: one row per PAX, goals wrap underneath (no sideways scrolling) */
 .tw-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
 .tw-sum b{color:var(--ink);font-weight:600}
@@ -106,7 +112,7 @@
   <div class="three needs-data">
     <section class="panel"><h2>Most posts<span data-info="bPosts" data-what="Most posts"></span></h2><ul class="list" id="bPosts"></ul></section>
     <section class="panel"><h2>Most Qs<span data-info="bQs" data-what="Most Qs"></span></h2><ul class="list" id="bQs"></ul></section>
-    <section class="panel"><h2>Longest streaks<span data-info="bStreak" data-what="Longest streaks"></span></h2><ul class="list" id="bStreak"></ul></section>
+    <section class="panel"><div class="card-head"><h2>Longest streaks<span data-info="bStreak" data-what="Longest streaks"></span></h2><div class="seg" id="streakUnit" role="group" aria-label="Streak in"><button type="button" data-u="days">Days</button><button type="button" data-u="weeks">Weeks</button></div></div><ul class="list" id="bStreak"></ul></section>
   </div>
 
   <section class="panel needs-data" id="towerPanel">
@@ -135,12 +141,12 @@
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=51"></script>
-<script src="config.js?v=51"></script>
-<script src="data.js?v=51"></script>
-<script src="site.js?v=51"></script>
-<script src="picker.js?v=51"></script>
-<script src="tower.js?v=51"></script>
-<script src="insights.js?v=51"></script>
+<script src="site-config.js?v=52"></script>
+<script src="config.js?v=52"></script>
+<script src="data.js?v=52"></script>
+<script src="site.js?v=52"></script>
+<script src="picker.js?v=52"></script>
+<script src="tower.js?v=52"></script>
+<script src="insights.js?v=52"></script>
 </body>
 </html>

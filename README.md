@@ -48,7 +48,7 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 - Posts per week (per month for all time), and a histogram of workout sizes with the 8–15 ideal and the 18 DRTF line marked.
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
 - Sortable AO table.
-- Leaderboards: most posts, most Qs and longest weekly streaks in the range; tap a name to open that PAX in the PAX Vault.
+- Leaderboards: most posts, most Qs and longest streaks in the range (a Days / Weeks toggle, remembered in the browser; daily streaks count consecutive region workout days); tap a name to open that PAX in the PAX Vault.
 - **Tower Challenge** standings for the challenge year, most complete first: Tower % with a bar, and a chip per goal (posts, sites, Qs, Q Source, Q Source Qs, 1st F events) that fills with progress and ticks when met. Goals wrap under the name, so nothing scrolls sideways on a phone. Top 15, then "Show all". Same maths as the PAX Vault (`tower.js`); downrange PAX and 2.0s are left out.
 - FNG's (PAX marked as an FNG on a post in the period) and "Missing in action": regulars with 10+ posts whose last post was 3–26 weeks ago.
 
