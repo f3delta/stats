@@ -50,12 +50,12 @@ function paletteEmojis(p){
   if(window.Intl&&Intl.Segmenter)return Array.from(new Intl.Segmenter().segment(p.emoji),function(s){return s.segment});
   return p.emoji.match(/\p{RI}\p{RI}|\p{Extended_Pictographic}\uFE0F?/gu)||[];
 }
-// Sprinkle the holiday's other emojis through the page: every other card title gets one, in turn
+// Holiday emojis through the page: every card title gets one, cycling through the holiday's emojis
 function decoratePage(k){
   var p=PALETTES.find(function(x){return x.k===k}),em=paletteEmojis(p),hs=document.querySelectorAll(".panel h2:not(#paxName)");
   var extra=em.slice(1).concat(em.slice(0,1)),n=0;
   for(var i=0;i<hs.length;i++){
-    if(extra.length&&i%2===1)hs[i].setAttribute("data-deco",extra[n++%extra.length]);else hs[i].removeAttribute("data-deco");
+    if(extra.length)hs[i].setAttribute("data-deco",extra[n++%extra.length]);else hs[i].removeAttribute("data-deco");
   }
 }
 function applyPalette(k){

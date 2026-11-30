@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.32.1 (build 57) - 2026-11-30
+
+- Holiday themes: every card title now gets an emoji, cycling through that holiday's set (e.g. 🎅🎁⛄❄️🎄 for Christmas).
+
 ## v1.32.0 (build 56) - 2026-11-30
 
 - Holiday emojis are spread out instead of bunched up. The main one sits on each side of the region name (🦃 F3 SacTown 🦃), and the others appear in turn after every other card title on every page.
