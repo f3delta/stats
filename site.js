@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.23.3";
-const APP_BUILD = 40;
+const APP_VERSION = "1.23.4";
+const APP_BUILD = 41;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -188,48 +188,10 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1"))
     navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  // The static manifest.webmanifest uses the built-in SacTown icons. When Settings name a
-  // different region or logo, build the app's name and icons from them instead.
-  const custom = CONFIG.logo !== DEFAULT_CONFIG.logo || BRAND !== `${DEFAULT_CONFIG.org} ${DEFAULT_CONFIG.region}`;
-  const abs = u => new URL(u, location.href).href;
-  function iconsFrom(src){
-    return new Promise(ok => {
-      const img = new Image(); img.crossOrigin = "anonymous";
-      img.onload = () => {
-        try {
-          const make = n => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
-            const s = Math.min(n / img.naturalWidth, n / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
-            x.drawImage(img, (n - w) / 2, (n - h) / 2, w, h); return c.toDataURL("image/png") };
-          // full-bleed ("maskable") versions for Android: the logo at 80% on its own edge colour
-          const sample = (() => { const n = 64, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"); x.drawImage(img, 0, 0, n, n);
-            const d = x.getImageData(0, 0, n, n).data; let r = 0, g = 0, b = 0, k = 0;
-            for (let y = 0; y < n; y++) for (let xx = 0; xx < n; xx++){ const edge = Math.min(xx, y, n-1-xx, n-1-y) < n*0.12, i = (y*n + xx)*4;
-              if (edge && d[i+3] > 200){ r += d[i]; g += d[i+1]; b += d[i+2]; k++ } }
-            return k ? `rgb(${Math.round(r/k)},${Math.round(g/k)},${Math.round(b/k)})` : "#ffffff" })();
-          const full = (n, frac) => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
-            x.fillStyle = sample; x.fillRect(0, 0, n, n); const s = Math.min(n*frac / img.naturalWidth, n*frac / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
-            x.drawImage(img, (n - w) / 2, (n - h) / 2, w, h); return c.toDataURL("image/png") };
-          ok({i192: full(192, 0.88), i512: full(512, 0.88), i180: full(180, 0.88), m192: full(192, 0.8), m512: full(512, 0.8), bg: sample});   // all solid, no transparency
-        } catch(e) { ok(null) }                       // image host doesn't allow it: use the logo link as is
-      };
-      img.onerror = () => ok(null);
-      img.src = abs(src);
-    });
-  }
-  if (custom){
-    iconsFrom(CONFIG.logo).then(ic => {
-      const icons = ic ? [{src: ic.i192, sizes: "192x192", type: "image/png", purpose: "any"}, {src: ic.i512, sizes: "512x512", type: "image/png", purpose: "any"},
-                          {src: ic.m192, sizes: "192x192", type: "image/png", purpose: "maskable"}, {src: ic.m512, sizes: "512x512", type: "image/png", purpose: "maskable"}]
-                       : CONFIG.logo === DEFAULT_CONFIG.logo ? [{src: abs("icons/app-192.png"), sizes: "192x192", type: "image/png", purpose: "any"}, {src: abs("icons/app-512.png"), sizes: "512x512", type: "image/png", purpose: "any"}, {src: abs("icons/app-maskable-512.png"), sizes: "512x512", type: "image/png", purpose: "maskable"}]
-                       : [{src: abs(CONFIG.logo), sizes: "any"}];
-      const m = {name: "Stats", short_name: "Stats", description: `${BRAND} workout attendance, PAX records and Q stats.`,
-        id: abs("./"), start_url: abs("gloom-report.html"), scope: abs("./"), display: "standalone", background_color: ic ? ic.bg : "#000000", theme_color: ic ? ic.bg : "#000000", icons};
-      const link = document.querySelector('link[rel="manifest"]');
-      if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(m));
-      const touch = document.querySelector('link[rel="apple-touch-icon"]');
-      if (touch) touch.href = ic ? ic.i180 : abs(CONFIG.logo);
-    });
-  }
+  // The app's name and icons always come from the real manifest.webmanifest file (site-wide).
+  // Don't swap it for a browser-made one: Android Chrome ignores that and installs a plain
+  // shortcut-style app with a white-plated icon. To change the app icon for everyone, replace
+  // icons/app-*.png and icons/apple-touch-icon.png (solid squares, logo on its own background).
 
   // "Install app" button in the footer, always shown outside the installed app. When Chrome/Edge has
   // its install prompt ready, tapping opens it; otherwise a short how-to for this device.
