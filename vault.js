@@ -368,25 +368,9 @@ const TABLES = {
 // G.qsourceQs Q-Source Qs, G.qsource Q-Source posts and G.events qualifying 1st F events.
 // Tower % = sum of progress on each goal (capped at the goal) ÷ sum of the goals, as ranked on the F3 South Fork tools.
 const G = CONFIG.tower;
-function challengeSites(){
-  const marked = [...SITES].filter(([,v]) => v.challenge).map(([ao]) => ao);
-  return marked.length ? marked : [...SITES].filter(([,v]) => !v.retired && !v.qsourceOnly).map(([ao]) => ao);   // no Challenge column: every active site
-}
-function towerOf(p){
-  const ws = (PAX.get(p) || []).filter(w => w.y === G.year), sites = challengeSites(), visits = {};
-  sites.forEach(a => visits[a] = 0); ws.forEach(w => { if (w.ao in visits) visits[w.ao]++ });
-  const qsr = (QSOURCE || []).filter(r => r.pax === p && r.y === G.year);
-  const r = {posts: ws.length, sitesDone: sites.filter(a => visits[a] >= G.siteVisits).length, siteCount: sites.length, visits,
-    qs: ws.filter(w => isQ(w,p)).length, qsource: new Set(qsr.filter(x => x.post).map(x => x.t)).size, qsourceQs: new Set(qsr.filter(x => x.q).map(x => x.t)).size,
-    events: TOWER && TOWER.pax.get(p) ? TOWER.pax.get(p).count : 0, attended: TOWER && TOWER.pax.get(p) ? TOWER.pax.get(p).attended : []};
-  r.parts = [["Posts", r.posts, G.posts], [`All sites ${G.siteVisits}x`, r.sitesDone, r.siteCount], ["Qs", r.qs, G.qs],
-             ["Q Source", r.qsource, G.qsource], ["Q Source Qs", r.qsourceQs, G.qsourceQs], ["1st F events", r.events, G.events]]
-    .map(([label, value, goal]) => ({label, value, goal, ratio: goal ? Math.min(1, value/goal) : 1}));
-  // Tower % = everything done (each goal capped) ÷ everything required; this matches the F3 South Fork tools' ranking
-  r.pct = r.parts.reduce((s,x) => s + Math.min(x.value, x.goal), 0) / (r.parts.reduce((s,x) => s + x.goal, 0) || 1) * 100;
-  return r;
-}
-const towerRule = () => `${fmt(G.posts)} posts, every challenge site ${G.siteVisits} times, ${G.qs} Qs, ${G.qsourceQs} Q Source Q${G.qsourceQs===1?"":"s"}, ${G.qsource} Q Source posts and ${G.events} qualifying 1st F event${G.events===1?"":"s"} in ${G.year}`;
+const challengeSites = () => towerSites(SITES);
+const towerOf = p => towerProgress(p, PAX.get(p) || [], QSOURCE, SITES, TOWER);   // shared with the Gloom Report (tower.js)
+const towerRule = () => towerRuleText(SITES);
 const towerMissing = () => [!QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
 // What Tower % means; with a PAX's numbers when given
 function towerPctTip(t){

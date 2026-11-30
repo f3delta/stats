@@ -10,6 +10,7 @@ const HOME_REGION = CONFIG.region;
 const MIA_MIN_POSTS = 10, MIA_FROM_DAYS = 21, MIA_TO_DAYS = 182;
 
 let WORKOUTS = [], SITES = sitesFromSnapshot(), ROSTER = null, FIRST = new Map();
+let QSOURCE = null, TOWER = null, twAll = false;
 let CUR = null;   // current date range {k,label,a,b,pa,pb,prior}; a/b are day numbers
 const aoSort = {key:"avg",dir:-1};
 
@@ -23,6 +24,7 @@ const isEvent = isEventAO;   // shared rule in data.js
 
 // ---- Preparing data --------------------------------------------------------
 function prep(){
+  QSOURCE = WORKOUTS.qsource || null;   // Q-Source rows (Tower Challenge); kept apart from workouts
   WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly);   // Sites "Q Source Only" AOs aren't workouts
   WORKOUTS.forEach(w => { w.t = Date.UTC(w.y, w.m-1, w.d)/DAY; w.dow = dOf(w.t).getUTCDay() });
   WORKOUTS.sort((a,b) => a.t-b.t || a.ao.localeCompare(b.ao));
@@ -75,6 +77,7 @@ function render(){
   boards(ws);
   newPax();
   mia();
+  towerBoard();
 }
 
 // ---- Summary cards ---------------------------------------------------------
@@ -263,6 +266,32 @@ function boards(ws){
   $("bStreak").innerHTML = li(top(new Map([...days].map(([p,t]) => [p, bestWeekly(t)]))), "weeks");
 }
 
+// Tower Challenge standings for the challenge year (not the date range): most complete first.
+// Downrange PAX and 2.0s are left out, as on the PAX Vault's table by default. Shared maths in tower.js.
+const TW_ROWS = 15;
+function towerBoard(){
+  const G = CONFIG.tower, byPax = new Map();
+  WORKOUTS.forEach(w => { if (w.y === G.year) w.pax.forEach(p => { if (!byPax.has(p)) byPax.set(p, []); byPax.get(p).push(w) }) });
+  const rows = [...byPax].filter(([p]) => !isDownrangeName(p) && !/\(\s*2\.0\s*\)/.test(p))
+    .map(([p, ws]) => ({name:p, ...towerProgress(p, ws, QSOURCE, SITES, TOWER)}))
+    .sort((a,b) => b.pct - a.pct || b.posts - a.posts || a.name.localeCompare(b.name));
+  const done = rows.filter(r => r.pct >= 100).length, missing = [!QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
+  $("twTitle").textContent = `Tower Challenge ${G.year}`;
+  $("twSub").textContent = `${towerRuleText(SITES)}. Most complete first; tap a name for their full progress in the PAX Vault. Not affected by the date range.` + (missing.length ? ` Not available yet: ${missing.join("; ")}.` : "");
+  const avg = rows.length ? rows.reduce((s,r) => s + r.pct, 0)/rows.length : 0;
+  $("twSum").innerHTML = rows.length ? [`<span><b>${fmt(rows.length)}</b> PAX in the running</span>`, `<span><b>${done}</b> complete</span>`, `<span><b>${rows.filter(r => r.pct >= 75).length}</b> at 75%+</span>`, `<span>average <b>${Math.floor(avg)}%</b></span>`].join("") : "";
+  const shown = twAll ? rows : rows.slice(0, TW_ROWS);
+  const link = n => `<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax:n, range:"p" + G.year})}">${esc(n)}</a>`;
+  const SHORT = {"Posts":"Posts", "Qs":"Qs", "Q Source":"Q Source", "Q Source Qs":"QS Qs", "1st F events":"1st F"};
+  $("twList").innerHTML = shown.map((r,i) => `<li class="tw${r.pct >= 100 ? " done" : ""}"><span class="rank">${i+1}.</span><span class="who">${link(r.name)}</span>
+      <span class="pct" data-tip="${esc(r.name)}\n${r.parts.map(x => `${x.label}: ${fmt(x.value)} of ${fmt(x.goal)}`).join("\n")}">${`<span class="pbar"><i style="width:${Math.min(100, r.pct)}%"></i></span>`}<b>${Math.floor(r.pct)}%</b></span>
+      <span class="goals">${r.parts.map(x => `<span class="g${x.ratio >= 1 ? " ok" : ""}" style="--p:${Math.round(x.ratio*100)}%">${SHORT[x.label] || "Sites"} <b>${fmt(x.value)}/${fmt(x.goal)}</b></span>`).join("")}</span></li>`).join("")
+    || `<li class="tw"><span></span><span class="empty">No posts in ${G.year} yet.</span></li>`;
+  $("twMore").hidden = rows.length <= TW_ROWS;
+  $("twMore").textContent = twAll ? `Show the top ${TW_ROWS}` : `Show all ${fmt(rows.length)} PAX`;
+}
+$("twMore").addEventListener("click", () => { twAll = !twAll; towerBoard() });
+
 // FNG's: PAX marked as an FNG (the workout data's FNG column) on a post in the range, newest first
 function newPax(){
   const list = [];
@@ -318,6 +347,7 @@ const PANEL_INFO = {
   bPosts: () => `PAX with the most posts in the range. Tap a name to open them in the PAX Vault.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
   bQs: () => `PAX who Q'd the most workouts in the range (co-Qs count for each).\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
   bStreak: () => `Most consecutive Monday–Sunday weeks with at least one post, within the range.\nData: ${colsUsed("master",["date","pax","post"])}`,
+  tower: () => `Everyone who posted in ${CONFIG.tower.year}, ranked by Tower %: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Same numbers as the PAX Vault's Tower Challenge table; downrange PAX and 2.0s are left out. Goals are set in site-config.js.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   newpax: () => `PAX marked as an FNG on a post in the range (${CONFIG.cols.master.fng} = 1), newest first, with the AO and date.\nData: ${colsUsed("master",["date","ao","pax","post","fng"])}`,
   mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Downrange PAX (a region in parentheses, e.g. Raid (Delta)) are left out. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`
 };
@@ -336,7 +366,8 @@ function start(){
 }
 WORKOUTS = fromSnapshot(); prep(); if (WORKOUTS.length) pickRange(); start();
 src.textContent = WORKOUTS.length ? `Snapshot from ${SNAPSHOT_DATE} · checking the sheet…` : "Loading from the Google Sheet…";
-Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL)]).then(([m, s, ro]) => {
+Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), fetchCSV(TOWER_CSV_URL)]).then(([m, s, ro, tw]) => {
+  if (tw.status === "fulfilled") try { const live = towerFromRows(tw.value); if (live.pax.size) TOWER = live } catch(e) {}
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}
   let live = null, why = m.status === "rejected" ? "check the link and that it's shared as Anyone with the link" : "";
@@ -344,6 +375,6 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(R
   const keep = CUR; WORKOUTS = live || fromSnapshot(); prep();
   if (WORKOUTS.length) pickRange(keep);
   start();
-  src.textContent = live ? lastUpdated(WORKOUTS)
+  src.textContent = live ? lastUpdated(WORKOUTS, QSOURCE)
     : WORKOUTS.length ? `Showing snapshot from ${SNAPSHOT_DATE} (couldn't reach the sheet)` : `Couldn't read the sheet: ${why}. See Settings.`;
 });

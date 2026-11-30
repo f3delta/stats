@@ -49,6 +49,7 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
 - Sortable AO table.
 - Leaderboards: most posts, most Qs and longest weekly streaks in the range; tap a name to open that PAX in the PAX Vault.
+- **Tower Challenge** standings for the challenge year, most complete first: Tower % with a bar, and a chip per goal (posts, sites, Qs, Q Source, Q Source Qs, 1st F events) that fills with progress and ticks when met. Goals wrap under the name, so nothing scrolls sideways on a phone. Top 15, then "Show all". Same maths as the PAX Vault (`tower.js`); downrange PAX and 2.0s are left out.
 - FNG's (PAX marked as an FNG on a post in the period) and "Missing in action": regulars with 10+ posts whose last post was 3–26 weeks ago.
 
 Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-90`, `#this-year`, `#last-year`, `#all`, or an exact range like `#2026-01-01_2026-03-31`. Totals compare against the matching earlier period: the same days last month or last year for the calendar presets, otherwise the same number of days just before.
@@ -156,6 +157,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `heatmap.html` | Heatmap page |
 | `gloom-report.html`, `insights.js` | Gloom Report page (formerly Insights): KPIs, trends, workout-size histogram, AO table, leaderboards, FNG's, regulars gone quiet |
 | `site-query.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
+| `tower.js` | Tower Challenge progress, shared by the Gloom Report and PAX Vault |
 | `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the region tables |
 | `charts.css` | Shared card, chart and table styles |
 | `q-source.html`, `qsource.js` | Q-Source Matrix page |

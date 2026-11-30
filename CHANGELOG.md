@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.28.0 (build 51) - 2026-11-30
+
+- Gloom Report: new Tower Challenge section ranking PAX from most to least complete, with a progress bar and a chip per goal that wraps on small screens (no sideways scrolling). Names open the PAX in the Vault.
+- The Tower Challenge maths now lives in one shared file (tower.js), so the Gloom Report and PAX Vault always agree.
+
 ## v1.27.0 (build 50) - 2026-11-30
 
 - Date picker: a "↺ Reset" button appears once the range differs from the page's default and goes back to it (comparison included).
