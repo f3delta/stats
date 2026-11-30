@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.23.0 (build 37) - 2026-11-30
+
+- **Full app icon:** Android now gets full-bleed ("maskable") icons with the whole region logo filling the icon on its own black, instead of a small logo on a white circle; the iPhone home-screen icon is redone the same way. A custom logo from Settings gets the same treatment on its own edge colour.
+- **Launch animation:** the installed app opens with the logo springing in on black, a gold ring drawing around it with a glow, "F3 SacTown Stats" rising underneath, then a zoom into the app. Once per launch; calmer with reduced motion; add `?splash` to any page to preview. The system splash screen is now black to match.
+
 ## v1.22.1 (build 36) - 2026-11-29
 
 - The **Install app** button is now always shown (except inside the installed app). If the browser's install prompt is ready, tapping it opens that; otherwise it shows the steps for your device, e.g. Android Chrome: ⋮ menu → Install app; iPhone Safari: Share → Add to Home Screen. Previously it only appeared once Chrome offered an install, which Chrome on Android often holds back.
