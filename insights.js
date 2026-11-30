@@ -188,7 +188,8 @@ function byDow(ws){
 function byCity(ws){
   const m = new Map();
   ws.forEach(w => { const s = siteOf(w.ao).city; if (!m.has(s)) m.set(s, {name:s, posts:0, workouts:0}); const r = m.get(s); r.posts += w.n; r.workouts++ });
-  const rows = [...m.values()].sort((a,b) => (a.name === "Event") - (b.name === "Event") || b.posts-a.posts);   // events last
+  m.delete("Event");   // special events aren't in a city
+  const rows = [...m.values()].sort((a,b) => b.posts-a.posts);
   hbars($("city"), rows, r => r.posts, r => `<b>${fmt(r.posts)}</b> · ${(r.posts/r.workouts).toFixed(1)} avg`);
 }
 
@@ -311,7 +312,7 @@ const PANEL_INFO = {
   trend: () => `Calc: PAX posts added up for each day, week or month (by range length).\nHover a bar for workouts and unique PAX.\nData: ${W_COLS()}`,
   hist: () => `Calc: number of workouts at each PAX count (25+ grouped). Shaded band = ${IDEAL_LO}–${IDEAL_HI} ideal; dashed line = 18, where DRTF sets in.\nData: ${W_COLS()}`,
   dow: () => `Calc: Total Posts ÷ Total Workouts for each weekday of the workout date; events (AO names with a year or CSAUP) left out. The second number is workouts.\nData: ${W_COLS()}`,
-  city: () => `Calc: posts at AOs in each city, and Total Posts ÷ Total Workouts. AOs not on the Sites tab show as Other.\nData: ${W_COLS()}; ${colsUsed("sites",["ao","city"])}`,
+  city: () => `Calc: posts at AOs in each city, and Total Posts ÷ Total Workouts. AOs not on the Sites tab show as Other; special events (a year or CSAUP in the name) are left out.\nData: ${W_COLS()}; ${colsUsed("sites",["ao","city"])}`,
   region: () => `Calc: posts by each PAX's home region, and how many different PAX. PAX missing from the Roster show as Not on roster.\nData: ${colsUsed("master",["pax","post"])}; ${colsUsed("roster",["name","region"])}`,
   ao: () => `Per AO in the range: workouts; average PAX (posts ÷ workouts); share of workouts with ${IDEAL_LO}–${IDEAL_HI} PAX; different PAX; who Q'd most; change in average PAX vs the comparison period. Day, city and retired come from Sites.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
   bPosts: () => `PAX with the most posts in the range. Tap a name to open them in the PAX Vault.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,

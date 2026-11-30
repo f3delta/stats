@@ -2,7 +2,8 @@
 // (This month, Last month, Last 30/90 days, This year, Last year, All time), an
 // exact start/end range, and (where a page shows changes) a "Compare to" choice:
 // the previous period, the same dates last year, custom dates, or no comparison.
-// The choice is kept in the link and remembered in this browser.
+// The choice is kept in the link and remembered in this browser; "Reset" (shown once
+// the range differs from the page's default) goes back to the default.
 //
 //   const picker = makeRangePicker({
 //     el: document.getElementById("picker"),     // empty <div class="picker">
@@ -39,6 +40,7 @@ function makeRangePicker(o){
         <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <button type="button" class="pick-step" data-d="1" aria-label="Next period">▶</button>
+      <button type="button" class="pick-reset" hidden title="Back to this page's default range">↺ Reset</button>
     </div>
     <div class="pick-pop" role="dialog" aria-label="Date range" hidden>
       <div class="pick-presets"></div>
@@ -168,6 +170,9 @@ function makeRangePicker(o){
   el.querySelectorAll(".pick-step").forEach(b => b.addEventListener("click", () => { if (cur) set(carry(stepped(cur, +b.dataset.d))) }));
   q(".pick-presets").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) set(carry(presets().find(p => p.k === b.dataset.k))) });
   q(".pick-cancel").addEventListener("click", () => close(true));
+  // Reset: back to the page's default range (and comparison)
+  const defKey = () => o.defaultKey || "this-year";
+  q(".pick-reset").addEventListener("click", () => { const r = fromKey(defKey()); if (r) set(r) });
   q(".pick-custom").addEventListener("submit", e => {
     e.preventDefault();
     const a = pickFromIso(dS.value), b = pickFromIso(dE.value);
@@ -214,6 +219,7 @@ function makeRangePicker(o){
       q(".pick-presets").innerHTML = presets().map(p => `<button type="button" data-k="${p.k}" aria-pressed="${p.k===r.k}">${p.label}</button>`).join("");
       el.querySelector('.pick-step[data-d="1"]').disabled = r.b >= Math.max(pickToday(), o.last());
       el.querySelector('.pick-step[data-d="-1"]').disabled = r.a <= o.first();
+      const d = fromKey(defKey()); q(".pick-reset").hidden = !d || keyOf(d) === keyOf(r);
     },
     keyOf,
     set disabled(v){ el.querySelectorAll("button").forEach(b => b.disabled = v) }

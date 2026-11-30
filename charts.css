@@ -88,3 +88,13 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 .namebtn:hover{text-decoration:underline}
 .namebtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .rank{font:500 12px var(--mono);color:var(--muted);min-width:2.2em;display:inline-block}
+
+/* Bar colors: each bar takes the next colour from the theme's bar set (--b1..--b8, palettes.css). Bars coloured by meaning (workout-size bins) set their own colour inline. */
+.cols .bar:nth-child(8n+1) i,.hbars .hb:nth-child(8n+1) .track i{background:var(--b1,var(--h4))}
+.cols .bar:nth-child(8n+2) i,.hbars .hb:nth-child(8n+2) .track i{background:var(--b2,var(--h4))}
+.cols .bar:nth-child(8n+3) i,.hbars .hb:nth-child(8n+3) .track i{background:var(--b3,var(--h4))}
+.cols .bar:nth-child(8n+4) i,.hbars .hb:nth-child(8n+4) .track i{background:var(--b4,var(--h4))}
+.cols .bar:nth-child(8n+5) i,.hbars .hb:nth-child(8n+5) .track i{background:var(--b5,var(--h4))}
+.cols .bar:nth-child(8n+6) i,.hbars .hb:nth-child(8n+6) .track i{background:var(--b6,var(--h4))}
+.cols .bar:nth-child(8n+7) i,.hbars .hb:nth-child(8n+7) .track i{background:var(--b7,var(--h4))}
+.cols .bar:nth-child(8n+8) i,.hbars .hb:nth-child(8n+8) .track i{background:var(--b8,var(--h4))}

@@ -115,6 +115,10 @@ footer.foot .notes.version{text-align:center}
 .pick-row{display:flex;align-items:stretch;gap:6px;max-width:100%}
 .pick-step{font:600 15px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 12px;cursor:pointer}
 .pick-step:disabled{opacity:.4;cursor:default}
+.pick-reset{font:600 14px var(--body);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.pick-reset:hover{color:var(--ink)}
+.pick-reset:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pick-reset[hidden]{display:none}
 .pick-step:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pick-btn{min-width:0}
 .pick-cmp{grid-column:1 / -1;display:grid;gap:10px;padding:14px 16px;border-top:1px solid var(--line)}
