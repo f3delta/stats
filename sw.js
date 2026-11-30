@@ -1,11 +1,11 @@
 // Service worker: lets the site install as an app and open offline.
 // Everything is network-first, so new data and site updates show right away;
 // the cached copy is only used when the network can't be reached.
-const CACHE = "stats-build-36";
+const CACHE = "stats-build-37";
 const SHELL = ["gloom-report.html", "pax-vault.html", "site-query.html", "heatmap.html", "q-source.html", "settings.html",
   "site.css", "charts.css", "site-config.js", "config.js", "data.js", "site.js", "picker.js",
   "insights.js", "vault.js", "aoquery.js", "qsource.js", "settings.js",
-  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "favicon.ico"];
+  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "favicon.ico"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));

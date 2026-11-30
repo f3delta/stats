@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.22.1";
-const APP_BUILD = 36;
+const APP_VERSION = "1.23.0";
+const APP_BUILD = 37;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -12,6 +12,23 @@ function infoTip(text, what){
 }
 // "Workout data (Master Data): Post Date, AO Name" from config field keys
 function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(f => CONFIG.cols[tab][f]).join(", ")}` }
+
+// ---- Launch animation (installed app, once per launch; add ?splash to any page to preview):
+// the logo springs in on black, a gold ring draws around it, the name rises, then it zooms into the app.
+(function(){
+  const root = document.documentElement;
+  if (!root.classList.contains("splashing")) return;
+  try { sessionStorage.setItem("splashed", "1") } catch(e) {}
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el = document.createElement("div");
+  el.className = "splash" + (calm ? " calm" : ""); el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<div class="sp-stage"><div class="sp-glow"></div><svg class="sp-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/></svg><img class="sp-logo" alt="" src="${escHTML(CONFIG.logo || DEFAULT_CONFIG.logo)}"></div><div class="sp-title">${escHTML(BRAND)}<span>Stats</span></div>`;
+  el.querySelector("img").onerror = e => { e.target.src = DEFAULT_CONFIG.logo };
+  document.body.appendChild(el);
+  root.classList.remove("splashing");
+  const hold = calm ? 700 : 2200;
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), calm ? 300 : 650) }, hold);
+})();
 
 (function(){
   // ---- Page tabs
@@ -170,7 +187,16 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
           const make = n => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
             const s = Math.min(n / img.naturalWidth, n / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
             x.drawImage(img, (n - w) / 2, (n - h) / 2, w, h); return c.toDataURL("image/png") };
-          ok({i192: make(192), i512: make(512), i180: make(180)});
+          // full-bleed ("maskable") versions for Android: the logo at 80% on its own edge colour
+          const sample = (() => { const n = 64, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"); x.drawImage(img, 0, 0, n, n);
+            const d = x.getImageData(0, 0, n, n).data; let r = 0, g = 0, b = 0, k = 0;
+            for (let y = 0; y < n; y++) for (let xx = 0; xx < n; xx++){ const edge = Math.min(xx, y, n-1-xx, n-1-y) < n*0.12, i = (y*n + xx)*4;
+              if (edge && d[i+3] > 200){ r += d[i]; g += d[i+1]; b += d[i+2]; k++ } }
+            return k ? `rgb(${Math.round(r/k)},${Math.round(g/k)},${Math.round(b/k)})` : "#ffffff" })();
+          const full = (n, frac) => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
+            x.fillStyle = sample; x.fillRect(0, 0, n, n); const s = Math.min(n*frac / img.naturalWidth, n*frac / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+            x.drawImage(img, (n - w) / 2, (n - h) / 2, w, h); return c.toDataURL("image/png") };
+          ok({i192: make(192), i512: make(512), i180: full(180, 0.88), m192: full(192, 0.8), m512: full(512, 0.8), bg: sample});
         } catch(e) { ok(null) }                       // image host doesn't allow it: use the logo link as is
       };
       img.onerror = () => ok(null);
@@ -179,11 +205,12 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
   }
   if (custom){
     iconsFrom(CONFIG.logo).then(ic => {
-      const icons = ic ? [{src: ic.i192, sizes: "192x192", type: "image/png", purpose: "any"}, {src: ic.i512, sizes: "512x512", type: "image/png", purpose: "any"}]
+      const icons = ic ? [{src: ic.i192, sizes: "192x192", type: "image/png", purpose: "any"}, {src: ic.i512, sizes: "512x512", type: "image/png", purpose: "any"},
+                          {src: ic.m192, sizes: "192x192", type: "image/png", purpose: "maskable"}, {src: ic.m512, sizes: "512x512", type: "image/png", purpose: "maskable"}]
                        : CONFIG.logo === DEFAULT_CONFIG.logo ? [{src: abs("icons/icon-192.png"), sizes: "192x192", type: "image/png"}, {src: abs("icons/icon-512.png"), sizes: "512x512", type: "image/png"}]
                        : [{src: abs(CONFIG.logo), sizes: "any"}];
       const m = {name: `${BRAND} Stats`, short_name: `${CONFIG.region} Stats`, description: "Workout attendance, PAX records and Q stats for the region.",
-        id: abs("./"), start_url: abs("gloom-report.html"), scope: abs("./"), display: "standalone", background_color: "#f5f7fa", theme_color: "#172233", icons};
+        id: abs("./"), start_url: abs("gloom-report.html"), scope: abs("./"), display: "standalone", background_color: ic ? ic.bg : "#000000", theme_color: "#172233", icons};
       const link = document.querySelector('link[rel="manifest"]');
       if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(m));
       const touch = document.querySelector('link[rel="apple-touch-icon"]');
