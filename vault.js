@@ -462,7 +462,7 @@ const BOARD_INFO = {
   bPosts: () => `PAX with the most posts in the selected period.\nData: ${W(["date","ao","pax","post"])}`,
   bQs: () => `PAX who Q'd the most workouts in the selected period (co-Qs count for each).\nData: ${W(["date","ao","pax","post","q"])}`,
   bStreak: () => `Most consecutive Monday–Sunday weeks with at least one post, within the selected period.\nData: ${W(["date","pax","post"])}`,
-  cal: () => `One square per day. Blue = posted that day; gold ring = Q'd.\nData: ${W(["date","ao","pax","post","q"])}`,
+  cal: () => `One square per day. Shaded = posted that day; ringed = Q'd.\nData: ${W(["date","ao","pax","post","q"])}`,
   months: () => `Calc: this PAX's posts in each month (from their first post, or across the chosen year).\nData: ${W(["date","pax","post","q"])}`,
   aos: () => `Calc: this PAX's posts at each AO (top 10), and how many of those they Q'd.\nData: ${W(["ao","pax","post","q"])}`,
   dow: () => `Calc: this PAX's posts by weekday of the workout date, and the share of their posts.\nData: ${W(["date","pax","post"])}`,
