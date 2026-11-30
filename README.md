@@ -70,7 +70,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 `pax-vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one in the region tables, or on the Gloom Report leaderboards) and pick All time, a year or a month:
 
 - Profile: home AO · region · join date (Roster) · FNG AO and date (FNG column) · first post.
-- Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), Daily Streak (consecutive region workout days with a post), longest and current weekly streak, last post, average workout size, and Q Source (sessions attended and led, from the QSource and Q QSource columns; separate from workouts).
+- Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), longest and current streak in days (consecutive region workout days with a post) or weeks, switched with a Days / Weeks toggle shared with the Gloom Report, last post, average workout size, and Q Source (sessions attended and led, from the QSource and Q QSource columns; separate from workouts).
 - Attendance calendar (one square per day; darker with a number when they posted at 2+ workouts that day, Q days ringed in gold, a green dot on Q-Source days), posts per month, favorite AOs, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
 - **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits.
@@ -121,6 +121,7 @@ Only these sheet columns are used; everything else in the sheet is ignored:
 
 Counting rules:
 
+- "Site Closed (Archived)" in the PAX column marks a closed workout: it is never counted as a PAX, a workout or a Q-Source attendee.
 - Retired PAX (names marked "(Retired)") are hidden everywhere: they never appear in a list, table, search or export and aren't counted per person (unique PAX, leaderboards, Qs…). Each workout's headcount still includes them.
 
 - Only rows with a `1` in the **Post** column count. Q-Source rows (McKinley's QSource column, and the Q-Source AO) are excluded, as are AOs marked **Q Source Only** on the Sites tab.

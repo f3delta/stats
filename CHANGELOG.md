@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.30.0 (build 53) - 2026-11-30
+
+- PAX Vault: Days / Weeks toggle for streaks. The Longest Streak and Current Streak cards and the All PAX table's streak column switch together. The choice is shared with the Gloom Report's leaderboard.
+- "Site Closed (Archived)" is never counted as a PAX. Workouts already skipped it; it is now also left out of Q-Source rows (3 were counted), the Roster and Tower Data.
+
 ## v1.29.0 (build 52) - 2026-11-30
 
 - Gloom Report: Longest streaks has a Days / Weeks toggle (remembered in the browser). Days counts consecutive region workout days with a post, the same as Daily Streak on the PAX Vault.

@@ -257,9 +257,9 @@ function bestDaily(ts, dayIx){
   return best;
 }
 let STREAK_UNIT = "weeks", streakBoard = () => {};
-try { if (localStorage.getItem("gr-streak") === "days") STREAK_UNIT = "days" } catch(e) {}
+try { if ((localStorage.getItem("streak-unit") || localStorage.getItem("gr-streak")) === "days") STREAK_UNIT = "days" } catch(e) {}   // shared with the PAX Vault
 $("streakUnit").addEventListener("click", e => { const b = e.target.closest("button[data-u]"); if (!b) return;
-  STREAK_UNIT = b.dataset.u; try { localStorage.setItem("gr-streak", STREAK_UNIT) } catch(err) {} streakBoard(); drawPanelInfo() });
+  STREAK_UNIT = b.dataset.u; try { localStorage.setItem("streak-unit", STREAK_UNIT) } catch(err) {} streakBoard(); drawPanelInfo() });
 function bestWeekly(ts){
   const weeks = [...new Set(ts.map(weekOf))].sort((a,b) => a-b); let best = 0, run = 0, prev = null;
   for (const wk of weeks){ run = prev != null && wk - prev === 7 ? run + 1 : 1; best = Math.max(best, run); prev = wk }

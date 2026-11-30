@@ -38,7 +38,9 @@ const isDownrangeName=n=>/\([^)]*\)/.test(String(n).replace(/\((?:\s*2\.0\s*|\s*
 // Retired PAX ("Wedge (Retired)") are hidden everywhere: their names never appear and they
 // aren't counted per person, but each workout's headcount (n) still includes them.
 const isRetiredName=n=>/\(\s*retired\s*\)/i.test(String(n));
-const visible=list=>list.filter(n=>!isRetiredName(n));
+// "Site Closed (Archived)" in the PAX column marks a closed workout: it isn't a PAX and is never counted
+const isClosedName=n=>/site closed/i.test(String(n));
+const visible=list=>list.filter(n=>!isRetiredName(n)&&!isClosedName(n));
 function isOne(v){return String(v||"").trim()==="1"||String(v||"").trim()==="1.0"}
 // Find configured headers (case-insensitive); returns {field: index or -1}
 function headerIndex(row, cols){const hdr=row.map(h=>String(h).trim().toLowerCase()),out={};for(const [f,name] of Object.entries(cols))out[f]=hdr.indexOf(String(name).trim().toLowerCase());return out}
@@ -52,13 +54,13 @@ function fromRows(rows){
     const qs=I.qsource>=0&&isOne(r[I.qsource]),qq=I.qqsource>=0&&isOne(r[I.qqsource]);
     if(qs||qq){ // Q-Source rows are left out of workouts, but kept for the Q Source leaderboard
       const dt=parseDate(r[I.date]),pax=(r[I.pax]||"").trim();
-      if(dt&&dt.y<2090&&pax&&!isRetiredName(pax))qsource.push({...dt,ao:(r[I.ao]||"").trim(),pax,post:qs,q:qq});
+      if(dt&&dt.y<2090&&pax&&!isRetiredName(pax)&&!isClosedName(pax))qsource.push({...dt,ao:(r[I.ao]||"").trim(),pax,post:qs,q:qq});
       continue;
     }
     if(!isOne(r[I.post]))continue;
     const dt=parseDate(r[I.date]);if(!dt||dt.y>2090)continue;
     const ao=(r[I.ao]||"").trim(),pax=(r[I.pax]||"").trim();
-    if(!ao||!pax||/site closed/i.test(pax)||/^q-?source$/i.test(ao))continue;
+    if(!ao||!pax||isClosedName(pax)||/^q-?source$/i.test(ao))continue;
     const k=`${dt.y}-${dt.m}-${dt.d}|${ao}`;
     if(!map.has(k))map.set(k,{...dt,ao,qs:new Set(),set:new Set(),fng:new Set()});
     const w=map.get(k);w.set.add(pax);
@@ -100,7 +102,7 @@ function rosterFromRows(rows){
   const missing=["name","joined"].filter(f=>I[f]<0);
   if(missing.length)throw new Error(`${CONFIG.tabs.roster}: column not found: ${missing.map(f=>C[f]).join(", ")}`);
   const map=new Map();
-  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name||isRetiredName(name))continue;
+  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name||isRetiredName(name)||isClosedName(name))continue;
     const d=parseDate(r[I.joined]);if(!d)continue;const t=Date.UTC(d.y,d.m-1,d.d)/864e5;
     const prev=map.get(name);if(prev&&prev.joined<=t)continue; // duplicates: keep the earliest join
     map.set(name,{joined:t,region:(I.region>=0&&(r[I.region]||"").trim())||"Unknown"})}
@@ -114,7 +116,7 @@ function towerFromRows(rows){
   if(I.name<0)throw new Error(`${CONFIG.tabs.tower}: column not found: ${C.name}`);
   const events=rows[0].map((h,i)=>({h:String(h).trim(),i})).filter(e=>e.h&&e.i!==I.name&&e.i!==I.events);
   const pax=new Map();
-  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name||isRetiredName(name))continue;
+  for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name||isRetiredName(name)||isClosedName(name))continue;
     const attended=events.filter(e=>yes(r[e.i])).map(e=>e.h);
     const n=I.events>=0?parseInt(r[I.events],10):NaN;
     pax.set(name,{count:Number.isFinite(n)?n:attended.length,attended})}

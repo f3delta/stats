@@ -57,6 +57,18 @@ function dailyStreak(list){
   for (const i of ix){ run = prev != null && i - prev === 1 ? run + 1 : 1; if (run > best){ best = run; end = i } prev = i }
   return {best, start: end != null ? DAYS[end - best + 1] : null, end: end != null ? DAYS[end] : null};
 }
+// Current daily streak: consecutive region workout days with a post, ending on the latest workout day (or the one before)
+function currentDaily(list){
+  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)))].sort((a,b) => a-b);
+  if (!ix.length || ix[ix.length-1] < DAYS.length - 2) return 0;
+  let n = 1; for (let i = ix.length-1; i > 0 && ix[i] - ix[i-1] === 1; i--) n++;
+  return n;
+}
+// Streak unit (Days / Weeks), shared with the Gloom Report's leaderboard
+let STREAK_UNIT = "weeks";
+try { if ((localStorage.getItem("streak-unit") || localStorage.getItem("gr-streak")) === "days") STREAK_UNIT = "days" } catch(e) {}
+$("streakUnit").addEventListener("click", e => { const b = e.target.closest("button[data-u]"); if (!b) return;
+  STREAK_UNIT = b.dataset.u; try { localStorage.setItem("streak-unit", STREAK_UNIT) } catch(err) {} render() });
 // Post %: posts ÷ region workout days from the PAX's first post (or the period start) to the period end
 function postPct(all, list){
   if (!list.length) return 0;
@@ -170,7 +182,7 @@ function profile(p){
   const qList = list.filter(w => isQ(w, p));
   const st = streaks(all.filter(inScope));
   const ds = dailyStreak(list), pct = postPct(all, list);
-  const stAll = streaks(all);
+  const stAll = streaks(all), curD = currentDaily(all);
   const qsrAll = qsourceOf(p), qsr = qsrAll && qsrAll.filter(inScope);
 
   // header
@@ -196,13 +208,18 @@ function profile(p){
     ["AOs Visited", fmt(Object.keys(aoCount).length), home ? `most at ${home[0]}` : "", `Different AOs this PAX posted at.\nCalc: count of distinct AO names among their workouts.\nData: ${D}`],
     ["Posts per Week", weeksSpan ? (list.length/weeksSpan).toFixed(2) : "0", weeksSpan ? `over ${fmt(weeksSpan)} weeks` : "", `How often this PAX posts.\nCalc: posts ÷ weeks from their first post in ${scopeLabel()} to the end of the period.\nData: ${D}`],
     ["Post %", `${Math.round(pct)}%`, `of region workout days`, `How often this PAX posts on days the region has a workout.\nCalc: posts ÷ days with at least one workout in the region, from their first post (or the start of ${scopeLabel()}) to the end of the period. Matches Post % on the F3 South Fork tools.\nData: ${D}`],
-    ["Daily Streak", `${ds.best} day${ds.best===1?"":"s"}`, ds.best ? `${short(ds.start)} – ${long(ds.end)}` : "", `Longest run of consecutive region workout days with a post, in ${scopeLabel()}. Days with no workout anywhere in the region don't break it. Matches Daily Streak on the F3 South Fork tools.\nData: ${D}`],
-    ["Longest Weekly Streak", `${st.best} wk${st.best===1?"":"s"}`, st.best ? `${short(st.bestStart)} – ${long(st.bestEnd+6)}` : "", `Most consecutive Monday–Sunday weeks with at least one post, in ${scopeLabel()}.\nData: ${D}`],
-    ["Current Weekly Streak", `${stAll.current} wk${stAll.current===1?"":"s"}`, `as of ${long(end)}`, `Consecutive weeks with a post, counting back from the latest week in the data (or the week before). Always all time.\nData: ${D}`],
+    ...(STREAK_UNIT === "days" ? [
+    ["Longest Streak", `${ds.best} day${ds.best===1?"":"s"}`, ds.best ? `${short(ds.start)} – ${long(ds.end)}` : "", `Longest run of consecutive region workout days with a post, in ${scopeLabel()}. Days with no workout anywhere in the region don't break it. Matches Daily Streak on the F3 South Fork tools. Switch with Days / Weeks.\nData: ${D}`],
+    ["Current Streak", `${curD} day${curD===1?"":"s"}`, `as of ${long(end)}`, `Consecutive region workout days with a post, counting back from the latest workout day (or the one before). Always all time. Switch with Days / Weeks.\nData: ${D}`]
+    ] : [
+    ["Longest Streak", `${st.best} wk${st.best===1?"":"s"}`, st.best ? `${short(st.bestStart)} – ${long(st.bestEnd+6)}` : "", `Most consecutive Monday–Sunday weeks with at least one post, in ${scopeLabel()}. Switch with Days / Weeks.\nData: ${D}`],
+    ["Current Streak", `${stAll.current} wk${stAll.current===1?"":"s"}`, `as of ${long(end)}`, `Consecutive weeks with a post, counting back from the latest week in the data (or the week before). Always all time. Switch with Days / Weeks.\nData: ${D}`]
+    ]),
     ["Last Post", lastPost != null ? short(lastPost) : "–", lastPost != null ? `${fmt(end - lastPost)} day${end - lastPost === 1 ? "" : "s"} before the latest workout` : "", `Most recent workout this PAX posted at in ${scopeLabel()}.\nData: ${D}`],
     ["Avg Workout Size", avgSize.toFixed(1), "PAX at their workouts", `Average number of PAX at the workouts this PAX attended.\nCalc: sum of PAX at their workouts ÷ their posts.\nData: ${D}`],
     ["Q Source", qsr ? fmt(qsr.filter(x => x.post).length) : "–", qsr ? `${fmt(qsr.filter(x => x.q).length)} Q'd · ${qsrAll.length ? `last ${short(qsrAll[qsrAll.length-1].t)}` : "never"}` : "needs the live sheet", `Q-Source sessions this PAX attended in ${scopeLabel()} (kept separate from workouts), and how many they led.\nCalc: dates with ${CONFIG.cols.master.qsource} = 1 for this PAX; Q'd = dates with ${CONFIG.cols.master.qqsource} = 1. One per date.\nData: ${W(["date","pax","qsource","qqsource"])}`]
   ];
+  document.querySelectorAll("#streakUnit button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === STREAK_UNIT));
   $("cards").innerHTML = cards.map(([l,v,n,t]) => `<div class="kpi"><span class="lab">${l}${infoTip(t, l)}</span><b>${v}</b><span class="note">${esc(n) || "&nbsp;"}</span></div>`).join("");
 
   calendar(p, all, qsrAll || []);
@@ -330,12 +347,12 @@ function allTimeStats(){
   return m;
 }
 const TABLES = {
-  pax: {label:"All PAX", cols:[["name","Name"],["posts","Posts"],["q","Q"],["first","1st Post"],["pct","Post %"],["streak","Daily Streak"],["ratio","Q Ratio"]],
+  pax: {label:"All PAX", get cols(){ return [["name","Name"],["posts","Posts"],["q","Q"],["first","1st Post"],["pct","Post %"],["streak", STREAK_UNIT === "days" ? "Daily Streak" : "Weekly Streak"],["ratio","Q Ratio"]] },
     sub: () => `Every PAX who posted in ${scopeLabel()}. 1st Post is all time.`,
-    info: () => `Posts and Qs in the period; 1st Post = first post on record; Post % = posts ÷ region workout days since their first post (or the period start); Daily Streak = longest run of consecutive region workout days with a post; Q Ratio = Qs ÷ posts.\nData: ${W(["date","ao","pax","post","q"])}`,
+    info: () => `Posts and Qs in the period; 1st Post = first post on record; Post % = posts ÷ region workout days since their first post (or the period start); Daily Streak = longest run of consecutive region workout days with a post (Weekly Streak = most consecutive Monday–Sunday weeks with a post; switch with Days / Weeks above the cards); Q Ratio = Qs ÷ posts.\nData: ${W(["date","ao","pax","post","q"])}`,
     rows(){ const out = [];
       for (const [p, all] of PAX){ const l = all.filter(inScope); if (!l.length) continue; const q = l.filter(w => isQ(w,p)).length;
-        out.push({name:p, posts:l.length, q, first:all[0].t, pct:postPct(all, l), streak:dailyStreak(l).best, ratio: q/l.length*100}) }
+        out.push({name:p, posts:l.length, q, first:all[0].t, pct:postPct(all, l), streak: STREAK_UNIT === "days" ? dailyStreak(l).best : streaks(l).best, ratio: q/l.length*100}) }
       return out },
     cell: {first:dateCell, pct:v => Math.round(v)+"%", ratio:v => Math.round(v)+"%"}},
   kotter: {label:"Kotter", cols:[["name","Name"],["posts","Posts"],["q","Q"],["last","Last Post"],["days","Days Since"]],
