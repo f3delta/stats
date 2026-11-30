@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.23.2";
-const APP_BUILD = 39;
+const APP_VERSION = "1.23.3";
+const APP_BUILD = 40;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -209,7 +209,7 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
           const full = (n, frac) => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
             x.fillStyle = sample; x.fillRect(0, 0, n, n); const s = Math.min(n*frac / img.naturalWidth, n*frac / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
             x.drawImage(img, (n - w) / 2, (n - h) / 2, w, h); return c.toDataURL("image/png") };
-          ok({i192: make(192), i512: make(512), i180: full(180, 0.88), m192: full(192, 0.8), m512: full(512, 0.8), bg: sample});
+          ok({i192: full(192, 0.88), i512: full(512, 0.88), i180: full(180, 0.88), m192: full(192, 0.8), m512: full(512, 0.8), bg: sample});   // all solid, no transparency
         } catch(e) { ok(null) }                       // image host doesn't allow it: use the logo link as is
       };
       img.onerror = () => ok(null);
@@ -220,10 +220,10 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
     iconsFrom(CONFIG.logo).then(ic => {
       const icons = ic ? [{src: ic.i192, sizes: "192x192", type: "image/png", purpose: "any"}, {src: ic.i512, sizes: "512x512", type: "image/png", purpose: "any"},
                           {src: ic.m192, sizes: "192x192", type: "image/png", purpose: "maskable"}, {src: ic.m512, sizes: "512x512", type: "image/png", purpose: "maskable"}]
-                       : CONFIG.logo === DEFAULT_CONFIG.logo ? [{src: abs("icons/icon-192.png"), sizes: "192x192", type: "image/png"}, {src: abs("icons/icon-512.png"), sizes: "512x512", type: "image/png"}]
+                       : CONFIG.logo === DEFAULT_CONFIG.logo ? [{src: abs("icons/app-192.png"), sizes: "192x192", type: "image/png", purpose: "any"}, {src: abs("icons/app-512.png"), sizes: "512x512", type: "image/png", purpose: "any"}, {src: abs("icons/app-maskable-512.png"), sizes: "512x512", type: "image/png", purpose: "maskable"}]
                        : [{src: abs(CONFIG.logo), sizes: "any"}];
       const m = {name: "Stats", short_name: "Stats", description: `${BRAND} workout attendance, PAX records and Q stats.`,
-        id: abs("./"), start_url: abs("gloom-report.html"), scope: abs("./"), display: "standalone", background_color: ic ? ic.bg : "#000000", theme_color: "#172233", icons};
+        id: abs("./"), start_url: abs("gloom-report.html"), scope: abs("./"), display: "standalone", background_color: ic ? ic.bg : "#000000", theme_color: ic ? ic.bg : "#000000", icons};
       const link = document.querySelector('link[rel="manifest"]');
       if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(m));
       const touch = document.querySelector('link[rel="apple-touch-icon"]');

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.23.3 (build 40) - 2026-11-30
+
+- **App icons are now solid squares with no transparency** (the logo on black running to the edges), following the standard recipe: `icons/app-192.png` and `icons/app-512.png` ("any"), `icons/app-maskable-192.png` and `icons/app-maskable-512.png` (logo inside the central 80%), and `icons/apple-touch-icon.png`. Previously only the maskable icons were solid; the regular ones were the transparent round logo, which Android puts on a white plate. New file names so phones fetch fresh icons. App background and theme colour are black to match. The page header and browser tab keep the transparent round logo.
+
 ## v1.23.2 (build 39) - 2026-11-30
 
 - The app is now called **Stats** (home screen, app drawer, install dialog and iPhone home screen).
