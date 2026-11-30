@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.23.4";
-const APP_BUILD = 41;
+const APP_VERSION = "1.23.5";
+const APP_BUILD = 42;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -185,8 +185,11 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
 
 // ---- Installable app: service worker, app icon/name from the region settings, and an "Install app" button
 (function(){
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1"))
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+  // No service worker (like the Rocket app): while one was installing on a first visit, Android
+  // Chrome hadn't finished reading the manifest and offered a plain shortcut-style install with a
+  // white-plated icon. Remove any helper and saved copies left from earlier versions.
+  if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  if (window.caches) caches.keys().then(ks => ks.filter(k => /^stats-build-/.test(k)).forEach(k => caches.delete(k))).catch(() => {});
 
   // The app's name and icons always come from the real manifest.webmanifest file (site-wide).
   // Don't swap it for a browser-made one: Android Chrome ignores that and installs a plain
