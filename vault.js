@@ -242,7 +242,7 @@ function calendar(p, all, qsr){
       const ws = byDay.get(t), qs = qsDay.get(t), sq = qs ? " s" : "", day = `${DOW_FULL[dOf(t).getUTCDay()]}, ${long(t)}`;
       if (!ws){ h += `<span class="d${sq}" data-tip="${day}\n${qs ? "No workout" : "No post"}${qs ? qsLine(qs) : ""}"></span>`; continue }
       const q = ws.some(w => isQ(w, p)), many = ws.length > 1;
-      h += `<span class="d ${many ? "m" : "p"}${q ? " q" : ""}${sq}" data-tip="${day}${many ? ` · ${ws.length} workouts` : ""}\n${ws.map(w => `${esc(w.ao)} · ${w.n} PAX${isQ(w,p) ? " · Q" : ""}`).join("\n")}${qs ? qsLine(qs) : ""}">${many ? ws.length : ""}</span>`;
+      h += `<span class="d ${many ? "multi" : "p"}${q ? " q" : ""}${sq}" data-tip="${day}${many ? ` · ${ws.length} workouts` : ""}\n${ws.map(w => `${esc(w.ao)} · ${w.n} PAX${isQ(w,p) ? " · Q" : ""}`).join("\n")}${qs ? qsLine(qs) : ""}">${many ? ws.length : ""}</span>`;
     }
   }
   $("cal").innerHTML = h;

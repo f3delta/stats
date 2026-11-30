@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.26.1 (build 48) - 2026-11-30
+
+- PAX Vault: fixed the attendance calendar going out of line. Days with 2+ workouts were picking up the month-label style and jumping into the month row.
+
 ## v1.26.0 (build 47) - 2026-11-30
 
 - Gloom Report: the PAX table is gone; the leaderboards (most posts, most Qs, longest streaks) moved here from the PAX Vault, and each name opens that PAX in the Vault.
