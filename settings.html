@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="56">
+<meta name="stats-build" content="57">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,12 +18,12 @@
 <title>Settings</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=56"></script>
+<script src="palette.js?v=57"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=56">
-<link rel="stylesheet" href="palettes.css?v=56">
+<link rel="stylesheet" href="site.css?v=57">
+<link rel="stylesheet" href="palettes.css?v=57">
 <style>
 /* Settings: region, sheet, tabs and column names */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
@@ -102,7 +102,7 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
 
   <section class="panel" id="themeColors">
     <h2>Theme colors</h2>
-    <p class="sub">Each swatch shows the heatmap shades and "ideal" ring (top strip) and the chart bar colors (mini chart). Holidays use a festive mix and add their emojis around the page: one on each side of the region name, the others on card titles. Saved on this device; works with Light, Dark and System at the bottom of the page.</p>
+    <p class="sub">Each swatch shows the heatmap shades and "ideal" ring (top strip) and the chart bar colors (mini chart). Holidays use a festive mix and add their emojis around the page: one on each side of the region name, and one on every card title, cycling through the set. Saved on this device; works with Light, Dark and System at the bottom of the page.</p>
     <label class="auto-h"><input type="checkbox" id="autoHoliday"><span><b>Automatic holiday colors</b><small>Switches to the holiday colors around each holiday below, then back to your everyday color.</small></span></label>
     <h3 class="sw-h">Everyday</h3>
     <div class="swatches" id="swEveryday" role="radiogroup" aria-label="Everyday colors"></div>
@@ -146,10 +146,10 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=56"></script>
-<script src="config.js?v=56"></script>
-<script src="data.js?v=56"></script>
-<script src="site.js?v=56"></script>
-<script src="settings.js?v=56"></script>
+<script src="site-config.js?v=57"></script>
+<script src="config.js?v=57"></script>
+<script src="data.js?v=57"></script>
+<script src="site.js?v=57"></script>
+<script src="settings.js?v=57"></script>
 </body>
 </html>
