@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.23.2 (build 39) - 2026-11-30
+
+- The app is now called **Stats** (home screen, app drawer, install dialog and iPhone home screen).
+- Install steps match Chrome on Android today: ⋮ → **Install and create shortcut** → **Install** (not "Create shortcut", which makes a plain Chrome shortcut with a small icon named after the page).
+
 ## v1.23.1 (build 38) - 2026-11-30
 
 - **Launch animation now plays every time the app is opened from its icon**, including from a home-screen shortcut, and again when you come back after 10+ minutes away (it previously showed only once per app session, so reopening from recent apps skipped it). It still doesn't play when moving between pages inside the app.

@@ -1,7 +1,7 @@
 // Service worker: lets the site install as an app and open offline.
 // Everything is network-first, so new data and site updates show right away;
 // the cached copy is only used when the network can't be reached.
-const CACHE = "stats-build-38";
+const CACHE = "stats-build-39";
 const SHELL = ["gloom-report.html", "pax-vault.html", "site-query.html", "heatmap.html", "q-source.html", "settings.html",
   "site.css", "charts.css", "site-config.js", "config.js", "data.js", "site.js", "picker.js",
   "insights.js", "vault.js", "aoquery.js", "qsource.js", "settings.js",
