@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.23.5";
-const APP_BUILD = 42;
+const APP_VERSION = "1.23.6";
+const APP_BUILD = 43;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -205,7 +205,8 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
   b.type = "button"; b.className = "install";
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Install app';
   foot.insertBefore(b, foot.querySelector(".version"));
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e });
+  let askedAt = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; askedAt = Math.round(performance.now()) });
   addEventListener("appinstalled", () => { b.hidden = true; ask = null });
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const android = /Android/.test(ua), samsung = /SamsungBrowser/.test(ua), firefox = /Firefox|FxiOS/.test(ua), edge = /Edg\//.test(ua);
@@ -226,8 +227,31 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
       document.body.appendChild(dlg);
       dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close() });
     }
-    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install Stats</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon, and works offline with the last data it loaded.</p><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
+    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install Stats</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon, and works offline with the last data it loaded.</p><details class="ih-diag" open><summary>What Chrome sees (send a screenshot if installing goes wrong)</summary><ul id="ihDiag"><li>Checking…</li></ul></details><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
+    diagnose();
     dlg.showModal();
+  }
+  // Install diagnostics: what this browser reports, to compare with a working app
+  async function diagnose(){
+    const out = [], row = (ok, label, detail) => out.push(`<li class="${ok === true ? "ok" : ok === false ? "no" : ""}">${label}${detail ? ` <span>${escHTML(detail)}</span>` : ""}</li>`);
+    const v = (/Chrome\/([\d.]+)/.exec(navigator.userAgent) || [])[1];
+    row(null, "Browser", (v ? "Chrome " + v : navigator.userAgent.slice(0, 60)) + (/Android/.test(navigator.userAgent) ? " · Android" : ""));
+    row(!!ask, "Chrome says it can install", ask ? `yes (after ${askedAt} ms)` : "not yet");
+    const link = document.querySelector('link[rel="manifest"]');
+    row(!!link, "Manifest link on the page", link ? link.getAttribute("href") : "missing");
+    let man = null;
+    try { const r = await fetch(link.href, {cache: "no-store"}); man = await r.json(); row(r.ok, "Manifest loads", `${r.status} ${r.headers.get("content-type") || ""}`) } catch(e) { row(false, "Manifest loads", e.message) }
+    if (man){
+      row(!!(man.name && man.start_url && man.display), "Manifest fields", `name "${man.name}", start ${man.start_url}, id ${man.id}, ${man.display}`);
+      for (const ic of man.icons || []){
+        const ok = await new Promise(res => { const im = new Image(); im.onload = () => res(`${im.naturalWidth}x${im.naturalHeight}`); im.onerror = () => res(false); im.src = new URL(ic.src, link.href).href });
+        row(!!ok, `Icon ${ic.purpose}`, `${ic.src} ${ok || "failed"}`);
+      }
+    }
+    row(null, "Display mode", ["standalone", "minimal-ui", "fullscreen", "browser"].find(m => matchMedia(`(display-mode: ${m})`).matches) || "?");
+    row(null, "Service workers", "serviceWorker" in navigator ? String((await navigator.serviceWorker.getRegistrations().catch(() => [])).length) : "n/a");
+    row(null, "Page", `${location.pathname} · build ${APP_BUILD}`);
+    const el = document.getElementById("ihDiag"); if (el) el.innerHTML = out.join("");
   }
   b.addEventListener("click", async () => {
     if (ask){ ask.prompt(); const r = await ask.userChoice.catch(() => null); ask = null; if (r && r.outcome === "accepted") b.hidden = true; return }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.23.6 (build 43) - 2026-11-30
+
+- The Install app help now includes **"What Chrome sees"**: whether the browser has offered to install, whether the manifest and each icon load, the display mode, service workers and Chrome version, to pin down install problems on a phone.
+
 ## v1.23.5 (build 42) - 2026-11-30
 
 - **Install fix, modelled on the Rocket app that installs correctly on the same phone:** no service worker (while one was installing on a first visit, Android Chrome hadn't finished reading the manifest and fell back to a plain install with the white-plated tab icon), and root-based app settings (`id` and `scope` `/`, start `/gloom-report.html`, `/manifest.webmanifest`, `/icons/…`). `sw.js` is now a retire-only worker that clears the old saved copies and unregisters itself. Trade-off: the app no longer opens offline.

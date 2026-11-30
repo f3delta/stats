@@ -183,3 +183,9 @@ html.splashing .wrap{visibility:hidden}
 .splash.calm .sp-logo,.splash.calm .sp-title,.splash.calm .sp-glow{animation:none;opacity:1}
 .splash.calm .sp-ring circle{animation:none;stroke-dashoffset:0}
 .splash.calm.out .sp-stage{animation:none}
+.ih-diag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.ih-diag summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.ih-diag ul{margin:6px 0 0;padding-left:16px;display:grid;gap:3px;font-family:var(--mono);font-size:11px;word-break:break-word}
+.ih-diag li.ok::marker{content:"✓ ";color:var(--good)}
+.ih-diag li.no::marker{content:"✕ ";color:var(--bad)}
+.ih-diag li span{color:var(--ink)}
