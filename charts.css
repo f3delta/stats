@@ -83,3 +83,8 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 .panel>*{min-width:0}
 .list li>span:first-child{min-width:0;overflow-wrap:anywhere}
 @media (max-width:600px){.list li>span:last-child{white-space:normal}}
+/* Clickable PAX names (leaderboards, tables) and leaderboard ranks */
+.namebtn{all:unset;cursor:pointer;font-weight:600}
+.namebtn:hover{text-decoration:underline}
+.namebtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rank{font:500 12px var(--mono);color:var(--muted);min-width:2.2em;display:inline-block}

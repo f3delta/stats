@@ -8,12 +8,10 @@ const DOW_ORDER = [1,2,3,4,5,6,0];
 const DOW_FULL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const HOME_REGION = CONFIG.region;
 const MIA_MIN_POSTS = 10, MIA_FROM_DAYS = 21, MIA_TO_DAYS = 182;
-const PAX_ROWS = 25;
 
 let WORKOUTS = [], SITES = sitesFromSnapshot(), ROSTER = null, FIRST = new Map();
 let CUR = null;   // current date range {k,label,a,b,pa,pb,prior}; a/b are day numbers
-const aoSort = {key:"avg",dir:-1}, paxSort = {key:"posts",dir:-1};
-let paxAll = false;
+const aoSort = {key:"avg",dir:-1};
 
 const $ = id => document.getElementById(id);
 const esc = escHTML;
@@ -56,7 +54,7 @@ const picker = makeRangePicker({
   el: $("picker"), storageKey: "ins-range",
   first: () => WORKOUTS[0].t, last: () => WORKOUTS[WORKOUTS.length-1].t,
   hasData: (a, b) => WORKOUTS.some(w => w.t >= a && w.t <= b),
-  onChange: r => { CUR = r; paxAll = false; render() }
+  onChange: r => { CUR = r; render() }
 });
 function pickRange(keep){ CUR = picker.pick(keep) }
 
@@ -74,7 +72,7 @@ function render(){
   byCity(ws);
   byRegion(ws);
   aoTable(ws, prev);
-  paxTable(ws);
+  boards(ws);
   newPax();
   mia();
 }
@@ -245,32 +243,24 @@ function drawAo(){
 }
 onSort("aoTable", aoSort, drawAo);
 
-let PAX_ROWS_DATA = [];
-function paxTable(ws){
-  const m = new Map();
-  ws.forEach(w => w.pax.forEach(p => {
-    if (!m.has(p)) m.set(p, {name:p, posts:0, qs:0, aos:new Map(), last:0});
-    const r = m.get(p); r.posts++; r.aos.set(w.ao, (r.aos.get(w.ao)||0) + 1); if (w.t > r.last) r.last = w.t;
-  }));
-  ws.forEach(w => w.qs.forEach(q => { if (m.has(q)) m.get(q).qs++ }));
-  PAX_ROWS_DATA = [...m.values()].map(r => ({...r, aoCount:r.aos.size, home:[...r.aos].sort((a,b) => b[1]-a[1])[0][0]}));
-  drawPax();
+// Leaderboards: most posts, most Qs and longest weekly streaks in the range; each name opens the PAX in the PAX Vault
+const BOARD_ROWS = 10;
+const weekOf = t => t - ((dOf(t).getUTCDay()+6)%7);          // Monday of that week
+function bestWeekly(ts){
+  const weeks = [...new Set(ts.map(weekOf))].sort((a,b) => a-b); let best = 0, run = 0, prev = null;
+  for (const wk of weeks){ run = prev != null && wk - prev === 7 ? run + 1 : 1; best = Math.max(best, run); prev = wk }
+  return best;
 }
-function drawPax(){
-  const q = $("paxSearch").value.trim().toLowerCase();
-  const rows = sortRows(PAX_ROWS_DATA.filter(r => !q || r.name.toLowerCase().includes(q)), paxSort);
-  const shown = paxAll || q ? rows : rows.slice(0, PAX_ROWS);
-  const cols = [["name","PAX"],["posts","Posts"],["qs","Qs"],["aoCount","AOs"],["home","Home AO","l"],["last","Last post","l"]];
-  $("paxTable").innerHTML = thead(cols, paxSort) + "<tbody>" + (shown.length ? shown.map(r =>
-    `<tr><td class="name">${esc(r.name)}</td><td>${r.posts}</td><td>${r.qs || "–"}</td><td>${r.aoCount}</td><td class="l">${esc(r.home)}</td><td class="l">${short(r.last)}</td></tr>`).join("")
-    : `<tr><td class="empty" colspan="6">No PAX match.</td></tr>`) + "</tbody>";
-  const more = $("paxMore");
-  more.hidden = !!q || rows.length <= PAX_ROWS;
-  more.textContent = paxAll ? `Show top ${PAX_ROWS}` : `Show all ${fmt(rows.length)} PAX`;
+const vaultLink = n => `<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax:n, range:picker.keyOf(CUR)})}">${esc(n)}</a>`;
+function boards(ws){
+  const posts = new Map(), qs = new Map(), days = new Map();
+  ws.forEach(w => { w.pax.forEach(p => { posts.set(p, (posts.get(p)||0) + 1); if (!days.has(p)) days.set(p, []); days.get(p).push(w.t) }); w.qs.forEach(q => qs.set(q, (qs.get(q)||0) + 1)) });
+  const top = m => [...m].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, BOARD_ROWS);
+  const li = (rows, unit) => rows.map(([n,v],i) => `<li><span><span class="rank">${i+1}.</span>${vaultLink(n)}</span><span>${fmt(v)} ${unit}</span></li>`).join("") || `<li><span class="empty">No data.</span></li>`;
+  $("bPosts").innerHTML = li(top(posts), "posts");
+  $("bQs").innerHTML = li(top(qs), "Qs");
+  $("bStreak").innerHTML = li(top(new Map([...days].map(([p,t]) => [p, bestWeekly(t)]))), "weeks");
 }
-onSort("paxTable", paxSort, drawPax);
-$("paxSearch").addEventListener("input", drawPax);
-$("paxMore").addEventListener("click", () => { paxAll = !paxAll; drawPax() });
 
 // FNG's: PAX marked as an FNG (the workout data's FNG column) on a post in the range, newest first
 function newPax(){
@@ -324,7 +314,9 @@ const PANEL_INFO = {
   city: () => `Calc: posts at AOs in each city, and Total Posts ÷ Total Workouts. AOs not on the Sites tab show as Other.\nData: ${W_COLS()}; ${colsUsed("sites",["ao","city"])}`,
   region: () => `Calc: posts by each PAX's home region, and how many different PAX. PAX missing from the Roster show as Not on roster.\nData: ${colsUsed("master",["pax","post"])}; ${colsUsed("roster",["name","region"])}`,
   ao: () => `Per AO in the range: workouts; average PAX (posts ÷ workouts); share of workouts with ${IDEAL_LO}–${IDEAL_HI} PAX; different PAX; who Q'd most; change in average PAX vs the comparison period. Day, city and retired come from Sites.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
-  pax: () => `Per PAX in the range: posts; times as Q; different AOs posted at; the AO posted at most; last post date.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
+  bPosts: () => `PAX with the most posts in the range. Tap a name to open them in the PAX Vault.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
+  bQs: () => `PAX who Q'd the most workouts in the range (co-Qs count for each).\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
+  bStreak: () => `Most consecutive Monday–Sunday weeks with at least one post, within the range.\nData: ${colsUsed("master",["date","pax","post"])}`,
   newpax: () => `PAX marked as an FNG on a post in the range (${CONFIG.cols.master.fng} = 1), newest first, with the AO and date.\nData: ${colsUsed("master",["date","ao","pax","post","fng"])}`,
   mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Downrange PAX (a region in parentheses, e.g. Raid (Delta)) are left out. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`
 };

@@ -11,7 +11,7 @@ const DOW_ORDER = [1,2,3,4,5,6,0];
 const DOW_FULL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const POST_MILESTONES = [1,25,50,100,150,200,250,300,400,500,750,1000,1500,2000];
 const Q_MILESTONES = [1,10,25,50,100,200];
-const LOG_ROWS = 25, BOARD_ROWS = 10;
+const LOG_ROWS = 25;
 
 let WORKOUTS = [], SITES = sitesFromSnapshot(), ROSTER = null, QSOURCE = null, TOWER = null;
 let PAX = new Map();          // name -> [workouts], all time, oldest first
@@ -75,6 +75,13 @@ function streaks(list){                       // list of workouts, oldest first
   return {best, bestStart: bestEnd != null ? bestEnd - (best-1)*7 : null, bestEnd, current};
 }
 const isQ = (w, p) => w.qs.includes(p);
+// Q-Source sessions for one PAX (separate from workouts): one per date, {t, ao, post, q}, oldest first
+function qsourceOf(p){
+  if (!QSOURCE) return null;
+  const m = new Map();
+  for (const r of QSOURCE){ if (r.pax !== p) continue; const x = m.get(r.t) || {t:r.t, ao:r.ao, post:false, q:false}; x.post = x.post || r.post; x.q = x.q || r.q; if (!x.ao) x.ao = r.ao; m.set(r.t, x) }
+  return [...m.values()].sort((a,b) => a.t - b.t);
+}
 
 // ---- Picker and scope ------------------------------------------------------
 function fillPicker(){
@@ -140,9 +147,8 @@ function loadState(){
 function render(){
   picker.draw(CUR);
   document.title = pageTitle(WHO ? `${WHO} · PAX Vault` : "PAX Vault");
-  $("profile").hidden = !WHO; $("prompt").hidden = !!WHO;
+  $("profile").hidden = !WHO;
   if (WHO) profile(WHO);
-  boards();
   regionTable();
 }
 
@@ -165,6 +171,7 @@ function profile(p){
   const st = streaks(all.filter(inScope));
   const ds = dailyStreak(list), pct = postPct(all, list);
   const stAll = streaks(all);
+  const qsrAll = qsourceOf(p), qsr = qsrAll && qsrAll.filter(inScope);
 
   // header
   $("paxName").textContent = p;
@@ -193,11 +200,13 @@ function profile(p){
     ["Longest Weekly Streak", `${st.best} wk${st.best===1?"":"s"}`, st.best ? `${short(st.bestStart)} – ${long(st.bestEnd+6)}` : "", `Most consecutive Monday–Sunday weeks with at least one post, in ${scopeLabel()}.\nData: ${D}`],
     ["Current Weekly Streak", `${stAll.current} wk${stAll.current===1?"":"s"}`, `as of ${long(end)}`, `Consecutive weeks with a post, counting back from the latest week in the data (or the week before). Always all time.\nData: ${D}`],
     ["Last Post", lastPost != null ? short(lastPost) : "–", lastPost != null ? `${fmt(end - lastPost)} day${end - lastPost === 1 ? "" : "s"} before the latest workout` : "", `Most recent workout this PAX posted at in ${scopeLabel()}.\nData: ${D}`],
-    ["Avg Workout Size", avgSize.toFixed(1), "PAX at their workouts", `Average number of PAX at the workouts this PAX attended.\nCalc: sum of PAX at their workouts ÷ their posts.\nData: ${D}`]
+    ["Avg Workout Size", avgSize.toFixed(1), "PAX at their workouts", `Average number of PAX at the workouts this PAX attended.\nCalc: sum of PAX at their workouts ÷ their posts.\nData: ${D}`],
+    ["Q Source", qsr ? fmt(qsr.filter(x => x.post).length) : "–", qsr ? `${fmt(qsr.filter(x => x.q).length)} Q'd · ${qsrAll.length ? `last ${short(qsrAll[qsrAll.length-1].t)}` : "never"}` : "needs the live sheet", `Q-Source sessions this PAX attended in ${scopeLabel()} (kept separate from workouts), and how many they led.\nCalc: dates with ${CONFIG.cols.master.qsource} = 1 for this PAX; Q'd = dates with ${CONFIG.cols.master.qqsource} = 1. One per date.\nData: ${W(["date","pax","qsource","qqsource"])}`]
   ];
   $("cards").innerHTML = cards.map(([l,v,n,t]) => `<div class="kpi"><span class="lab">${l}${infoTip(t, l)}</span><b>${v}</b><span class="note">${esc(n) || "&nbsp;"}</span></div>`).join("");
 
-  calendar(p, all);
+  calendar(p, all, qsrAll || []);
+  qmap(p, all);
   monthChart(p, list);
   hbars($("aos"), Object.entries(aoCount).sort((a,b) => b[1]-a[1]).slice(0, 10).map(([name,posts]) => ({name, posts, qs:qList.filter(w => w.ao === name).length})),
     r => r.posts, r => `<b>${r.posts}</b>${r.qs ? ` · ${r.qs} Q` : ""}`);
@@ -211,15 +220,18 @@ function profile(p){
   $("qList").innerHTML = qList.slice().reverse().map(w => `<li><span>${esc(w.ao)}${w.qs.length > 1 ? ` <small style="color:var(--muted)">· with ${esc(w.qs.filter(x => x !== p).join(", "))}</small>` : ""}</span><span>${long(w.t)} · ${w.n} PAX</span></li>`).join("");
   $("qList").style.cssText = qList.length > 12 ? "max-height:440px;overflow:auto" : "";
   events(p, list);
+  qsourcePanel(qsr);
   towerPanel(p);
   log(p, list);
 }
 
-function calendar(p, all){
+function calendar(p, all, qsr){
   let a, b;
   if (isAll()){ b = lastT(); a = b - 364 } else ({a, b} = scopeRange());
-  $("calSub").textContent = isAll() ? `The 52 weeks up to ${long(lastT())}. Hover or tap a day for the workout.` : `Every day of ${scopeLabel()}. Hover or tap a day for the workout.`;
+  $("calSub").textContent = isAll() ? `The 52 weeks up to ${long(lastT())}. Hover or tap a day for the workouts.` : `Every day of ${scopeLabel()}. Hover or tap a day for the workouts.`;
   const byDay = new Map(); all.forEach(w => { if (w.t >= a && w.t <= b){ if (!byDay.has(w.t)) byDay.set(w.t, []); byDay.get(w.t).push(w) } });
+  const qsDay = new Map(qsr.map(x => [x.t, x]));
+  const qsLine = x => `\nQ Source${x.ao ? ` · ${esc(x.ao)}` : ""}${x.q ? " · Q" : ""}`;
   let h = "", lastMonth = -1;
   for (let wk = weekOf(a); wk <= b; wk += 7){
     const mo = dOf(Math.max(wk, a)).getUTCMonth();
@@ -227,10 +239,10 @@ function calendar(p, all){
     for (let i = 0; i < 7; i++){
       const t = wk + i;
       if (t < a || t > b){ h += `<span class="d x"></span>`; continue }
-      const ws = byDay.get(t);
-      if (!ws){ h += `<span class="d" data-tip="${DOW_FULL[dOf(t).getUTCDay()]}, ${long(t)}\nNo post"></span>`; continue }
-      const q = ws.some(w => isQ(w, p));
-      h += `<span class="d ${q ? "q" : "p"}" data-tip="${DOW_FULL[dOf(t).getUTCDay()]}, ${long(t)}\n${ws.map(w => `${esc(w.ao)} · ${w.n} PAX${isQ(w,p) ? " · Q" : ""}`).join("\n")}"></span>`;
+      const ws = byDay.get(t), qs = qsDay.get(t), sq = qs ? " s" : "", day = `${DOW_FULL[dOf(t).getUTCDay()]}, ${long(t)}`;
+      if (!ws){ h += `<span class="d${sq}" data-tip="${day}\n${qs ? "No workout" : "No post"}${qs ? qsLine(qs) : ""}"></span>`; continue }
+      const q = ws.some(w => isQ(w, p)), many = ws.length > 1;
+      h += `<span class="d ${many ? "m" : "p"}${q ? " q" : ""}${sq}" data-tip="${day}${many ? ` · ${ws.length} workouts` : ""}\n${ws.map(w => `${esc(w.ao)} · ${w.n} PAX${isQ(w,p) ? " · Q" : ""}`).join("\n")}${qs ? qsLine(qs) : ""}">${many ? ws.length : ""}</span>`;
     }
   }
   $("cal").innerHTML = h;
@@ -274,26 +286,38 @@ function events(p, list){
   $("events").innerHTML = ev.map(w => `<li><span>${esc(w.ao)}${isQ(w,p) ? ` <small style="color:var(--muted)">· Q</small>` : ""}</span><span>${long(w.t)} · ${w.n} PAX</span></li>`).join("");
 }
 
+// Where they've Q'd: every active AO (Sites tab: not retired, not Q-Source only; special events left out), Q'd or not, all time
+function qmap(p, all){
+  const qs = all.filter(w => isQ(w, p)), by = new Map();
+  qs.forEach(w => { const x = by.get(w.ao) || {n:0, last:0}; x.n++; x.last = Math.max(x.last, w.t); by.set(w.ao, x) });
+  const active = [...SITES].filter(([ao,v]) => !v.retired && !v.qsourceOnly && !isEventAO(ao));
+  const tiles = active.map(([ao,v]) => ({ao, v, ...(by.get(ao) || {n:0, last:null})}))
+    .sort((a,b) => (b.n > 0) - (a.n > 0) || (b.last || 0) - (a.last || 0) || a.ao.localeCompare(b.ao));
+  const done = tiles.filter(x => x.n).length, lastQ = qs.length ? qs[qs.length-1] : null;
+  $("qmapSub").textContent = active.length ? `All time, at the region's ${active.length} active AOs.${lastQ ? ` Last Q: ${lastQ.ao}, ${long(lastQ.t)} (${fmt(lastT() - lastQ.t)} days before the latest workout).` : " No Qs yet."}` : "Needs the Sites tab.";
+  $("qmapSum").innerHTML = active.length ? `<b>${done}<span style="font-size:22px;color:var(--muted)"> / ${active.length}</span></b>${pbar(done/active.length*100)}<span class="sub" style="margin:0">AOs Q'd</span>` : "";
+  $("qmap").innerHTML = tiles.map(x => `<div class="qt${x.n ? " yes" : ""}" data-tip="${esc(x.ao)}\n${x.n ? `${x.n} Q${x.n===1?"":"s"} · last ${long(x.last)}` : "Hasn't Q'd here yet"}"><span class="ao">${esc(x.ao)}</span><span class="wd">${esc([x.v.day, x.v.city].filter(Boolean).join(" · "))}</span><span class="n">${x.n ? `<b>${x.n}</b>Q${x.n===1?"":"s"}</span><span class="wd">Last Q'd ${long(x.last)}` : "Not Q'd yet"}</span></div>`).join("");
+  const other = [...by].filter(([ao]) => !active.some(([a]) => a === ao)).sort((a,b) => b[1].last - a[1].last);
+  $("qmapOther").textContent = other.length ? `Also Q'd at (retired AOs and special events): ${other.map(([ao,x]) => `${ao} (${x.n}, last ${short(x.last)} ’${String(dOf(x.last).getUTCFullYear()).slice(2)})`).join(", ")}.` : "";
+}
+
+function qsourcePanel(qsr){
+  if (!qsr){ $("qsrcSub").textContent = "Needs the live sheet: the built-in copy has no Q-Source columns."; $("qsrc").innerHTML = ""; return }
+  const rows = qsr.slice().reverse(), q = rows.filter(x => x.q).length;
+  $("qsrcSub").textContent = rows.length ? `${rows.length} Q-Source session${rows.length===1?"":"s"} in ${scopeLabel()}${q ? `, ${q} as Q` : ""}, newest first. These are separate from workouts.` : `No Q-Source sessions in ${scopeLabel()}.`;
+  $("qsrc").innerHTML = rows.map(x => `<li><span>${esc(x.ao || "Q Source")}${x.q ? ` <small style="color:var(--muted)">· Q</small>` : ""}${!x.post && x.q ? ` <small style="color:var(--muted)">(Q only)</small>` : ""}</span><span>${DOW[dOf(x.t).getUTCDay()]} ${long(x.t)}</span></li>`).join("");
+  $("qsrc").style.cssText = rows.length > 12 ? "max-height:440px;overflow:auto" : "";
+}
+
 function log(p, list){
   const rows = list.slice().reverse(), shown = logAll ? rows : rows.slice(0, LOG_ROWS);
   $("log").innerHTML = `<thead><tr><th>Date</th><th class="l">AO</th><th>PAX</th><th class="l">Q</th></tr></thead><tbody>${shown.map(w =>
     `<tr><td class="name">${DOW[w.dow]} ${long(w.t)}</td><td class="l">${esc(w.ao)}</td><td>${w.n}</td><td class="l">${isQ(w,p) ? `<b style='color:var(--ink)'>${esc(p)}</b>` + (w.qs.length > 1 ? " + " + esc(w.qs.filter(x => x !== p).join(", ")) : "") : esc(w.q) || "–"}</td></tr>`).join("")}</tbody>`;
+  $("logSub").textContent = `${fmt(rows.length)} workout${rows.length===1?"":"s"} in ${scopeLabel()} (the same as Posts above), newest first.`;
   $("logMore").hidden = rows.length <= LOG_ROWS;
   $("logMore").textContent = logAll ? `Show the latest ${LOG_ROWS}` : `Show all ${fmt(rows.length)} workouts`;
 }
 $("logMore").addEventListener("click", () => { logAll = !logAll; log(WHO, (PAX.get(WHO) || []).filter(inScope)) });
-
-function boards(){
-  $("boardScope").textContent = `· ${scopeLabel()}`;
-  const posts = new Map(), qs = new Map(), scoped = new Map();
-  WORKOUTS.filter(inScope).forEach(w => { w.pax.forEach(p => { posts.set(p, (posts.get(p)||0) + 1); if (!scoped.has(p)) scoped.set(p, []); scoped.get(p).push(w) }); w.qs.forEach(q => qs.set(q, (qs.get(q)||0) + 1)) });
-  const top = m => [...m].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, BOARD_ROWS);
-  const li = (rows, unit) => rows.map(([n,v],i) => `<li><span><span class="rank">${i+1}.</span>${nameBtn(n)}</span><span>${fmt(v)} ${unit}</span></li>`).join("") || `<li><span class="empty">No data.</span></li>`;
-  $("bPosts").innerHTML = li(top(posts), "posts");
-  $("bQs").innerHTML = li(top(qs), "Qs");
-  const st = new Map([...scoped].map(([p,l]) => [p, streaks(l).best]));
-  $("bStreak").innerHTML = li(top(st), "weeks");
-}
 
 // ---- Region tables: All PAX, Kotter, Q Kotter, Q Source, AOs (as on the F3 South Fork tools)
 const KOTTER_FROM = 14, Q_KOTTER_FROM = 30, KOTTER_TO = 364, TABLE_ROWS = 50;
@@ -459,10 +483,9 @@ $("tblSearch").addEventListener("input", () => { TBL.q = $("tblSearch").value; r
 $("tblMore").addEventListener("click", () => { TBL.all = !TBL.all; regionTable() });
 
 const BOARD_INFO = {
-  bPosts: () => `PAX with the most posts in the selected period.\nData: ${W(["date","ao","pax","post"])}`,
-  bQs: () => `PAX who Q'd the most workouts in the selected period (co-Qs count for each).\nData: ${W(["date","ao","pax","post","q"])}`,
-  bStreak: () => `Most consecutive Monday–Sunday weeks with at least one post, within the selected period.\nData: ${W(["date","pax","post"])}`,
-  cal: () => `One square per day. Shaded = posted that day; ringed = Q'd.\nData: ${W(["date","ao","pax","post","q"])}`,
+  cal: () => `One square per day. Shaded = posted that day; darker with a number = that many workouts that day; ringed = Q'd; green dot = attended Q Source.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}`,
+  qmap: () => `Every active AO on the ${CONFIG.tabs.sites} tab (not retired, not Q-Source only; special events left out), showing whether this PAX has Q'd there, how many times and the last time. All time, not affected by the date range.\nData: ${W(["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
+  qsrc: () => `Q-Source sessions this PAX attended in the period, newest first, marked Q when they led. Kept separate from workouts and posts.\nData: ${W(["date","ao","pax","qsource","qqsource"])}`,
   months: () => `Calc: this PAX's posts in each month (from their first post, or across the chosen year).\nData: ${W(["date","pax","post","q"])}`,
   aos: () => `Calc: this PAX's posts at each AO (top 10), and how many of those they Q'd.\nData: ${W(["ao","pax","post","q"])}`,
   dow: () => `Calc: this PAX's posts by weekday of the workout date, and the share of their posts.\nData: ${W(["date","pax","post"])}`,
@@ -479,8 +502,8 @@ function drawInfo(){ document.querySelectorAll("[data-info]").forEach(el => el.i
 const src = $("source");
 function start(){
   drawInfo();
-  if (!WORKOUTS.length){ document.querySelectorAll(".three, #prompt, #tables").forEach(el => el.hidden = true); return }
-  document.querySelectorAll(".three, #tables").forEach(el => el.hidden = false);
+  if (!WORKOUTS.length){ $("tables").hidden = true; return }
+  $("tables").hidden = false;
   fillPicker(); render();
 }
 WORKOUTS = fromSnapshot(); prep(); if (WORKOUTS.length) loadState(); start();

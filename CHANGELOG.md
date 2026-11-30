@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.26.0 (build 47) - 2026-11-30
+
+- Gloom Report: the PAX table is gone; the leaderboards (most posts, most Qs, longest streaks) moved here from the PAX Vault, and each name opens that PAX in the Vault.
+- PAX Vault: new "Where they've Q'd" panel, showing every active AO, Q'd or not, with Q counts and the last time Q'd.
+- PAX Vault: Q Source card and list for the PAX. The attendance calendar marks Q-Source days with a green dot and shows a number on days with 2+ workouts.
+- PAX Vault: the "Find a PAX above" box is removed (tap any name to switch PAX); profile details are separated by " · "; the Workouts table states its count, which matches Posts (checked against the raw sheet).
+- Site Query: special events are left out of All AOs compared.
+- Heatmap: the title always reads "Attendance Heatmap".
+- Q-Source Matrix: starts on this month compared with the same dates last year.
+
 ## v1.25.0 (build 46) - 2026-11-30
 
 - "In 8–15 Range" is now "Ideal Attendance" (Gloom Report, Site Query, Heatmap).

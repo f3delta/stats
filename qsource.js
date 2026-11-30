@@ -51,7 +51,7 @@ function metrics(a, b){
 // ---- Date range picker (shared) ---------------------------------------------
 const picker = makeRangePicker({
   compare: true,
-  el: $("picker"), storageKey: "qs-range", defaultKey: "this-month",
+  el: $("picker"), storageKey: "qs-range-v2", defaultKey: "this-month~ly",
   first: firstT, last: lastT,
   hasData: (a, b) => QS.some(r => r.t >= a && r.t <= b),
   onChange: r => { CUR = r; logAll = false; render() }
