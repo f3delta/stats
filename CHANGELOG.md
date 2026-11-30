@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.31.0 (build 55) - 2026-11-30
+
+- Settings › Theme colors: each swatch now previews the chart bar colors (a mini bar chart) as well as the heatmap shades and ideal ring, and the description explains both.
+- Holiday themes have five emojis each (e.g. 🎄🎅🎁⛄❄️ for Christmas), shown on the swatch and next to the region name.
+
 ## v1.30.1 (build 54) - 2026-11-30
 
 - Gloom Report: fixed the spacing around the Longest streaks Days / Weeks toggle. The shared card-header style had gone missing. Also widened the rank column so "10." no longer touches the name.

@@ -10,8 +10,9 @@ function drawSwatches(){
   for (const [group, el] of [["Everyday", $("swEveryday")], ["Holiday", $("swHoliday")]]){
     el.innerHTML = PALETTES.filter(p => p.group === group).map(p =>
       `<button type="button" class="sw sw-${p.k}" role="radio" data-k="${p.k}" aria-checked="${p.k === c.palette}">
-        <span class="ramp4" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>
-        <span class="nm">${p.emoji ? p.emoji + " " : ""}${escHTML(p.label)}</span>${p.when ? `<span class="wh">${escHTML(p.when)}</span>` : ""}
+        <span class="ramp4" aria-hidden="true" title="Heatmap shades and the ideal-range ring"><i></i><i></i><i></i><i></i><b></b></span>
+        <span class="mini" aria-hidden="true" title="Chart bar colors">${[5,8,6,9,4,7,10,6].map(h => `<i style="height:${h*10}%"></i>`).join("")}</span>
+        <span class="nm">${escHTML(p.label)}</span>${p.emoji ? `<span class="em" aria-hidden="true">${p.emoji}</span>` : ""}${p.when ? `<span class="wh">${escHTML(p.when)}</span>` : ""}
       </button>`).join("");
   }
   $("autoHoliday").checked = c.auto;
