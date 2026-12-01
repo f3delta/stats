@@ -13,7 +13,7 @@ const POST_MILESTONES = [1,25,50,100,150,200,250,300,400,500,750,1000,1500,2000]
 const Q_MILESTONES = [1,10,25,50,100,200];
 const LOG_ROWS = 25;
 
-let WORKOUTS = [], SITES = sitesFromSnapshot(), ROSTER = null, QSOURCE = null, TOWER = null;
+let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), QSOURCE = null, TOWER = towerFromCache();
 let PAX = new Map();          // name -> [workouts], all time, oldest first
 let CUR = null, WHO = null, logAll = false;   // CUR = date range from the shared picker
 
@@ -507,8 +507,8 @@ function start(){
   $("tables").hidden = false;
   fillPicker(); render();
 }
-WORKOUTS = fromSnapshot(); prep(); if (WORKOUTS.length) loadState(); start();
-src.textContent = WORKOUTS.length ? `Snapshot from ${SNAPSHOT_DATE} · checking the sheet…` : "Loading from the Google Sheet…";
+WORKOUTS = fromCache(); prep(); if (WORKOUTS.length) loadState(); start();
+if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
 Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), fetchCSV(TOWER_CSV_URL)]).then(([m, s, ro, tw]) => {
   if (tw.status === "fulfilled") try { const live = towerFromRows(tw.value); if (live.pax.size) TOWER = live } catch(e) {}
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
@@ -516,9 +516,10 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(R
   let live = null, why = m.status === "rejected" ? "check the link and that it's shared as Anyone with the link" : "";
   if (m.status === "fulfilled") try { const l = fromRows(m.value); if (l.length) live = l; else why = "no workouts found" } catch(e) { why = e.message }
   const keepWho = WHO, keepRange = CUR;
-  WORKOUTS = live || fromSnapshot(); prep();
+  WORKOUTS = live || fromCache(); prep();
   if (WORKOUTS.length){ if (keepRange){ WHO = keepWho && PAX.has(keepWho) ? keepWho : null; CUR = picker.pick(keepRange) } else loadState() }
   start();
-  src.textContent = live ? lastUpdated(WORKOUTS, QSOURCE)
-    : WORKOUTS.length ? `Showing snapshot from ${SNAPSHOT_DATE} (couldn't reach the sheet)` : `Couldn't read the sheet: ${why}. See Settings.`;
+  if (live) setSource(src, "live", lastUpdated(WORKOUTS, QSOURCE));
+  else if (WORKOUTS.length) setSource(src, "cached");
+  else setSource(src, "error", `Couldn't read the sheet: ${why}. See Settings.`);
 });

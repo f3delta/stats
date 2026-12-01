@@ -33,4 +33,3 @@ const sheetIdOf = s => { const m = /\/d\/([a-zA-Z0-9_-]{20,})/.exec(s || "") || 
 const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
 const BRAND = `${CONFIG.org} ${CONFIG.region}`;
 // The built-in data snapshot only belongs to the default sheet.
-const USING_DEFAULT_SHEET = sheetIdOf(CONFIG.sheet) === sheetIdOf(DEFAULT_CONFIG.sheet);

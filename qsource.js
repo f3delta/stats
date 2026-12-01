@@ -221,12 +221,13 @@ function start(rows, workouts, live, why){
   document.querySelectorAll(".needs-data").forEach(el => el.hidden = !has);
   picker.disabled = !has;
   if (has){ CUR = picker.pick(CUR); render() }
-  src.textContent = has ? (live ? lastUpdated(WORKOUTS, QS) : "")
-    : why || "Loading from the Google Sheet…";
+  if (has) setSource(src, live ? "live" : why === "checking" ? "checking" : "cached", lastUpdated(WORKOUTS, QS));
+  else setSource(src, live || why === "checking" ? "live" : "error", why === "checking" ? "Loading Q-Source data from the Google Sheet…" : why);
 }
-start(null, fromSnapshot(), false, "Loading Q-Source data from the Google Sheet… (the built-in copy has no Q-Source columns)");
+const saved = fromCache();   // the copy saved in this browser, shown until the sheet answers
+start(saved.qsource || null, saved, false, "checking");
 fetchCSV(SHEET_CSV_URL).then(rows => {
   const live = fromRows(rows);
   if (!live.qsource) return start(null, live, true, `The workout data has no ${CONFIG.cols.master.qsource} / ${CONFIG.cols.master.qqsource} columns. Check Settings.`);
   start(live.qsource, live, true, "No Q-Source rows in the sheet yet.");
-}).catch(e => start(null, fromSnapshot(), false, `Couldn't read the sheet: ${/column not found/.test(e.message) ? e.message : "check the link and that it's shared as Anyone with the link"}. Q-Source data needs the live sheet.`));
+}).catch(e => saved.qsource ? start(saved.qsource, saved, false, "cached") : start(null, saved, false, `Couldn't read the sheet: ${/column not found/.test(e.message) ? e.message : "check the link and that it's shared as Anyone with the link"}. Q-Source data needs the live sheet.`));

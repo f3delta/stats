@@ -10,7 +10,7 @@ const DAY_ORDER = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"
 const TOP_ROWS = 10, LOG_ROWS = 25;
 const REG_DAYS = 90, REG_MONTHS = 3, KOTTER_DAYS = 180, KOTTER_MIN = 5, KOTTER_FROM = 21;
 
-let WORKOUTS = [], SITES = sitesFromSnapshot(), AO = null, CUR = null, logAll = false;
+let WORKOUTS = [], SITES = sitesFromCache(), AO = null, CUR = null, logAll = false;
 const cmpSort = {key:"posts", dir:-1};
 const $ = id => document.getElementById(id);
 const esc = escHTML;
@@ -243,13 +243,14 @@ function start(){
   fillAoSelect(); if (!AO || !WORKOUTS.some(w => w.ao === AO)) pickAo(); else $("aoSel").value = AO;
   CUR = picker.pick(CUR); render();
 }
-WORKOUTS = fromSnapshot(); prep(); start();
-src.textContent = WORKOUTS.length ? `Snapshot from ${SNAPSHOT_DATE} · checking the sheet…` : "Loading from the Google Sheet…";
+WORKOUTS = fromCache(); prep(); start();
+if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
 Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL)]).then(([m, s]) => {
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   let live = null, why = m.status === "rejected" ? "check the link and that it's shared as Anyone with the link" : "";
   if (m.status === "fulfilled") try { const l = fromRows(m.value); if (l.length) live = l; else why = "no workouts found" } catch(e) { why = e.message }
-  WORKOUTS = live || fromSnapshot(); prep(); start();
-  src.textContent = live ? lastUpdated(WORKOUTS)
-    : WORKOUTS.length ? `Showing snapshot from ${SNAPSHOT_DATE} (couldn't reach the sheet)` : `Couldn't read the sheet: ${why}. See Settings.`;
+  WORKOUTS = live || fromCache(); prep(); start();
+  if (live) setSource(src, "live", lastUpdated(WORKOUTS));
+  else if (WORKOUTS.length) setSource(src, "cached");
+  else setSource(src, "error", `Couldn't read the sheet: ${why}. See Settings.`);
 });
