@@ -12,7 +12,7 @@ Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of
 - Tap any cell to see the Q and who posted.
 - Switch between Light, Dark and System (follows your device) at the bottom of the page. Your choice is remembered on that device.
 - Link straight to a range, e.g. `https://stats.f3sactown.com/#2026-10-01_2026-10-31` for October 2026 (older `#m202610` links still work).
-- The line beside the month picker says whether you're seeing live sheet data or the built-in snapshot.
+- The line under the date picker shows **Last Updated · <latest post date>** once the live sheet has loaded. Until then, it says it's showing the copy saved in this browser. If the sheet can't be reached, a red warning says the page is showing the saved copy and when it was saved.
 
 ## Install as an app
 
@@ -129,9 +129,9 @@ Counting rules:
 - "Site Closed (Archived)" placeholder rows are ignored.
 - AOs with a year or CSAUP in the name (e.g. `2026 QvQ Inter-Regional Championship`) are grouped as events.
 
-If the sheet can't be reached, the page falls back to a snapshot of the data built into `data.js` (currently through Nov 5, 2026).
+No workout data ships with the site. Each browser keeps its own copy of the last live data (in `localStorage`), shows it straight away on the next visit while the sheet loads, then swaps in the live data and saves it again. Only the parsed fields the site uses are saved, never the raw sheet. The copy is kept per sheet and tab, so switching sheets never shows another region's data. On a first visit with no saved copy, the page waits for the sheet.
 
-If the page stops loading live data, publish the tab as CSV (**File → Share → Publish to web → Master Data → CSV**) and paste that link into `SHEET_CSV_URL` at the top of `data.js`. The Insights page also reads the **Sites** and **Roster** tabs. If Sites can't be read it uses a copy in `data.js`; if the Roster can't be read, New PAX falls back to each PAX's first post and the home-region chart is hidden.
+If the page stops loading live data, publish the tab as CSV (**File → Share → Publish to web → Master Data → CSV**) and paste that link into `SHEET_CSV_URL` at the top of `data.js`. The Insights page also reads the **Sites** and **Roster** tabs. If Sites can't be read it uses the copy saved in the browser, if there is one; if the Roster can't be read, New PAX falls back to each PAX's first post and the home-region chart is hidden.
 
 ## Hosting
 
@@ -170,7 +170,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `palette.js`, `palettes.css`, `scripts/palettes.py` | Theme colors: palette list and holiday dates, generated colours, generator |
 | `site-config.js` | Site-wide settings everyone sees (replace it with the file the Settings page downloads) |
 | `config.js` | Merges `site-config.js` with settings saved on one device; column descriptions |
-| `data.js` | Shared data layer: built-in snapshot (default sheet only), parsing and counting rules |
+| `data.js` | Shared data layer: sheet links, parsing, counting rules and the browser's saved copy of the last live data |
 | `site.css`, `site.js` | Shared colours (light and dark), layout, page tabs, branding, footer, theme switch, ⓘ tooltips and version number |
 | `VERSION`, `BUILD` | Current version and build number |
 | `CHANGELOG.md` | What changed in each build |

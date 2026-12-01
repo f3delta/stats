@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.33.0 (build 58) - 2026-12-01
+
+- Removed the built-in copy of the data from the site (data.js shrank from 163 KB to 10 KB). Each browser now saves the last live data it loaded and shows it straight away on the next visit while it checks the sheet.
+- The status line under the date picker says when you're looking at the saved copy. It shows "checking the sheet…" while loading, and a red warning with the saved time if the sheet can't be reached. It switches to "Last Updated · …" once live data arrives.
+- Only the fields the site uses are saved, never the raw sheet, and the saved copy is kept per sheet and tab.
+
 ## v1.32.1 (build 57) - 2026-11-30
 
 - Holiday themes: every card title now gets an emoji, cycling through that holiday's set (e.g. 🎅🎁⛄❄️🎄 for Christmas).
