@@ -29,6 +29,12 @@ It opens with a short logo animation (the logo springs in, a ring in the theme's
 
 The **Share** button at the top right of every page shares a link to the page exactly as it's shown: the date range and comparison, plus the selected PAX and leaderboard tab on the PAX Vault, and the AO on Site Query. On a phone it opens the phone's share sheet; on a computer it copies the link. The page address always matches what's on screen (even when a choice came from an earlier visit), so a copied address works the same way. Theme colors and light/dark stay with each viewer.
 
+### Link previews
+
+When a link is pasted into a message or post, the app shows a preview card. Every page has a title with the page and region (e.g. "PAX Vault · F3 SacTown"), a one-line description, and a large image. The build makes that image (`icons/share-card.png`, 1200×630) from `LOGO_URL`, `ORG`, `REGION` and `APP_NAME`: the region's logo in a gold ring on the site's dark background, with its name. So every region's links preview as their own. The workflow looks up the site's address from GitHub Pages for the image link. Previews can't show the date range or PAX in a link, because apps read the page file, not the part of the address after `#`.
+
+The card uses Barlow Condensed (`scripts/fonts/`, SIL Open Font License).
+
 ## Date picker (every page)
 
 Every page uses the same date picker (`picker.js`): **◀ ▶** step back or forward (by month or year when a whole month or year is shown, otherwise by the length of the range), and the button opens presets (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) and an exact start/end range.
@@ -205,6 +211,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `site-config.js` | Empty in the repo (no defaults); the build fills it in from the repository variables |
 | `config.js` | Checks the settings (what's required and missing), merges settings saved on one device; column descriptions |
 | `logos/f3-sactown.png` | SacTown's logo, used through `LOGO_URL` (other regions can delete it) |
+| `scripts/fonts/` | Barlow Condensed (OFL), used by the build for the link-preview card |
 | `scripts/build.py`, `.github/workflows/pages.yml` | Builds the site from the repository variables and publishes it to GitHub Pages (see Run it for your region) |
 | `data.js` | Shared data layer: sheet links, parsing, counting rules and the browser's saved copy of the last live data |
 | `site.css`, `site.js` | Shared colours (light and dark), layout, page tabs, branding, footer, theme switch, ⓘ tooltips and version number |

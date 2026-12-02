@@ -26,8 +26,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet pillow==11.0.0
+      - name: Look up the site's address (for link previews)
+        id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true          # a new fork without Pages set up yet still builds
       - name: Build the site from the repository variables
         env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
           SHEET: ${{ vars.SHEET }}
           ORG: ${{ vars.ORG }}
           REGION: ${{ vars.REGION }}
