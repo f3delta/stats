@@ -21,7 +21,14 @@ function savePalette(c){
   try { localStorage.setItem("hm-palette", JSON.stringify(c)) } catch(e) {}
   applyPalette(); drawSwatches();
 }
-document.addEventListener("click", e => { const b = e.target.closest(".sw[data-k]"); if (b) savePalette({...paletteChoice(), palette: b.dataset.k}) });
+// Picking a swatch always shows it straight away. If a holiday was taking over (Automatic holiday
+// colors on, during a holiday), the pick wins: automatic colors switch off and the note says so.
+document.addEventListener("click", e => {
+  const b = e.target.closest(".sw[data-k]"); if (!b) return;
+  const c = paletteChoice(), overridden = c.auto && activePalette({...c, palette: b.dataset.k}) !== b.dataset.k;
+  savePalette({palette: b.dataset.k, auto: overridden ? false : c.auto});
+  if (overridden) $("palMsg").textContent = `Automatic holiday colors are now off, so ${PALETTES.find(p => p.k === b.dataset.k).label} shows. Tick it again to go back to switching automatically.`;
+});
 $("themeColors").addEventListener("keydown", e => {
   const b = e.target.closest(".sw[data-k]"); if (!b || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
   const all = [...document.querySelectorAll(".sw[data-k]")], i = all.indexOf(b), n = all[(i + (/Right|Down/.test(e.key) ? 1 : all.length - 1)) % all.length];

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.38.1 (build 65) - 2026-12-02
+
+- Settings: picking a theme color now always shows it straight away. Before, during a holiday with Automatic holiday colors on, the holiday colors stayed and the pick only took effect after the holiday. Now the pick wins, Automatic holiday colors switches off, and a note says so.
+
 ## v1.38.0 (build 64) - 2026-12-02
 
 - Settings: the Region section is now read only and at the top. It shows everything the site was published with, each labelled with the GitHub variable it comes from (ORG, REGION, WEBSITE, LOGO_URL, APP_NAME, SHEET, TABS, COLUMNS, CHALLENGE), with the logo and name previewed.
