@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.42.1 (build 71) - 2026-12-02
+
+- Gloom Report: "Missing in action" is now "Kotters".
+
 ## v1.42.0 (build 70) - 2026-12-02
 
 - Date picker: quarter quick options. A row of this year's Q1–Q4 (quarters that haven't started are greyed out). A quarter is labelled "Q2 2026", compares with the quarter before by default, steps a quarter at a time with ◀ ▶ (across years too), and shares as #2026-q2.
