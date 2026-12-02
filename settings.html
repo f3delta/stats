@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="63">
+<meta name="stats-build" content="64">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,51 +18,34 @@
 <title>Settings</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=63"></script>
+<script src="palette.js?v=64"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=63">
-<link rel="stylesheet" href="palettes.css?v=63">
+<link rel="stylesheet" href="site.css?v=64">
+<link rel="stylesheet" href="palettes.css?v=64">
 <style>
-/* Settings: region, sheet, tabs and column names */
+/* Settings: the region's settings (read only, from the GitHub variables) and theme colors */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
 .panel h2{font-family:var(--display);font-size:24px;font-weight:700;margin:0;line-height:1.05}
 .panel .sub{margin:-8px 0 0;font-size:13px;color:var(--muted);max-width:75ch}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px 18px}
-.field{display:grid;gap:5px;align-content:start}
-.field>span{font-weight:600;font-size:14px}
-.field small{font-size:12px;color:var(--muted)}
-.field input{font:15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
-.field input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.field.bad input{border-color:var(--bad)}
-.field .st{font:500 11px var(--mono);min-height:1em}
-.field .st.ok{color:var(--good)}.field .st.no{color:var(--bad)}
-.seg{display:inline-flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--bg);justify-self:start}
-.seg label{cursor:pointer;padding:6px 18px;border-radius:999px;font:600 14px var(--body);color:var(--muted)}
-.seg label{position:relative}
-.seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0;left:0;top:0}
-.seg label:has(input:checked){background:var(--h4);color:var(--t4)}
-.seg label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
-.preview{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px}
-.preview img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--bg)}
-.preview b{font-family:var(--display);font-size:22px}
-fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px 14px;margin:0;display:grid;gap:12px;min-width:0}
-legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 6px}
-.req{color:var(--bad)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{font:600 15px var(--body);border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.btn.primary{background:var(--h4);border-color:var(--h4);color:var(--t4)}
-.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.btn:disabled{opacity:.5;cursor:default}
-.msg{font-size:14px;margin:0}
-.msg.ok{color:var(--good)}.msg.no{color:var(--bad)}
-.banner{background:color-mix(in srgb,var(--ideal) 14%,var(--surface));border:1px solid var(--ideal);border-radius:8px;padding:10px 14px;font-size:14px}
-.checks{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:14px}
-.checks .ok::before{content:"✓ ";color:var(--good);font-weight:700}
-.checks .no::before{content:"✕ ";color:var(--bad);font-weight:700}
-.howto{font-size:14px;color:var(--muted);margin:0;max-width:75ch}
-.howto code{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.preview{display:flex;align-items:center;gap:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.preview img{width:56px;height:56px;object-fit:contain}
+.preview b{font-family:var(--display);font-size:24px;display:block;line-height:1.1}
+.preview small{font-size:13px;color:var(--muted)}
+.ro{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0;margin:0;font-size:14px}
+.ro dt,.ro dd{margin:0;padding:9px 10px;border-top:1px solid var(--line)}
+.ro dt:first-of-type,.ro dt:first-of-type+dd{border-top:0}
+.ro dt{font:500 12px var(--mono);color:var(--muted);letter-spacing:.04em;padding-top:11px}
+.ro dd{overflow-wrap:anywhere}
+.ro dd a{color:var(--ink)}
+.ro .muted{color:var(--muted)}
+.ro .map{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:13px}
+.ro .map span:nth-child(odd){font:500 12px var(--mono);color:var(--muted)}
+.ro .grp{display:grid;gap:12px 24px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.ro .grp b{font:600 13px var(--body)}
+.howto{font-size:13px;color:var(--muted);margin:0;max-width:80ch}
+@media (max-width:600px){.ro{grid-template-columns:1fr}.ro dt{padding-bottom:0;border-top:1px solid var(--line)}.ro dd{border-top:0;padding-top:4px}}
 /* Theme colors */
 .sw-h{margin:4px 0 -4px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -95,10 +78,16 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
     <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand></span></div>
     <h1>Settings</h1>
-    <p class="lede">Theme colors for this device, and the region's name, logo and link.</p>
+    <p class="lede">The region's settings, set by the site's GitHub repository variables, and theme colors for this device.</p>
   </header>
 
-  <p class="banner" id="banner" hidden>This device is using its own settings, not the site's. <button type="button" class="btn" id="useSite" style="margin-left:6px;padding:4px 10px;font-size:13px">Use the site's settings</button></p>
+  <section class="panel" id="regionSettings">
+    <h2>Region settings</h2>
+    <p class="sub">Read only. These come from the GitHub repository's variables when the site is published.</p>
+    <div class="preview"><img id="logoPrev" alt=""><div><b id="brandPrev"></b><small id="appPrev"></small></div></div>
+    <dl class="ro" id="ro"></dl>
+    <p class="howto">To change them: in the site's GitHub repository, <b>Settings › Secrets and variables › Actions › Variables</b>, edit the variable, then <b>Actions › Deploy to GitHub Pages › Run workflow</b>. The README's "Run it for your region" section describes each one.</p>
+  </section>
 
   <section class="panel" id="themeColors">
     <h2>Theme colors</h2>
@@ -111,45 +100,14 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
     <p class="msg ok" id="palMsg" aria-live="polite"></p>
   </section>
 
-  <form id="form" novalidate>
-  <div style="display:grid;gap:22px">
-    <section class="panel">
-      <h2>Region</h2>
-      <p class="sub">Shown in the page headers, titles and logo link.</p>
-      <div class="field"><span>Organization</span>
-        <div class="seg" role="radiogroup" aria-label="Organization">
-          <label><input type="radio" name="org" value="F3">F3</label>
-          <label><input type="radio" name="org" value="FiA">FiA</label>
-        </div>
-      </div>
-      <div class="fields">
-        <label class="field"><span>Region name</span><input id="region" autocomplete="off" placeholder="e.g. Riverbend"><small>Just the name, without F3 or FiA.</small></label>
-        <label class="field"><span>Website link</span><input id="website" type="url" placeholder="https://example.com/"><small>Where the logo links to.</small></label>
-        <label class="field"><span>Logo image link</span><input id="logo" placeholder="https://…/logo.png"><small>A full image URL, or a file in the site's repo such as <code>icons/icon-192.png</code>. The installed app's icon is set site-wide by the files in <code>icons/app-*.png</code>, not by this setting.</small></label>
-      </div>
-      <div class="preview" aria-live="polite"><img id="logoPrev" alt=""><div><b id="brandPrev"></b><div class="field"><small>Preview</small></div></div></div>
-    </section>
-
-    <section class="panel">
-      <h2>Save</h2>
-      <div class="actions">
-        <button type="submit" class="btn primary">Save on this device</button>
-        <button type="button" class="btn" id="download">Copy GitHub variables</button>
-        <button type="button" class="btn" id="reset">Reset to the site's settings</button>
-        <span class="msg" id="saveMsg" aria-live="polite"></span>
-      </div>
-      <p class="howto"><b>Save on this device</b> applies the settings in this browser straight away, so you can try them out. To change the site for <b>everyone</b>, click <b>Copy GitHub variables</b>, then in the site's GitHub repository go to <b>Settings › Secrets and variables › Actions › Variables</b>, set each one, and run the <b>Deploy to GitHub Pages</b> workflow (Actions tab › Run workflow).</p>
-    </section>
-  </div>
-  </form>
 
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=63"></script>
-<script src="config.js?v=63"></script>
-<script src="data.js?v=63"></script>
-<script src="site.js?v=63"></script>
-<script src="settings.js?v=63"></script>
+<script src="site-config.js?v=64"></script>
+<script src="config.js?v=64"></script>
+<script src="data.js?v=64"></script>
+<script src="site.js?v=64"></script>
+<script src="settings.js?v=64"></script>
 </body>
 </html>

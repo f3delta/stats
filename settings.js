@@ -1,7 +1,5 @@
-// Settings page: theme colors (per device, applied instantly) and the region's
-// name, logo and link. Region settings save to this browser (applies straight
-// away) or copy as GitHub repository variables to change the site for everyone
-// (scripts/build.py turns those into site-config.js when the site is published).
+// Settings page: the region's settings, read only (from the GitHub repository variables,
+// written into site-config.js by scripts/build.py), and theme colors (per device).
 const $ = id => document.getElementById(id);
 
 // ---- Theme colors
@@ -32,55 +30,34 @@ $("themeColors").addEventListener("keydown", e => {
 $("autoHoliday").addEventListener("change", () => savePalette({...paletteChoice(), auto: $("autoHoliday").checked}));
 drawSwatches();
 
-// ---- Region (org, name, website, logo)
-function fill(cfg){
-  document.querySelectorAll('input[name="org"]').forEach(r => r.checked = r.value === cfg.org);
-  for (const k of ["region","website","logo"]) $(k).value = cfg[k];
-  preview();
-}
-function read(){   // the region fields from the form; everything else as currently configured
-  const cfg = JSON.parse(JSON.stringify(CONFIG));
-  cfg.org = (document.querySelector('input[name="org"]:checked') || {}).value || "F3";
-  for (const k of ["region","website","logo"]) cfg[k] = $(k).value.trim();
-  return cfg;
-}
-function preview(){
-  const c = read();
-  $("brandPrev").textContent = `${c.org} ${c.region || "Region"}`;
+// ---- Region settings (read only), labelled with the repository variable each comes from
+function regionSettings(){
+  const c = CONFIG, e = escHTML, none = `<span class="muted">not set</span>`;
+  const link = u => u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(u)}</a>` : none;
+  const map = obj => `<div class="map">${Object.entries(obj).map(([k,v]) => `<span>${e(k)}</span><span>${v ? e(v) : none}</span>`).join("")}</div>`;
+  const tabs = ["master", "sites", "roster"].concat(c.challenge ? ["tower"] : []);
+  const cols = tabs.map(t => {
+    const fields = {...c.cols[t]}; if (t === "sites" && !c.challenge) delete fields.challenge;
+    return `<div><b>${e(c.tabs[t] || t)}</b> <span class="muted">(${t})</span>${map(fields)}</div>`;
+  }).join("");
+  const ch = c.challenge
+    ? map({name: c.tower.name, year: c.tower.year, posts: c.tower.posts, siteVisits: c.tower.siteVisits, qs: c.tower.qs, qsourceQs: c.tower.qsourceQs, qsource: c.tower.qsource, events: c.tower.events})
+    : `<span class="muted">Not set, so the challenge sections are hidden.</span>`;
+  const rows = [
+    ["ORG", e(c.org) || none],
+    ["REGION", e(c.region) || none],
+    ["WEBSITE", link(c.website)],
+    ["LOGO_URL", c.logoSource ? (/^https?:\/\//.test(c.logoSource) ? link(c.logoSource) : e(c.logoSource)) : none],
+    ["APP_NAME", e(c.app) || none],
+    ["SHEET", link(c.sheet)],
+    ["TABS", map(Object.fromEntries(tabs.map(t => [t, c.tabs[t]])))],
+    ["COLUMNS", `<div class="grp">${cols}</div>`],
+    ["CHALLENGE", ch]
+  ];
+  $("ro").innerHTML = rows.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("brandPrev").textContent = BRAND || "Not set up yet";
+  $("appPrev").textContent = c.app ? `App name: ${c.app}` : "";
+  $("logoPrev").onerror = () => { $("logoPrev").onerror = null; $("logoPrev").src = fallbackLogo() };
   $("logoPrev").src = c.logo || fallbackLogo();
 }
-$("logoPrev").onerror = () => { $("logoPrev").src = fallbackLogo() };   // not another region's logo
-$("form").addEventListener("input", preview);
-$("form").addEventListener("change", preview);
-
-// ---- Save / download / reset
-function say(text, ok){ $("saveMsg").textContent = text; $("saveMsg").className = "msg " + (ok ? "ok" : "no") }
-$("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const c = read();
-  if (!c.region) return say("Enter a region name.", false);
-  try { localStorage.setItem(CONFIG_KEY, JSON.stringify(mergeConfig(SITE_CONFIG, c))) } catch(err) { return say("This browser won't save settings (private mode?).", false) }
-  document.querySelectorAll("[data-brand]").forEach(el => el.textContent = `${c.org} ${c.region}`);
-  $("banner").hidden = false;
-  say("Saved on this device. Every page now uses these settings here.", true);
-});
-$("download").addEventListener("click", () => {
-  const c = read();
-  if (!c.region) return say("Enter a region name.", false);
-  // One "NAME: value" line per repository variable (LOGO_URL only when it's a full link)
-  const text = [["ORG", c.org], ["REGION", c.region], ["WEBSITE", c.website], ["LOGO_URL", /^https?:\/\//.test(c.logo) ? c.logo : ""]]
-    .filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`).join("\n");
-  const done = () => say("Copied. In GitHub: Settings › Secrets and variables › Actions › Variables, set each one, then run the Deploy to GitHub Pages workflow.", true);
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(done, () => { prompt("Copy these GitHub variables:", text); done() });
-});
-function useSite(){
-  try { localStorage.removeItem(CONFIG_KEY) } catch(e) {}
-  fill(SITE_CONFIG); $("banner").hidden = true;
-  document.querySelectorAll("[data-brand]").forEach(el => el.textContent = `${SITE_CONFIG.org} ${SITE_CONFIG.region}`.trim());
-  say("Back to the site's settings.", true);
-}
-$("reset").addEventListener("click", useSite);
-$("useSite").addEventListener("click", useSite);
-
-$("banner").hidden = !savedConfig();
-fill(CONFIG);
+regionSettings();
