@@ -1,5 +1,5 @@
-// Settings logic: merges the site-wide defaults (site-config.js) with any
-// settings saved on this device from the Settings page.
+// Settings: reads site-config.js (written by scripts/build.py from the repository variables),
+// checks what's required, and gives every page the same CONFIG.
 // What each configurable column means (used by the Settings page and the ⓘ explanations).
 const FIELD_INFO = {
   master: { label: "Workout data", fields: {
@@ -23,7 +23,7 @@ const str = v => typeof v === "string" ? v.trim() : "";
 // The settings in a fixed shape (empty where not set), so the pages never trip over a missing field
 function normalizeConfig(raw){
   raw = raw && typeof raw === "object" ? raw : {};
-  const cfg = {org: str(raw.org), region: str(raw.region), website: str(raw.website), logo: str(raw.logo), sheet: str(raw.sheet), app: str(raw.app),
+  const cfg = {org: str(raw.org), region: str(raw.region), website: str(raw.website), logo: str(raw.logo), logoSource: str(raw.logoSource), sheet: str(raw.sheet), app: str(raw.app),
     tabs: {}, cols: {}, challenge: !!(raw.tower && typeof raw.tower === "object"), tower: {}, problems: Array.isArray(raw.problems) ? raw.problems : []};
   for (const t of TAB_KEYS){
     cfg.tabs[t] = str((raw.tabs || {})[t]); cfg.cols[t] = {};
@@ -66,17 +66,9 @@ const SITE_CONFIG = normalizeConfig(typeof DEFAULT_CONFIG === "object" ? DEFAULT
 const SETUP = configProblems(SITE_CONFIG);
 const SETUP_NEEDED = SETUP.length > 0;
 
-// The Settings page can override the region details (org, name, website, logo) on one device
-const CONFIG_KEY = "site-config";
-function mergeConfig(base, over){
-  const out = JSON.parse(JSON.stringify(base));
-  if (!over || typeof over !== "object") return out;
-  for (const k of ["org","region","website","logo"]) if (str(over[k])) out[k] = str(over[k]);
-  if (out.org && out.org !== "FiA") out.org = "F3";
-  return out;
-}
-function savedConfig(){ try { return JSON.parse(localStorage.getItem(CONFIG_KEY) || "null") } catch(e) { return null } }
-const CONFIG = mergeConfig(SITE_CONFIG, savedConfig());
+// Everyone sees the same settings (no per-device overrides); clear any left from earlier versions
+try { localStorage.removeItem("site-config") } catch(e) {}
+const CONFIG = SITE_CONFIG;
 const HAS_CHALLENGE = CONFIG.challenge && !SETUP_NEEDED;
 const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
 const BRAND = `${CONFIG.org} ${CONFIG.region}`.trim();

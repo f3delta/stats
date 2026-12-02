@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.38.0 (build 64) - 2026-12-02
+
+- Settings: the Region section is now read only and at the top. It shows everything the site was published with, each labelled with the GitHub variable it comes from (ORG, REGION, WEBSITE, LOGO_URL, APP_NAME, SHEET, TABS, COLUMNS, CHALLENGE), with the logo and name previewed.
+- Removed the editable Region form and its Save on this device / Copy GitHub variables / Reset buttons. There are no per-device overrides any more; any left from earlier versions are cleared.
+
 ## v1.37.1 (build 63) - 2026-12-02
 
 - The build adds a fingerprint of the icons (?v=…) to every logo and icon link: page logo, favicons, apple-touch icon and app-manifest icons. A new logo now shows straight away, instead of browsers and Cloudflare serving the old image for hours.

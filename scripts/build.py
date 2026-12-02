@@ -191,6 +191,7 @@ def main():
     if env("LOGO_URL"):
         data = fetch_logo(env("LOGO_URL"))
         cfg["logo"] = (make_icons(data) if data else None) or ""
+    cfg["logoSource"] = env("LOGO_URL")               # as set, shown on the Settings page
     ver = logo_version()
     if cfg["logo"]:
         cfg["logo"] += f"?v={ver}"
