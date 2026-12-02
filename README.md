@@ -67,7 +67,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 
 ## PAX Vault
 
-`pax-vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one in the region tables, or on the Gloom Report leaderboards) and pick All time, a year or a month:
+`pax-vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one in the leaderboards, here or on the Gloom Report) and pick All time, a year or a month:
 
 - Profile: home AO · region · join date (Roster) · FNG AO and date (FNG column) · first post.
 - Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), longest and current streak in days (consecutive region workout days with a post) or weeks, switched with a Days / Weeks toggle shared with the Gloom Report, last post, average workout size, and Q Source (sessions attended and led, from the QSource and Q QSource columns; separate from workouts).
@@ -76,7 +76,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 - **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits.
 - **Where they've Q'd:** every active AO (Sites tab, not retired or Q-Source only), filled in where the PAX has Q'd with the count and last Q date, outlined where they haven't yet; all time.
 - Q Source sessions, special events (AO names with a year or CSAUP), Q history and a full workout log (its count matches the Posts card).
-- Region tables, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked). Checkboxes above the region tables choose whether to include downrange PAX (a region in parentheses, e.g. Raid (Delta)) and 2.0s; both unchecked by default and remembered in the browser. Kotter and Q Kotter list the longest-gone first. Their **Export list** button copies or downloads the list, either formatted as `| @Name | Days Since |` rows or as plain `@Name @Name …`.
+- **Leaderboards** (formerly Region tables): each tab shows the top 10 and, below a gap ("⋯ 137 more PAX ⋯"), the selected PAX's own row highlighted with their rank and 2 PAX either side, e.g. "Bam Bam: #150 of 299". The selected PAX is always ranked even if a checkbox would hide them, a note says when they aren't on a list (e.g. Kotter), and **Show all** lists everyone. Tabs, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked). Checkboxes above the region tables choose whether to include downrange PAX (a region in parentheses, e.g. Raid (Delta)) and 2.0s; both unchecked by default and remembered in the browser. Kotter and Q Kotter list the longest-gone first. Their **Export list** button copies or downloads the list, either formatted as `| @Name | Days Since |` rows or as plain `@Name @Name …`.
 
 The challenge (name and goals) comes from the optional `CHALLENGE` repository variable; without it these sections are hidden. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
 
@@ -189,7 +189,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `gloom-report.html`, `insights.js` | Gloom Report page (formerly Insights): KPIs, trends, workout-size histogram, AO table, leaderboards, FNG's, regulars gone quiet |
 | `site-query.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
 | `tower.js` | Tower Challenge progress, shared by the Gloom Report and PAX Vault |
-| `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the region tables |
+| `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
 | `charts.css` | Shared card, chart and table styles |
 | `q-source.html`, `qsource.js` | Q-Source Matrix page |
 | `manifest.webmanifest` | Installable app: name, icons and start page |

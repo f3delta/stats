@@ -106,7 +106,7 @@ function findPax(q){
   return names.find(n => n.toLowerCase() === q) || names.find(n => n.toLowerCase().startsWith(q)) || names.find(n => n.toLowerCase().includes(q)) || null;
 }
 function choose(name){
-  WHO = name; logAll = false; $("findErr").textContent = "";
+  WHO = name; logAll = false; TBL.all = false; $("findErr").textContent = "";   // leaderboards fold back to the top 10 + this PAX
   if (name) $("find").value = name;
   saveState(); render();
   if (name) $("profile").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
@@ -338,9 +338,10 @@ function log(p, list){
 $("logMore").addEventListener("click", () => { logAll = !logAll; log(WHO, (PAX.get(WHO) || []).filter(inScope)) });
 
 // ---- Region tables: All PAX, Kotter, Q Kotter, Q Source, AOs (as on the F3 South Fork tools)
-const KOTTER_FROM = 14, Q_KOTTER_FROM = 30, KOTTER_TO = 364, TABLE_ROWS = 50;
+const KOTTER_FROM = 14, Q_KOTTER_FROM = 30, KOTTER_TO = 364;
+const TOP_N = 10, NEIGHBORS = 2;   // leaderboards: the top 10, then the selected PAX with 2 either side
 const todayT = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())/DAY };   // Kotter "days since" counts to today
-const TBL = {tab:"pax", q:"", all:false, sort:{pax:{key:"posts",dir:-1}, kotter:{key:"days",dir:-1}, qkotter:{key:"days",dir:-1}, qsource:{key:"posts",dir:-1}, aos:{key:"aos",dir:-1}}};
+const TBL = {tab:"pax", all:false, sort:{pax:{key:"posts",dir:-1}, kotter:{key:"days",dir:-1}, qkotter:{key:"days",dir:-1}, qsource:{key:"posts",dir:-1}, aos:{key:"aos",dir:-1}}};
 const dateCell = t => t == null ? "–" : `${dOf(t).getUTCMonth()+1}/${dOf(t).getUTCDate()}/${String(dOf(t).getUTCFullYear()).slice(2)}`;
 function allTimeStats(){
   const m = new Map();
@@ -447,7 +448,7 @@ function exportText(){
 function drawExport(){ $("xpText").value = exportText(); $("xpMsg").textContent = "" }
 $("tblExport").addEventListener("click", () => {
   $("xpTitle").textContent = `Export ${TABLES[TBL.tab].label} list`;
-  $("xpSub").textContent = `${fmt(EXPORT_ROWS.length)} PAX, in the table's current order${TBL.q ? " and search" : ""}, using the checkboxes above.`;
+  $("xpSub").textContent = `${fmt(EXPORT_ROWS.length)} PAX, in the table's current order, using the checkboxes above.`;
   drawExport(); $("xp").showModal();
 });
 $("xp").addEventListener("change", e => { if (e.target.name === "xpFmt") drawExport() });
@@ -465,24 +466,37 @@ $("xpSave").addEventListener("click", () => {
 
 function regionTable(){
   drawTabs();
-  const T = TABLES[TBL.tab], st = TBL.sort[TBL.tab], q = TBL.q.trim().toLowerCase();
+  const T = TABLES[TBL.tab], st = TBL.sort[TBL.tab];
   $("tblSub").textContent = T.sub();
   $("tblInfo").innerHTML = infoTip(T.info(), T.label);
-  let rows = T.rows().filter(r => nameShown(r.name) && (!q || r.name.toLowerCase().includes(q)));
+  let rows = T.rows().filter(r => nameShown(r.name) || r.name === WHO);   // the selected PAX is always ranked
   rows.sort((a,b) => { const x = a[st.key], y = b[st.key]; return (typeof x === "string" ? x.localeCompare(y) : (x ?? -1e9) - (y ?? -1e9)) * st.dir || b.posts - a.posts || a.name.localeCompare(b.name) });
-  const shown = TBL.all || q ? rows : rows.slice(0, TABLE_ROWS);
-  $("tbl").innerHTML = `<thead><tr>${T.cols.map(([k,l]) => `<th${st.key===k ? ` aria-sort="${st.dir>0?"ascending":"descending"}"` : ""}><button type="button" data-sort="${k}">${l}</button>${T.tips && T.tips[k] ? infoTip(T.tips[k](), l) : ""}</th>`).join("")}</tr></thead><tbody>${
-    shown.length ? shown.map(r => `<tr>${T.cols.map(([k]) => k === "name" ? `<td class="name">${nameBtn(r.name)}</td>` : `<td${TBL.tab === "tower" && k === "pct" ? ` data-tip="${esc(r.name)}\n${esc(towerPctTip(r))}"` : ""}>${T.cell[k] ? T.cell[k](r[k]) : fmt(r[k])}</td>`).join("")}</tr>`).join("")
-    : `<tr><td class="empty" colspan="${T.cols.length}">${QSOURCE || TBL.tab !== "qsource" ? "No PAX here." : "Needs the live sheet."}</td></tr>`}</tbody>`;
-  $("tblMore").hidden = !!q || rows.length <= TABLE_ROWS;
-  $("tblMore").textContent = TBL.all ? `Show the first ${TABLE_ROWS}` : `Show all ${fmt(rows.length)}`;
-  $("tblCount").textContent = `${fmt(rows.length)} PAX`;
+  // Top-N + anchored user rank: the top 10, a gap, then the selected PAX with their neighbours
+  rows.forEach((r, i) => r.rank = i + 1);
+  const me = WHO ? rows.findIndex(r => r.name === WHO) : -1;
+  let shown = rows, gap = -1;
+  if (!TBL.all){
+    shown = rows.slice(0, TOP_N);
+    if (me >= TOP_N){
+      const from = Math.max(TOP_N, me - NEIGHBORS);
+      if (from > TOP_N) gap = shown.length;
+      shown = shown.concat(rows.slice(from, me + NEIGHBORS + 1));
+    } else if (me >= 0) shown = rows.slice(0, Math.max(TOP_N, me + NEIGHBORS + 1));
+  }
+  const skipped = gap >= 0 ? shown[gap].rank - TOP_N - 1 : 0;
+  const rowHtml = r => `<tr${r.name === WHO ? ' class="me" aria-current="true"' : ""}><td class="rk">${r.rank}</td>${T.cols.map(([k]) => k === "name" ? `<td class="name">${nameBtn(r.name)}</td>` : `<td${TBL.tab === "tower" && k === "pct" ? ` data-tip="${esc(r.name)}\n${esc(towerPctTip(r))}"` : ""}>${T.cell[k] ? T.cell[k](r[k]) : fmt(r[k])}</td>`).join("")}</tr>`;
+  $("tbl").innerHTML = `<thead><tr><th class="rk">#</th>${T.cols.map(([k,l]) => `<th${st.key===k ? ` aria-sort="${st.dir>0?"ascending":"descending"}"` : ""}><button type="button" data-sort="${k}">${l}</button>${T.tips && T.tips[k] ? infoTip(T.tips[k](), l) : ""}</th>`).join("")}</tr></thead><tbody>${
+    shown.length ? shown.map((r, i) => (i === gap ? `<tr class="gap"><td colspan="${T.cols.length + 1}">⋯ ${fmt(skipped)} more PAX ⋯</td></tr>` : "") + rowHtml(r)).join("")
+      + (WHO && me < 0 ? `<tr class="gap"><td colspan="${T.cols.length + 1}">${esc(WHO)} isn't on this list${TBL.tab === "kotter" || TBL.tab === "qkotter" ? " (good news)" : ""}.</td></tr>` : "")
+    : `<tr><td class="empty" colspan="${T.cols.length + 1}">${QSOURCE || TBL.tab !== "qsource" ? "No PAX here." : "Needs the live sheet."}</td></tr>`}</tbody>`;
+  $("tblMore").hidden = rows.length <= shown.length && !TBL.all;
+  $("tblMore").textContent = TBL.all ? `Show the top ${TOP_N}${WHO ? ` and ${WHO}` : ""}` : `Show all ${fmt(rows.length)}`;
+  $("tblCount").textContent = me >= 0 ? `${WHO}: #${fmt(me + 1)} of ${fmt(rows.length)}` : `${fmt(rows.length)} PAX`;
   EXPORT_ROWS = rows; $("tblExport").hidden = !EXPORTABLE.includes(TBL.tab) || !rows.length;
 }
 $("tblTabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b) return; TBL.tab = b.dataset.tab; TBL.all = false; regionTable() });
 $("tblTabs").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const ks = Object.keys(TABLES), i = ks.indexOf(TBL.tab); TBL.tab = ks[(i + (e.key === "ArrowRight" ? 1 : ks.length - 1)) % ks.length]; TBL.all = false; regionTable(); $("tblTabs").querySelector('[aria-selected="true"]').focus(); e.preventDefault() });
 $("tbl").addEventListener("click", e => { const b = e.target.closest("button[data-sort]"); if (!b) return; const st = TBL.sort[TBL.tab], k = b.dataset.sort; if (st.key === k) st.dir *= -1; else { st.key = k; st.dir = k === "name" ? 1 : -1 } regionTable() });
-$("tblSearch").addEventListener("input", () => { TBL.q = $("tblSearch").value; regionTable() });
 $("tblMore").addEventListener("click", () => { TBL.all = !TBL.all; regionTable() });
 
 const BOARD_INFO = {

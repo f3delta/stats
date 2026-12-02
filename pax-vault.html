@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="65">
+<meta name="stats-build" content="66">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>PAX Vault</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=65"></script>
+<script src="palette.js?v=66"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=65">
-<link rel="stylesheet" href="palettes.css?v=65">
-<link rel="stylesheet" href="charts.css?v=65">
+<link rel="stylesheet" href="site.css?v=66">
+<link rel="stylesheet" href="palettes.css?v=66">
+<link rel="stylesheet" href="charts.css?v=66">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -44,6 +44,11 @@
 .ttabs button[aria-selected="true"]{background:var(--h4);color:var(--t4)}
 .ttabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #tbl td.name{min-width:140px}
+/* Leaderboards: rank column, the selected PAX's row, and the gap between the top 10 and them */
+#tbl .rk{width:2.8em;text-align:right;font:500 12px var(--mono);color:var(--muted);padding-right:4px}
+#tbl tr.me td{background:color-mix(in srgb,var(--h4) 18%,transparent);font-weight:600}
+#tbl tr.me td:first-child{box-shadow:inset 3px 0 0 var(--h4);color:var(--ink)}
+#tbl tr.gap td{text-align:center;font:500 12px var(--mono);color:var(--muted);padding:6px;letter-spacing:.04em}
 /* Tower Challenge */
 .tpct{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .tpct b{font-family:var(--display);font-size:44px;line-height:1}
@@ -237,10 +242,10 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
 
 
   <section class="panel" id="tables">
-    <div class="card-head"><h2>Region tables<span id="tblInfo"></span></h2><button type="button" class="more" id="tblExport" hidden>Export list</button></div>
-    <div class="ttabs" id="tblTabs" role="tablist" aria-label="Region tables"></div>
+    <div class="card-head"><h2>Leaderboards<span id="tblInfo"></span></h2><button type="button" class="more" id="tblExport" hidden>Export list</button></div>
+    <div class="ttabs" id="tblTabs" role="tablist" aria-label="Leaderboards"></div>
     <p class="sub" id="tblSub" style="margin:0"></p>
-    <div class="tools"><input type="search" id="tblSearch" placeholder="Find a PAX" aria-label="Find a PAX in the table"><span class="filters" id="tblFilters" role="group" aria-label="Show these PAX"></span><span class="source" id="tblCount"></span></div>
+    <div class="tools"><span class="filters" id="tblFilters" role="group" aria-label="Show these PAX"></span><span class="source" id="tblCount"></span></div>
     <div class="tbl-wrap"><table class="t" id="tbl"></table></div>
     <button class="more" id="tblMore" type="button"></button>
   </section>
@@ -262,12 +267,12 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=65"></script>
-<script src="config.js?v=65"></script>
-<script src="data.js?v=65"></script>
-<script src="site.js?v=65"></script>
-<script src="picker.js?v=65"></script>
-<script src="tower.js?v=65"></script>
-<script src="vault.js?v=65"></script>
+<script src="site-config.js?v=66"></script>
+<script src="config.js?v=66"></script>
+<script src="data.js?v=66"></script>
+<script src="site.js?v=66"></script>
+<script src="picker.js?v=66"></script>
+<script src="tower.js?v=66"></script>
+<script src="vault.js?v=66"></script>
 </body>
 </html>
