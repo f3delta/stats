@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.41.1 (build 69) - 2026-12-02
+
+- Link previews always use https for the card image and page links. GitHub reported the site address as http://, and some apps skip non-https preview images.
+
 ## v1.41.0 (build 68) - 2026-12-02
 
 - Link previews. Every page now names its page and region in its title (e.g. "PAX Vault · F3 SacTown") and has a description and preview tags. Links pasted into messages and social apps show a large card instead of a plain title.
