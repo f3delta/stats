@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.34.0 (build 59) - 2026-12-02
+
+- Launch animation works with any region's logo. Round badges fill the ring as before. Square, wide and tall logos are sized to stay inside the ring. Dark logos on see-through backgrounds get a white disc behind them.
+- The ring, glow and "Stats" in the launch animation use the theme's accent colour (e.g. red at Christmas).
+- A broken logo link now shows the org's initials (F3 / FiA) in a ring in the launch animation, page header and Settings preview, instead of falling back to the SacTown logo.
+
 ## v1.33.0 (build 58) - 2026-12-01
 
 - Removed the built-in copy of the data from the site (data.js shrank from 163 KB to 10 KB). Each browser now saves the last live data it loaded and shows it straight away on the next visit while it checks the sheet.
