@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.42.2 (build 72) - 2026-12-02
+
+- Fixed: the page title could jump to the top right of the header, next to the region name, when the Share button wasn't there (e.g. a phone still running the previous version's script). The region name and title now always sit beside the logo.
+
 ## v1.42.1 (build 71) - 2026-12-02
 
 - Gloom Report: "Missing in action" is now "Kotters".
