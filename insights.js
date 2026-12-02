@@ -291,7 +291,7 @@ function towerBoard(){
     .map(([p, ws]) => ({name:p, ...towerProgress(p, ws, QSOURCE, SITES, TOWER)}))
     .sort((a,b) => b.pct - a.pct || b.posts - a.posts || a.name.localeCompare(b.name));
   const done = rows.filter(r => r.pct >= 100).length, missing = [!QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
-  $("twTitle").textContent = `Tower Challenge ${G.year}`;
+  $("twTitle").textContent = `${challengeName()} ${G.year}`;
   $("twSub").textContent = `${towerRuleText(SITES)}. Most complete first; tap a name for their full progress in the PAX Vault. Not affected by the date range.` + (missing.length ? ` Not available yet: ${missing.join("; ")}.` : "");
   const avg = rows.length ? rows.reduce((s,r) => s + r.pct, 0)/rows.length : 0;
   $("twSum").innerHTML = rows.length ? [`<span><b>${fmt(rows.length)}</b> PAX in the running</span>`, `<span><b>${done}</b> complete</span>`, `<span><b>${rows.filter(r => r.pct >= 75).length}</b> at 75%+</span>`, `<span>average <b>${Math.floor(avg)}%</b></span>`].join("") : "";
@@ -362,7 +362,7 @@ const PANEL_INFO = {
   bPosts: () => `PAX with the most posts in the range. Tap a name to open them in the PAX Vault.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
   bQs: () => `PAX who Q'd the most workouts in the range (co-Qs count for each).\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
   bStreak: () => (STREAK_UNIT === "days" ? `Longest run of consecutive region workout days with a post, within the range. Days with no workout anywhere in the region don't break it (as Daily Streak on the PAX Vault).` : `Most consecutive Monday–Sunday weeks with at least one post, within the range.`) + ` Switch with Days / Weeks.\nData: ${colsUsed("master",["date","pax","post"])}`,
-  tower: () => `Everyone who posted in ${CONFIG.tower.year}, ranked by Tower %: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Same numbers as the PAX Vault's Tower Challenge table; downrange PAX and 2.0s are left out. Goals are set in site-config.js.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
+  tower: () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Same numbers as the PAX Vault's Tower Challenge table; downrange PAX and 2.0s are left out. Goals are set in site-config.js.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   newpax: () => `PAX marked as an FNG on a post in the range (${CONFIG.cols.master.fng} = 1), newest first, with the AO and date.\nData: ${colsUsed("master",["date","ao","pax","post","fng"])}`,
   mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Downrange PAX (a region in parentheses, e.g. Raid (Delta)) are left out. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`
 };

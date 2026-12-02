@@ -4,6 +4,9 @@
 // Tower % = everything done (each goal capped at its target) ÷ everything required,
 // which ranks PAX the same way as the F3 South Fork tools.
 
+// The challenge's name (CHALLENGE variable / site-config.js), and the label for its % ("Tower %")
+const challengeName = () => CONFIG.tower.name || "Tower Challenge";
+const challengePctLabel = () => (challengeName().replace(/\s*challenge\s*$/i, "") || "Challenge") + " %";
 // Challenge sites: Sites rows with Challenge = Y; with no Challenge column, every active site
 function towerSites(sites){
   const marked = [...sites].filter(([,v]) => v.challenge).map(([ao]) => ao);

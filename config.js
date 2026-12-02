@@ -21,7 +21,8 @@ function mergeConfig(base, over){
   for (const k of ["org","region","website","logo","sheet"]) if (typeof over[k] === "string" && over[k].trim()) out[k] = over[k].trim();
   if (out.org !== "FiA") out.org = "F3";
   for (const t of Object.keys(out.tabs)) if (over.tabs && typeof over.tabs[t] === "string" && over.tabs[t].trim()) out.tabs[t] = over.tabs[t].trim();
-  if (over.tower && typeof over.tower === "object") for (const k of Object.keys(out.tower)){ const v = Number(over.tower[k]); if (Number.isFinite(v) && v >= 0) out.tower[k] = Math.round(v) }
+  if (over.tower && typeof over.tower === "object" && typeof over.tower.name === "string" && over.tower.name.trim()) out.tower.name = over.tower.name.trim();
+  if (over.tower && typeof over.tower === "object") for (const k of Object.keys(out.tower)){ if (k === "name") continue; const v = Number(over.tower[k]); if (Number.isFinite(v) && v >= 0) out.tower[k] = Math.round(v) }
   for (const t of Object.keys(out.cols)) for (const f of Object.keys(out.cols[t]))
     if (over.cols && over.cols[t] && typeof over.cols[t][f] === "string" && over.cols[t][f].trim()) out.cols[t][f] = over.cols[t][f].trim();
   return out;

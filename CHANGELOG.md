@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.36.0 (build 61) - 2026-12-02
+
+- The TOWER repository variable is now CHALLENGE, and it takes a "name" first, e.g. {"name": "Tower Challenge", "year": 2027}. The name is used in the Gloom Report and PAX Vault titles, the Vault's table tab, the % column (e.g. "Tower %") and the explanations.
+- The build checks all variables before writing anything, so a failed build never leaves a half-built site.
+
 ## v1.35.0 (build 60) - 2026-12-02
 
 - New deploy workflow (.github/workflows/pages.yml) and build script (scripts/build.py). Each region sets its sheet, org, region name, logo, website, tab and column names and Tower goals as GitHub repository variables; no code changes needed.

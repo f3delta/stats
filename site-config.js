@@ -14,6 +14,6 @@ const DEFAULT_CONFIG = {
     roster: { name: "F3 Name", joined: "Date Joined", region: "Region" },
     tower:  { name: "PAX Name", events: "1st F Events" }   // other Tower Data columns are the 1st F events themselves (Y = attended)
   },
-  // The Tower Challenge: goals for one calendar year
-  tower: { year: 2026, posts: 150, siteVisits: 3, qs: 15, qsourceQs: 1, qsource: 20, events: 1 }
+  // The yearly challenge (Tower Challenge): its name, then the goals for one calendar year
+  tower: { name: "Tower Challenge", year: 2026, posts: 150, siteVisits: 3, qs: 15, qsourceQs: 1, qsource: 20, events: 1 }
 };
