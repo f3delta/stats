@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="59">
+<meta name="stats-build" content="60">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,12 +18,12 @@
 <title>Settings</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=59"></script>
+<script src="palette.js?v=60"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=59">
-<link rel="stylesheet" href="palettes.css?v=59">
+<link rel="stylesheet" href="site.css?v=60">
+<link rel="stylesheet" href="palettes.css?v=60">
 <style>
 /* Settings: region, sheet, tabs and column names */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
@@ -134,11 +134,11 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
       <h2>Save</h2>
       <div class="actions">
         <button type="submit" class="btn primary">Save on this device</button>
-        <button type="button" class="btn" id="download">Download site-config.js</button>
+        <button type="button" class="btn" id="download">Copy GitHub variables</button>
         <button type="button" class="btn" id="reset">Reset to the site's settings</button>
         <span class="msg" id="saveMsg" aria-live="polite"></span>
       </div>
-      <p class="howto"><b>Save on this device</b> applies the settings in this browser straight away, so you can try them out. To change the site for <b>everyone</b>, click <b>Download site-config.js</b> and replace <code>site-config.js</code> in the site's GitHub repository with it (or ask Claude to commit it).</p>
+      <p class="howto"><b>Save on this device</b> applies the settings in this browser straight away, so you can try them out. To change the site for <b>everyone</b>, click <b>Copy GitHub variables</b>, then in the site's GitHub repository go to <b>Settings › Secrets and variables › Actions › Variables</b>, set each one, and run the <b>Deploy to GitHub Pages</b> workflow (Actions tab › Run workflow).</p>
     </section>
   </div>
   </form>
@@ -146,10 +146,10 @@ legend{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;c
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=59"></script>
-<script src="config.js?v=59"></script>
-<script src="data.js?v=59"></script>
-<script src="site.js?v=59"></script>
-<script src="settings.js?v=59"></script>
+<script src="site-config.js?v=60"></script>
+<script src="config.js?v=60"></script>
+<script src="data.js?v=60"></script>
+<script src="site.js?v=60"></script>
+<script src="settings.js?v=60"></script>
 </body>
 </html>

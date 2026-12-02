@@ -1,7 +1,7 @@
 // Settings page: theme colors (per device, applied instantly) and the region's
 // name, logo and link. Region settings save to this browser (applies straight
-// away) or download as site-config.js to change the site for everyone. The sheet,
-// tab, column and Tower Challenge settings stay as they are in site-config.js.
+// away) or copy as GitHub repository variables to change the site for everyone
+// (scripts/build.py turns those into site-config.js when the site is published).
 const $ = id => document.getElementById(id);
 
 // ---- Theme colors
@@ -67,17 +67,11 @@ $("form").addEventListener("submit", e => {
 $("download").addEventListener("click", () => {
   const c = read();
   if (!c.region) return say("Enter a region name.", false);
-  const cfg = mergeConfig(DEFAULT_CONFIG, c);
-  const text = `// Site-wide settings: region, branding, which Google Sheet, tabs and columns to read.
-// Everyone sees these. The Settings page can override the region details on one device,
-// and its "Download site-config.js" button produces a replacement for this file.
-const DEFAULT_CONFIG = ${JSON.stringify(cfg, null, 2)};
-`;
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], {type:"text/javascript"}));
-  a.download = "site-config.js"; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  say("Downloaded site-config.js. Replace the file in the GitHub repo to apply it for everyone.", true);
+  // One "NAME: value" line per repository variable (LOGO_URL only when it's a full link)
+  const text = [["ORG", c.org], ["REGION", c.region], ["WEBSITE", c.website], ["LOGO_URL", /^https?:\/\//.test(c.logo) ? c.logo : ""]]
+    .filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`).join("\n");
+  const done = () => say("Copied. In GitHub: Settings › Secrets and variables › Actions › Variables, set each one, then run the Deploy to GitHub Pages workflow.", true);
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(done, () => { prompt("Copy these GitHub variables:", text); done() });
 });
 function useSite(){
   try { localStorage.removeItem(CONFIG_KEY) } catch(e) {}
