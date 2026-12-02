@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.39.0 (build 66) - 2026-12-02
+
+- PAX Vault: "Region tables" are now "Leaderboards" and show where the selected PAX ranks. Each tab shows the top 10, then a gap, then the PAX's own row (highlighted, with their rank) and 2 PAX either side. A rank column and "Name: #150 of 299" were added. The table search is gone; Show all still lists everyone.
+- The selected PAX is always ranked, even when a checkbox would hide them. A note says when they aren't on a list (e.g. not on Kotter).
+
 ## v1.38.1 (build 65) - 2026-12-02
 
 - Settings: picking a theme color now always shows it straight away. Before, during a holiday with Automatic holiday colors on, the holiday colors stayed and the pick only took effect after the holiday. Now the pick wins, Automatic holiday colors switches off, and a note says so.
