@@ -26,13 +26,15 @@ TABS and COLUMNS can only name the fields the site already reads (see CLAUDE.md)
 
   python3 scripts/build.py            # reads the variables from the environment
 """
-import io, json, os, re, shutil, subprocess, sys, urllib.request
+import html, io, json, os, re, shutil, subprocess, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 SKIP = {".git", ".github", "scripts", "_site", "CLAUDE.md", "CHANGELOG.md", "README.md", "BUILD", "VERSION", "CNAME", "m.png", "__pycache__"}
 PROBLEMS = []          # [{name, why}] passed to the pages, which show them with what to set
+LOGO = {}              # the trimmed logo and whether it needs a white backing (for the link-preview card)
+FONTS = ROOT / "scripts" / "fonts"   # Barlow Condensed (SIL Open Font License, see OFL.txt), the site's heading font
 
 
 def problem(name, why):
@@ -151,6 +153,7 @@ def make_icons(data):
     bbox = logo.getchannel("A").getbbox()            # then trim see-through margins
     if bbox:
         logo = logo.crop(bbox)
+    LOGO.update(img=logo, clear=clear, plate=clear and bg[0] == 255, bg=bg)
 
     def fit(size, share, background):
         canvas = Image.new("RGBA", (size, size), background)
@@ -173,6 +176,85 @@ def make_icons(data):
     return "icons/icon-192.png"
 
 
+# ---- Link previews ---------------------------------------------------------------
+# What messaging apps and social sites show for a link: a title, a line of description
+# and a large card image. They read these tags from the page file (they don't run the
+# page's code or see the part of the address after #), so every page names its region.
+PAGES = {   # file -> (page name, description); the old addresses redirect, so they preview as their new page
+  "gloom-report.html": ("Gloom Report", "Region totals, trends, workout sizes, leaderboards and FNGs for {b}."),
+  "pax-vault.html":    ("PAX Vault", "Every {b} PAX's record: posts, Qs, streaks, milestones and where they rank."),
+  "site-query.html":   ("Site Query", "Everything about one {b} AO: attendance, Qs, FNGs and regulars."),
+  "heatmap.html":      ("Attendance Heatmap", "Every {b} workout by AO and week, with the PAX count."),
+  "q-source.html":     ("Q-Source Matrix", "{b} Q-Source studies: attendance, Qs and who's ready to lead."),
+  "settings.html":     ("Settings", "The {b} stats site's settings."),
+}
+PAGES.update({"insights.html": PAGES["gloom-report.html"], "vault.html": PAGES["pax-vault.html"],
+              "aoquery.html": PAGES["site-query.html"], "qsource.html": PAGES["q-source.html"]})
+
+
+def share_card(brand, app):
+    """icons/share-card.png: 1200x630, the region's logo and name on the site's dark background."""
+    from PIL import Image, ImageDraw, ImageFont
+    W, H = 1200, 630
+    card = Image.new("RGBA", (W, H))
+    top, bottom = (22, 32, 52), (8, 12, 22)
+    d = ImageDraw.Draw(card)
+    for y in range(H):
+        f = y / (H - 1)
+        d.line([(0, y), (W, y)], fill=tuple(round(top[i] + (bottom[i] - top[i]) * f) for i in range(3)) + (255,))
+    gold = (224, 162, 39, 255)
+    d.rectangle((0, H - 14, W, H), fill=gold)
+    # logo on the left, in a ring like the launch animation
+    cx, cy, R = 300, 300, 215
+    d.ellipse((cx - R, cy - R, cx + R, cy + R), outline=gold, width=7)
+    if LOGO.get("plate"):
+        d.ellipse((cx - R + 22, cy - R + 22, cx + R - 22, cy + R - 22), fill=(255, 255, 255, 255))
+    logo = LOGO["img"].copy()
+    box = 2 * (R - 30) if LOGO.get("clear") and 0.85 < logo.width / logo.height < 1.18 and not LOGO.get("plate") else round(2 * (R - 40) / 1.41)
+    logo.thumbnail((box, box), Image.LANCZOS)
+    card.alpha_composite(logo, (cx - logo.width // 2, cy - logo.height // 2))
+    # name, app name and what's inside, on the right
+    def font(name, size):
+        try:
+            return ImageFont.truetype(str(FONTS / name), size)
+        except OSError:
+            return ImageFont.load_default(size)
+    x, maxw = 575, W - 575 - 60
+    size = 112
+    while size > 48 and d.textlength(brand, font=font("BarlowCondensed-Bold.ttf", size)) > maxw:
+        size -= 4
+    fb = font("BarlowCondensed-Bold.ttf", size)
+    fa, ft = font("BarlowCondensed-SemiBold.ttf", 46), font("BarlowCondensed-SemiBold.ttf", 34)
+    d.text((x, 200), brand, font=fb, fill=(255, 255, 255, 255), anchor="ls")
+    d.text((x, 270), " ".join(app.upper()), font=fa, fill=gold, anchor="ls")
+    d.text((x, 360), "Workouts · PAX · Leaderboards", font=ft, fill=(170, 181, 200, 255), anchor="ls")
+    d.text((x, 408), "Q-Source · Heatmap", font=ft, fill=(170, 181, 200, 255), anchor="ls")
+    card.convert("RGB").save(OUT / "icons" / "share-card.png", optimize=True)
+
+
+def preview_tags(page, brand, app, site_url, ver):
+    name, desc = PAGES.get(page, (None, None))
+    e = lambda v: html.escape(v, quote=True)
+    title = f"{name} · {brand}" if name else f"{brand} {app}"
+    desc = desc.format(b=brand) if desc else f"Workout stats for {brand}: the Gloom Report, PAX Vault, Site Query, Heatmap and Q-Source."
+    tags = [f'<meta name="description" content="{e(desc)}">',
+            '<meta property="og:type" content="website">',
+            f'<meta property="og:site_name" content="{e(brand + " " + app)}">',
+            f'<meta property="og:title" content="{e(title)}">',
+            f'<meta property="og:description" content="{e(desc)}">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            f'<meta name="twitter:title" content="{e(title)}">',
+            f'<meta name="twitter:description" content="{e(desc)}">']
+    if site_url:
+        tags.append(f'<meta property="og:url" content="{e(site_url + ("" if page == "index.html" else page))}">')
+    if (OUT / "icons" / "share-card.png").exists():
+        img = f'{site_url}icons/share-card.png?v={ver}'   # absolute when the Pages address is known (most apps need it)
+        tags += [f'<meta property="og:image" content="{e(img)}">', '<meta property="og:image:width" content="1200">',
+                 '<meta property="og:image:height" content="630">', f'<meta property="og:image:alt" content="{e(brand + " " + app)}">',
+                 f'<meta name="twitter:image" content="{e(img)}">']
+    return title, "\n".join(tags)
+
+
 def logo_version():
     """A short fingerprint of the icons, added to their links (?v=...) so browsers and caches
     such as Cloudflare fetch the new images as soon as the logo changes."""
@@ -192,12 +274,17 @@ def main():
         data = fetch_logo(env("LOGO_URL"))
         cfg["logo"] = (make_icons(data) if data else None) or ""
     cfg["logoSource"] = env("LOGO_URL")               # as set, shown on the Settings page
+    brand = f'{cfg["org"]} {cfg["region"]}'.strip()
+    if LOGO and brand and cfg["app"]:
+        share_card(brand, cfg["app"])
     ver = logo_version()
     if cfg["logo"]:
         cfg["logo"] += f"?v={ver}"
     cfg["problems"] = PROBLEMS
     setup = run_config_js(cfg)["setup"]                # the same check the pages run
-    brand = f'{cfg["org"]} {cfg["region"]}'.strip()
+    site_url = env("SITE_URL")                         # the site's address (the workflow reads it from GitHub Pages)
+    if site_url and not site_url.endswith("/"):
+        site_url += "/"
 
     (OUT / "site-config.js").write_text(
         "// Generated by scripts/build.py from the repository's variables (Settings > Secrets and variables > Actions).\n"
@@ -217,6 +304,10 @@ def main():
             s = s.replace("<title>Stats</title>", f"<title>{brand} {cfg['app']}</title>" if brand else f"<title>{cfg['app']}</title>")
         # icon links carry the icons' fingerprint, so a new logo shows up straight away
         s = re.sub(r'((?:href|src)="/?(?:icons/[\w-]+\.png|favicon\.ico))"', rf'\1?v={ver}"', s)
+        # link previews: the page and region name in the title, plus the preview tags
+        if brand and cfg["app"] and not setup:
+            title, tags = preview_tags(page.name, brand, cfg["app"], site_url, ver)
+            s = re.sub(r"<title>[^<]*</title>", lambda m: f"<title>{html.escape(title)}</title>\n{tags}", s, count=1)
         page.write_text(s)
     m = json.loads((OUT / "manifest.webmanifest").read_text())
     for ic in m.get("icons", []):

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.41.0 (build 68) - 2026-12-02
+
+- Link previews. Every page now names its page and region in its title (e.g. "PAX Vault · F3 SacTown") and has a description and preview tags. Links pasted into messages and social apps show a large card instead of a plain title.
+- The build makes the preview card (1200×630) from each region's logo, name and app name: the logo in a gold ring on the site's dark background, in the site's heading font. Other regions' links preview as their own.
+
 ## v1.40.0 (build 67) - 2026-12-02
 
 - New Share button at the top right of every page. It shares a link that opens the page exactly as shown: date range and comparison, the PAX Vault's PAX and leaderboard tab, and Site Query's AO. Phones get the share sheet; computers copy the link, with a "Link copied" note.
