@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.42.0 (build 70) - 2026-12-02
+
+- Date picker: quarter quick options. A row of this year's Q1–Q4 (quarters that haven't started are greyed out). A quarter is labelled "Q2 2026", compares with the quarter before by default, steps a quarter at a time with ◀ ▶ (across years too), and shares as #2026-q2.
+
 ## v1.41.1 (build 69) - 2026-12-02
 
 - Link previews always use https for the card image and page links. GitHub reported the site address as http://, and some apps skip non-https preview images.
