@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.35.0 (build 60) - 2026-12-02
+
+- New deploy workflow (.github/workflows/pages.yml) and build script (scripts/build.py). Each region sets its sheet, org, region name, logo, website, tab and column names and Tower goals as GitHub repository variables; no code changes needed.
+- The build makes the page logo, favicon and home-screen icons from LOGO_URL, using the logo's own background colour (or white behind dark see-through logos). It also puts the region's name into the pages and app manifest.
+- Settings: "Download site-config.js" is now "Copy GitHub variables".
+- README: new "Run it for your region" guide.
+
 ## v1.34.0 (build 59) - 2026-12-02
 
 - Launch animation works with any region's logo. Round badges fill the ring as before. Square, wide and tall logos are sized to stay inside the ring. Dark logos on see-through backgrounds get a white disc behind them.

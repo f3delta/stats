@@ -1,0 +1,55 @@
+# Builds the site with this repository's variables and publishes it to GitHub Pages.
+# Set the variables in Settings > Secrets and variables > Actions > Variables (see README:
+# "Run it for your region"), and Settings > Pages > Source: GitHub Actions.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # "Run workflow" after changing a variable
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow==11.0.0
+      - name: Build the site from the repository variables
+        env:
+          SHEET: ${{ vars.SHEET }}
+          ORG: ${{ vars.ORG }}
+          REGION: ${{ vars.REGION }}
+          LOGO_URL: ${{ vars.LOGO_URL }}
+          WEBSITE: ${{ vars.WEBSITE }}
+          APP_NAME: ${{ vars.APP_NAME }}
+          TABS: ${{ vars.TABS }}
+          COLUMNS: ${{ vars.COLUMNS }}
+          TOWER: ${{ vars.TOWER }}
+        run: python3 scripts/build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    # Publishes only once the region is set up (REGION variable set, Pages source = GitHub Actions)
+    if: vars.REGION != ''
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
