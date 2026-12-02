@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.37.0 (build 62) - 2026-12-02
+
+- No defaults: the code no longer contains any region's settings. site-config.js is empty in the repo, and the build fills it in from the repository variables.
+- Required variables: SHEET, ORG, REGION, LOGO_URL, WEBSITE, APP_NAME, TABS and COLUMNS (every tab and column). If any is missing or wrong, every page shows "This site isn't set up yet" with a table of what to fix, instead of loading data. Nothing is fetched from the sheet until then.
+- CHALLENGE is optional. Without it, the challenge sections (Gloom Report standings, PAX Vault card and table tab) are hidden and the Tower Data tab isn't read.
+- The build never fails over a variable: it publishes the explanation page and lists the problems as warnings.
+- The pages and app manifest no longer mention SacTown before the build fills them in. The placeholder icons are neutral, and SacTown's logo is now logos/f3-sactown.png.
+- Fixed: cards marked hidden could still show because of their display style.
+
 ## v1.36.0 (build 61) - 2026-12-02
 
 - The TOWER repository variable is now CHALLENGE, and it takes a "name" first, e.g. {"name": "Tower Challenge", "year": 2027}. The name is used in the Gloom Report and PAX Vault titles, the Vault's table tab, the % column (e.g. "Tower %") and the explanations.

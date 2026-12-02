@@ -1,19 +1,4 @@
-// Site-wide settings: region, branding, which Google Sheet, tabs and columns to read.
-// Everyone sees these. The Settings page can override them on one device, and its
-// "Download site-config.js" button produces a replacement for this file.
-const DEFAULT_CONFIG = {
-  org: "F3",                       // "F3" or "FiA"
-  region: "SacTown",               // region name without F3 / FiA
-  website: "https://f3sactown.com/",
-  logo: "icons/icon-192.png",      // image link (full URL or a file in this repo)
-  sheet: "https://docs.google.com/spreadsheets/d/1_R4F0syR4m7eBen4j92PJCFeGrxEvNrbrL7LxFG46So/edit",
-  tabs: { master: "Master Data", sites: "Sites", roster: "Roster", tower: "Tower Data" },
-  cols: {
-    master: { date: "Post Date", ao: "AO Name", pax: "PAX Name", fng: "FNG", post: "Post", q: "Q", qsource: "QSource", qqsource: "Q QSource" },
-    sites:  { ao: "AO Name", day: "Day", city: "City", qsource: "Q Source", qsourceOnly: "Q Source Only", retired: "Retired", challenge: "Challenge" },
-    roster: { name: "F3 Name", joined: "Date Joined", region: "Region" },
-    tower:  { name: "PAX Name", events: "1st F Events" }   // other Tower Data columns are the 1st F events themselves (Y = attended)
-  },
-  // The yearly challenge (Tower Challenge): its name, then the goals for one calendar year
-  tower: { name: "Tower Challenge", year: 2026, posts: 150, siteVisits: 3, qs: 15, qsourceQs: 1, qsource: 20, events: 1 }
-};
+// Site settings. There are no defaults: scripts/build.py fills this in from the repository's
+// variables when the site is published (see README, "Run it for your region"). Until the
+// required ones are set, every page explains what's missing instead of loading data.
+const DEFAULT_CONFIG = {};

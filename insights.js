@@ -285,6 +285,7 @@ function boards(ws){
 // Downrange PAX and 2.0s are left out, as on the PAX Vault's table by default. Shared maths in tower.js.
 const TW_ROWS = 15;
 function towerBoard(){
+  $("towerPanel").hidden = !HAS_CHALLENGE; if (!HAS_CHALLENGE) return;   // no CHALLENGE variable: no challenge section
   const G = CONFIG.tower, byPax = new Map();
   WORKOUTS.forEach(w => { if (w.y === G.year) w.pax.forEach(p => { if (!byPax.has(p)) byPax.set(p, []); byPax.get(p).push(w) }) });
   const rows = [...byPax].filter(([p]) => !isDownrangeName(p) && !/\(\s*2\.0\s*\)/.test(p))
@@ -381,7 +382,7 @@ function start(){
 }
 WORKOUTS = fromCache(); prep(); if (WORKOUTS.length) pickRange(); start();
 if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
-Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), fetchCSV(TOWER_CSV_URL)]).then(([m, s, ro, tw]) => {
+Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), HAS_CHALLENGE ? fetchCSV(TOWER_CSV_URL) : Promise.reject()]).then(([m, s, ro, tw]) => {
   if (tw.status === "fulfilled") try { const live = towerFromRows(tw.value); if (live.pax.size) TOWER = live } catch(e) {}
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}

@@ -11,7 +11,7 @@ Use only these columns from the F3 SacTown Data Google Sheet. Ignore every other
 | Sites | AO Name, Day, City, Q Source, Q Source Only, Retired, Challenge |
 | Tower Data | PAX Name, 1st F Events, and the 1st F event columns (e.g. Gloom Beach Classic, Tahoe Triple Crown, Half Marathon), Y = attended |
 
-Don't read, store in a snapshot, or display anything else from the sheet. These are the defaults in `site-config.js`; the Settings page and the `TABS` / `COLUMNS` repository variables (`scripts/build.py`) only let people rename which header each of these fields maps to, not add new fields. Tower Data and Sites › Challenge were added for the Tower Challenge (PAX Vault).
+Don't read, store in a snapshot, or display anything else from the sheet. There are no defaults in the code: the tab and column names come from the `TABS` / `COLUMNS` repository variables (`scripts/build.py`), which only let people name the header each of these fields maps to, not add new fields. Tower Data and Sites › Challenge were added for the Tower Challenge (PAX Vault).
 
 ## Workflow
 
