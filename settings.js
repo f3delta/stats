@@ -49,7 +49,7 @@ function preview(){
   $("brandPrev").textContent = `${c.org} ${c.region || "Region"}`;
   $("logoPrev").src = c.logo || DEFAULT_CONFIG.logo;
 }
-$("logoPrev").onerror = () => { if (!$("logoPrev").src.endsWith(DEFAULT_CONFIG.logo)) $("logoPrev").src = DEFAULT_CONFIG.logo };
+$("logoPrev").onerror = () => { $("logoPrev").src = fallbackLogo() };   // not another region's logo
 $("form").addEventListener("input", preview);
 $("form").addEventListener("change", preview);
 

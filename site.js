@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.33.0";
-const APP_BUILD = 58;
+const APP_VERSION = "1.34.0";
+const APP_BUILD = 59;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -16,7 +16,45 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
 // ---- Launch animation: plays when the app is opened from its home-screen icon (installed app or
 // shortcut; the head script decides) and again when it comes back after 10+ minutes away. Not when
 // moving between pages inside the app. Add ?splash to any page to preview it.
-// The logo springs in on black, a gold ring draws around it, the name rises, then it zooms into the app.
+// The logo springs in on black, a ring in the theme's accent colour draws around it, the name rises,
+// then it zooms into the app. Any region's logo fits: see fitSplashLogo.
+// A stand-in logo (the org's initials in a ring) for when the configured logo can't be loaded
+function fallbackLogo(){
+  const t = escHTML(CONFIG.org || "F3"), fs = t.length > 2 ? 64 : 84;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#1d2330" stroke="#ffffff" stroke-width="8"/><text x="100" y="100" dy=".35em" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${fs}" fill="#ffffff">${t}</text></svg>`);
+}
+// Fit any logo inside the ring:
+// - round badges (see-through corners, about square) fill the ring, as SacTown's does;
+// - anything rectangular is sized so its corners stay inside the ring, with softened corners;
+// - a logo that would vanish on black (dark artwork on a see-through background) gets a white disc behind it.
+// Looking inside the image needs it to be from this site, a data: link or a host that allows it (CORS);
+// otherwise only the shape is used.
+function fitSplashLogo(img, stage){
+  const w = img.naturalWidth, h = img.naturalHeight; if (!w || !h) return;
+  const apply = look => {
+    const a = w / h, square = a > .85 && a < 1.18, plate = !!(look && look.clear && look.dark);
+    stage.classList.toggle("sp-plated", plate);
+    let pw, ph;
+    if (look && look.clear && square && !plate){ pw = ph = 86 }                 // round badge: fill the ring
+    else { const D = plate ? 74 : 90, k = Math.sqrt(1 + a*a); pw = D * a / k; ph = D / k }   // corners on a circle of D%
+    img.style.width = pw + "%"; img.style.height = ph + "%";
+    img.classList.toggle("sp-tile", !(look && look.clear));                    // solid rectangle: round its corners a little
+  };
+  apply(null);
+  const probe = new Image(); probe.crossOrigin = "anonymous";
+  probe.onload = () => {
+    try {
+      const n = 48, c = document.createElement("canvas"); c.width = c.height = n;
+      const x = c.getContext("2d", {willReadFrequently: true}); x.drawImage(probe, 0, 0, n, n);
+      const d = x.getImageData(0, 0, n, n).data, A = (i, j) => d[(j*n + i)*4 + 3];
+      const clear = [A(1,1), A(n-2,1), A(1,n-2), A(n-2,n-2)].every(v => v < 40);
+      let solid = 0, light = 0;
+      for (let k = 0; k < d.length; k += 4) if (d[k+3] > 128){ solid++; if ((.2126*d[k] + .7152*d[k+1] + .0722*d[k+2]) / 255 > .45) light++ }
+      apply({clear, dark: solid > 0 && light / solid < .08});
+    } catch(e) {}                                                               // another site's image without CORS
+  };
+  probe.src = img.src;
+}
 (function(){
   const root = document.documentElement, AWAY = 10 * 60 * 1000;
   const appMode = ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone || /[?&]app\b/.test(location.search);
@@ -24,8 +62,10 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const el = document.createElement("div");
     el.className = "splash" + (calm ? " calm" : ""); el.setAttribute("aria-hidden", "true");
-    el.innerHTML = `<div class="sp-stage"><div class="sp-glow"></div><svg class="sp-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/></svg><img class="sp-logo" alt="" src="${escHTML(CONFIG.logo || DEFAULT_CONFIG.logo)}"></div><div class="sp-title">${escHTML(BRAND)}<span>Stats</span></div>`;
-    el.querySelector("img").onerror = e => { e.target.src = DEFAULT_CONFIG.logo };
+    el.innerHTML = `<div class="sp-stage"><div class="sp-glow"></div><svg class="sp-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/></svg><div class="sp-plate"></div><img class="sp-logo" alt="" src="${escHTML(CONFIG.logo || DEFAULT_CONFIG.logo)}"></div><div class="sp-title">${escHTML(BRAND)}<span>Stats</span></div>`;
+    const img = el.querySelector("img"), stage = el.querySelector(".sp-stage");
+    img.onerror = () => { img.onerror = null; img.src = fallbackLogo() };
+    img.onload = () => fitSplashLogo(img, stage);
     document.body.appendChild(el);
     root.classList.remove("splashing");
     setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), calm ? 300 : 650) }, calm ? 700 : 2200);
@@ -67,7 +107,7 @@ function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(
     a.href = CONFIG.website || "#"; a.setAttribute("aria-label", `${BRAND} home`);
     const img = a.querySelector("img"); if (!img) return;
     img.alt = `${BRAND} logo`;
-    img.onerror = () => { if (!img.src.endsWith(DEFAULT_CONFIG.logo)) img.src = DEFAULT_CONFIG.logo };
+    img.onerror = () => { img.onerror = null; img.src = fallbackLogo() };   // never another region's logo
     img.src = CONFIG.logo || DEFAULT_CONFIG.logo;
   });
   if (document.body.dataset.title) document.title = pageTitle(document.body.dataset.title);
