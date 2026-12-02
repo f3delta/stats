@@ -1,5 +1,5 @@
 // Shared date-range picker, used on every page: ◀ ▶ step buttons, presets
-// (This month, Last month, Last 30/90 days, This year, Last year, All time), an
+// (This month, Last month, Last 30/90 days, This year, Last year, Q1–Q4 of this year, All time), an
 // exact start/end range, and (where a page shows changes) a "Compare to" choice:
 // the previous period, the same dates last year, custom dates, or no comparison.
 // The choice is kept in the link and remembered in this browser; "Reset" (shown once
@@ -75,8 +75,16 @@ function makeRangePicker(o){
   let cur = null;
 
   // ---- ranges and their default comparison
+  // A calendar quarter, as its number (1–4), or 0
+  function quarterOf(a, b){
+    const da = pickD(a), db = pickD(b);
+    return da.getUTCDate() === 1 && da.getUTCMonth() % 3 === 0 && pickD(b + 1).getUTCDate() === 1 && db.getUTCFullYear() === da.getUTCFullYear()
+      && db.getUTCMonth() === da.getUTCMonth() + 2 ? da.getUTCMonth() / 3 + 1 : 0;
+  }
+  const quarterRange = (y, n) => ({k:`${y}-q${n}`, label:`Q${n} ${y}`, a:pickYmd(y, (n-1)*3, 1), b:pickYmd(y, n*3, 0), quarter:n});
   function labelFor(a, b){
     const da = pickD(a), db = pickD(b), monthEnd = pickD(b + 1).getUTCDate() === 1;
+    if (quarterOf(a, b)) return `Q${quarterOf(a, b)} ${da.getUTCFullYear()}`;
     if (da.getUTCDate() === 1 && monthEnd && da.getUTCFullYear() === db.getUTCFullYear() && da.getUTCMonth() === db.getUTCMonth()) return `${MON[da.getUTCMonth()]} ${da.getUTCFullYear()}`;
     if (da.getUTCMonth() === 0 && da.getUTCDate() === 1 && db.getUTCMonth() === 11 && db.getUTCDate() === 31 && da.getUTCFullYear() === db.getUTCFullYear()) return String(da.getUTCFullYear());
     return "Custom";
@@ -87,6 +95,7 @@ function makeRangePicker(o){
     const da = pickD(r.a), y = da.getUTCFullYear(), m = da.getUTCMonth();
     if (/^[A-Z][a-z]+ \d{4}$/.test(r.label)) return {pa:pickYmd(y,m-1,1), pb:pickYmd(y,m,0), prior:"the month before"};
     if (/^\d{4}$/.test(r.label)) return {pa:pickYmd(y-1,0,1), pb:pickYmd(y-1,11,31), prior:String(y-1)};
+    if (/^Q[1-4] \d{4}$/.test(r.label)) return {pa:pickYmd(y,m-3,1), pb:pickYmd(y,m,0), prior:"the quarter before"};
     const len = r.b - r.a + 1; return {pa:r.a - len, pb:r.a - 1, prior:`prior ${len} days`};
   }
   // cmp: "prev" | "ly" | "none" | [a, b]
@@ -107,10 +116,12 @@ function makeRangePicker(o){
       {k:"last-90",    label:"Last 90 days", a:t-89,             b:t},
       {k:"this-year",  label:"This year",    a:pickYmd(y,0,1),   b:t,                  dpa:pickYmd(y-1,0,1), dpb:pickYmd(y-1,m,day), dprior:"same span last year"},
       {k:"last-year",  label:"Last year",    a:pickYmd(y-1,0,1), b:pickYmd(y-1,11,31), dpa:pickYmd(y-2,0,1), dpb:pickYmd(y-2,11,31), dprior:String(y-2)},
-      {k:"all",        label:"All time",     a:o.first(),        b:Math.max(t, o.last())}
+      {k:"all",        label:"All time",     a:o.first(),        b:Math.max(t, o.last())},
+      ...[1,2,3,4].map(n => ({...quarterRange(y, n), future: pickYmd(y, (n-1)*3, 1) > t}))   // this year's quarters
     ];
   }
-  const custom = (a, b) => ({k:"custom", label:labelFor(a, b), a, b});
+  // A range that's exactly a calendar quarter keeps its quarter key (2026-q2), so links and the Q buttons match
+  const custom = (a, b) => { const n = quarterOf(a, b); return n ? quarterRange(pickD(a).getUTCFullYear(), n) : {k:"custom", label:labelFor(a, b), a, b} };
 
   // ---- link keys
   function parseCmp(c){
@@ -127,6 +138,7 @@ function makeRangePicker(o){
     let base = null, m;
     if ((m = /^p(\d{4})$/.exec(k))) base = custom(pickYmd(+m[1],0,1), pickYmd(+m[1],11,31));
     else if ((m = /^(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/.exec(k))){ const a = pickFromIso(m[1]), b = pickFromIso(m[2]); if (a != null && b != null && a <= b) base = custom(a, b) }
+    else if ((m = /^(\d{4})-q([1-4])$/.exec(k))) base = quarterRange(+m[1], +m[2]);   // any year's quarter
     else base = presets().find(p => p.k === k) || null;
     return base ? withCompare(base, parseCmp(c)) : null;
   }
@@ -218,7 +230,9 @@ function makeRangePicker(o){
       cur = r;
       q(".pick-label").textContent = r.label;
       q(".range").textContent = (r.label === pickSpan(r.a, r.b) ? "" : pickSpan(r.a, r.b)) + (withCmp && r.pa != null ? ` · vs ${r.prior}` : "");
-      q(".pick-presets").innerHTML = presets().map(p => `<button type="button" data-k="${p.k}" aria-pressed="${p.k===r.k}">${p.label}</button>`).join("");
+      const ps = presets(), btn = p => `<button type="button" data-k="${p.k}" aria-pressed="${p.k===r.k}"${p.future ? " disabled" : ""}>${p.quarter ? `Q${p.quarter}` : p.label}</button>`;
+      q(".pick-presets").innerHTML = ps.filter(p => !p.quarter).map(btn).join("")
+        + `<div class="pick-q" role="group" aria-label="Quarters of ${pickD(pickToday()).getUTCFullYear()}"><span>${pickD(pickToday()).getUTCFullYear()}</span>${ps.filter(p => p.quarter).map(btn).join("")}</div>`;
       el.querySelector('.pick-step[data-d="1"]').disabled = r.b >= Math.max(pickToday(), o.last());
       el.querySelector('.pick-step[data-d="-1"]').disabled = r.a <= o.first();
       const d = fromKey(defKey()); q(".pick-reset").hidden = !d || keyOf(d) === keyOf(r);

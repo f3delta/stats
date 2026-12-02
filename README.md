@@ -37,7 +37,7 @@ The card uses Barlow Condensed (`scripts/fonts/`, SIL Open Font License).
 
 ## Date picker (every page)
 
-Every page uses the same date picker (`picker.js`): **◀ ▶** step back or forward (by month or year when a whole month or year is shown, otherwise by the length of the range), and the button opens presets (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) and an exact start/end range.
+Every page uses the same date picker (`picker.js`): **◀ ▶** step back or forward (by month or year when a whole month or year is shown, otherwise by the length of the range), and the button opens presets (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time), a row of this year's quarters (**Q1–Q4**; quarters that haven't started are greyed out) and an exact start/end range. A quarter compares with the quarter before by default, ◀ ▶ step a quarter at a time (across years too, e.g. Q1 2026 → Q4 2025), and links keep it as e.g. `#2026-q2`.
 
 Once the range differs from the page's default, a **↺ Reset** button next to the picker goes back to it.
 
