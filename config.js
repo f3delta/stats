@@ -14,23 +14,69 @@ const FIELD_INFO = {
     name: "PAX name (matches workout data)", events: "Number of qualifying 1st F events" } }
 };
 
+// ---- Site settings: no defaults. Everything comes from the repository variables
+// (scripts/build.py writes them into site-config.js when the site is published).
+// If a required one is missing or wrong, every page explains what to set instead of loading data.
+const TAB_KEYS = Object.keys(FIELD_INFO);                                     // master, sites, roster, tower
+const CHALLENGE_KEYS = ["name", "year", "posts", "siteVisits", "qs", "qsourceQs", "qsource", "events"];
+const str = v => typeof v === "string" ? v.trim() : "";
+// The settings in a fixed shape (empty where not set), so the pages never trip over a missing field
+function normalizeConfig(raw){
+  raw = raw && typeof raw === "object" ? raw : {};
+  const cfg = {org: str(raw.org), region: str(raw.region), website: str(raw.website), logo: str(raw.logo), sheet: str(raw.sheet), app: str(raw.app),
+    tabs: {}, cols: {}, challenge: !!(raw.tower && typeof raw.tower === "object"), tower: {}, problems: Array.isArray(raw.problems) ? raw.problems : []};
+  for (const t of TAB_KEYS){
+    cfg.tabs[t] = str((raw.tabs || {})[t]); cfg.cols[t] = {};
+    for (const f of Object.keys(FIELD_INFO[t].fields)) cfg.cols[t][f] = str(((raw.cols || {})[t] || {})[f]);
+  }
+  const tw = cfg.challenge ? raw.tower : {};
+  // without CHALLENGE the goals are 0 (the challenge is hidden); with it, a missing goal is null and listed as a problem
+  for (const k of CHALLENGE_KEYS) cfg.tower[k] = k === "name" ? str(tw[k]) : (Number.isFinite(Number(tw[k])) && tw[k] !== "" && tw[k] != null ? Math.round(Number(tw[k])) : cfg.challenge ? null : 0);
+  return cfg;
+}
+// What's missing or wrong, as {name: variable, why}
+function configProblems(cfg){
+  const out = cfg.problems.map(p => ({name: p.name, why: p.why}));
+  const need = (name, ok, why) => { if (!ok && !out.some(p => p.name === name)) out.push({name, why}) };
+  need("SHEET", cfg.sheet, "missing");
+  need("SHEET", !cfg.sheet || sheetIdOf(cfg.sheet), "isn't a Google Sheet link or ID");
+  need("ORG", cfg.org, "missing");
+  need("ORG", !cfg.org || cfg.org === "F3" || cfg.org === "FiA", "must be F3 or FiA");
+  need("REGION", cfg.region, "missing");
+  need("LOGO_URL", cfg.logo, "missing");
+  need("WEBSITE", cfg.website, "missing");
+  need("APP_NAME", cfg.app, "missing");
+  const tabs = ["master", "sites", "roster"].concat(cfg.challenge ? ["tower"] : []);
+  const noTabs = tabs.filter(t => !cfg.tabs[t]);
+  need("TABS", noTabs.length < tabs.length || !tabs.length, "missing");
+  need("TABS", !noTabs.length, `needs ${noTabs.map(t => `"${t}"`).join(", ")}`);
+  const noCols = [];
+  for (const t of tabs) for (const f of Object.keys(cfg.cols[t])) if (!cfg.cols[t][f] && !(t === "sites" && f === "challenge" && !cfg.challenge)) noCols.push(`${t}.${f}`);
+  const allCols = tabs.reduce((n, t) => n + Object.keys(cfg.cols[t]).length, 0);
+  need("COLUMNS", noCols.length < allCols - (cfg.challenge ? 0 : 1), "missing");
+  need("COLUMNS", !noCols.length, `needs ${noCols.join(", ")}`);
+  if (cfg.challenge){
+    const noCh = CHALLENGE_KEYS.filter(k => k === "name" ? !cfg.tower[k] : cfg.tower[k] == null || cfg.tower[k] < 0);
+    need("CHALLENGE", !noCh.length, `needs ${noCh.map(k => `"${k}"`).join(", ")} (or leave CHALLENGE out to hide the challenge)`);
+  }
+  return out;
+}
+const sheetIdOf = s => { const m = /\/d\/([a-zA-Z0-9_-]{20,})/.exec(s || "") || /^([a-zA-Z0-9_-]{20,})$/.exec((s || "").trim()); return m ? m[1] : "" };
+const SITE_CONFIG = normalizeConfig(typeof DEFAULT_CONFIG === "object" ? DEFAULT_CONFIG : {});
+const SETUP = configProblems(SITE_CONFIG);
+const SETUP_NEEDED = SETUP.length > 0;
+
+// The Settings page can override the region details (org, name, website, logo) on one device
 const CONFIG_KEY = "site-config";
 function mergeConfig(base, over){
   const out = JSON.parse(JSON.stringify(base));
   if (!over || typeof over !== "object") return out;
-  for (const k of ["org","region","website","logo","sheet"]) if (typeof over[k] === "string" && over[k].trim()) out[k] = over[k].trim();
-  if (out.org !== "FiA") out.org = "F3";
-  for (const t of Object.keys(out.tabs)) if (over.tabs && typeof over.tabs[t] === "string" && over.tabs[t].trim()) out.tabs[t] = over.tabs[t].trim();
-  if (over.tower && typeof over.tower === "object" && typeof over.tower.name === "string" && over.tower.name.trim()) out.tower.name = over.tower.name.trim();
-  if (over.tower && typeof over.tower === "object") for (const k of Object.keys(out.tower)){ if (k === "name") continue; const v = Number(over.tower[k]); if (Number.isFinite(v) && v >= 0) out.tower[k] = Math.round(v) }
-  for (const t of Object.keys(out.cols)) for (const f of Object.keys(out.cols[t]))
-    if (over.cols && over.cols[t] && typeof over.cols[t][f] === "string" && over.cols[t][f].trim()) out.cols[t][f] = over.cols[t][f].trim();
+  for (const k of ["org","region","website","logo"]) if (str(over[k])) out[k] = str(over[k]);
+  if (out.org && out.org !== "FiA") out.org = "F3";
   return out;
 }
 function savedConfig(){ try { return JSON.parse(localStorage.getItem(CONFIG_KEY) || "null") } catch(e) { return null } }
-const CONFIG = mergeConfig(DEFAULT_CONFIG, savedConfig());
-
-const sheetIdOf = s => { const m = /\/d\/([a-zA-Z0-9_-]{20,})/.exec(s || "") || /^([a-zA-Z0-9_-]{20,})$/.exec((s || "").trim()); return m ? m[1] : "" };
+const CONFIG = mergeConfig(SITE_CONFIG, savedConfig());
+const HAS_CHALLENGE = CONFIG.challenge && !SETUP_NEEDED;
 const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
-const BRAND = `${CONFIG.org} ${CONFIG.region}`;
-// The built-in data snapshot only belongs to the default sheet.
+const BRAND = `${CONFIG.org} ${CONFIG.region}`.trim();

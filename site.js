@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.36.0";
-const APP_BUILD = 61;
+const APP_VERSION = "1.37.0";
+const APP_BUILD = 62;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -12,6 +12,40 @@ function infoTip(text, what){
 }
 // "Workout data (Master Data): Post Date, AO Name" from config field keys
 function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(f => CONFIG.cols[tab][f]).join(", ")}` }
+
+// ---- Setup explanation: shown instead of the stats until the required repository variables are set
+const SETUP_HELP = {
+  SHEET: ["The Google Sheet link (or its ID), shared as Anyone with the link → Viewer", "https://docs.google.com/spreadsheets/d/…/edit"],
+  ORG: ["F3 or FiA", "F3"],
+  REGION: ["The region name, without F3 or FiA", "SacTown"],
+  LOGO_URL: ["The region logo: a full https:// link, or an image file in the repository", "https://example.com/logo.png"],
+  WEBSITE: ["Where the logo links to", "https://example.com/"],
+  APP_NAME: ["The name under the home-screen icon", "Stats"],
+  TABS: ["The sheet's tab names, as JSON", '{"master": "Master Data", "sites": "Sites", "roster": "Roster"}'],
+  COLUMNS: ["The column headers on each tab, as JSON (every field below)", '{"master": {"date": "Post Date", …}, "sites": {…}, "roster": {…}}'],
+  CHALLENGE: ["Optional: the yearly challenge's name and goals, as JSON. Leave it out to hide the challenge.", '{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}']
+};
+function showSetup(){
+  const wrap = document.querySelector(".wrap"); if (!wrap || document.getElementById("setup")) return;
+  for (const el of wrap.children) if (!el.matches("nav.tabs, header, footer")) el.hidden = true;
+  wrap.querySelectorAll("header .lede").forEach(el => el.hidden = true);
+  const fields = Object.entries(FIELD_INFO).filter(([t]) => t !== "tower" || CONFIG.challenge)
+    .map(([t, v]) => `<li><code>${t}</code>: ${Object.keys(v.fields).filter(f => !(t === "sites" && f === "challenge" && !CONFIG.challenge)).map(f => `<code>${f}</code>`).join(", ")}</li>`).join("");
+  const sec = document.createElement("section");
+  sec.className = "panel setup"; sec.id = "setup";
+  sec.innerHTML = `<h2>This site isn't set up yet</h2>
+    <p class="sub">Everything about the region (sheet, name, logo, tabs and columns) comes from the GitHub repository's variables, and there are no defaults. Fix these, then publish again:</p>
+    <table class="t setup-t"><thead><tr><th class="l">Variable</th><th class="l">Problem</th><th class="l">What it is</th></tr></thead><tbody>${SETUP.map(p => `<tr><td class="l"><code>${escHTML(p.name)}</code></td><td class="l">${escHTML(p.why)}</td><td class="l">${escHTML((SETUP_HELP[p.name] || [""])[0])}${SETUP_HELP[p.name] ? `<br><small>e.g. <code>${escHTML(SETUP_HELP[p.name][1])}</code></small>` : ""}</td></tr>`).join("")}</tbody></table>
+    <ol class="setup-steps">
+      <li>In the repository on GitHub: <b>Settings › Secrets and variables › Actions › Variables › New repository variable</b>, once for each variable above.</li>
+      <li><b>Settings › Pages › Source: GitHub Actions.</b></li>
+      <li><b>Actions › Deploy to GitHub Pages › Run workflow.</b> This page shows the stats once everything is set.</li>
+    </ol>
+    <details><summary>Fields for COLUMNS</summary><ul class="setup-fields">${fields}</ul></details>
+    <p class="sub">Required: SHEET, ORG, REGION, LOGO_URL, WEBSITE, APP_NAME, TABS and COLUMNS. CHALLENGE is optional; without it the challenge sections are hidden. The README's "Run it for your region" section has the details.</p>`;
+  const head = wrap.querySelector("header");
+  head ? head.after(sec) : wrap.prepend(sec);
+}
 
 // ---- Launch animation: plays when the app is opened from its home-screen icon (installed app or
 // shortcut; the head script decides) and again when it comes back after 10+ minutes away. Not when
@@ -62,7 +96,7 @@ function fitSplashLogo(img, stage){
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const el = document.createElement("div");
     el.className = "splash" + (calm ? " calm" : ""); el.setAttribute("aria-hidden", "true");
-    el.innerHTML = `<div class="sp-stage"><div class="sp-glow"></div><svg class="sp-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/></svg><div class="sp-plate"></div><img class="sp-logo" alt="" src="${escHTML(CONFIG.logo || DEFAULT_CONFIG.logo)}"></div><div class="sp-title">${escHTML(BRAND)}<span>Stats</span></div>`;
+    el.innerHTML = `<div class="sp-stage"><div class="sp-glow"></div><svg class="sp-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/></svg><div class="sp-plate"></div><img class="sp-logo" alt="" src="${escHTML(CONFIG.logo) || fallbackLogo()}"></div><div class="sp-title">${escHTML(BRAND)}<span>Stats</span></div>`;
     const img = el.querySelector("img"), stage = el.querySelector(".sp-stage");
     img.onerror = () => { img.onerror = null; img.src = fallbackLogo() };
     img.onload = () => fitSplashLogo(img, stage);
@@ -108,9 +142,12 @@ function fitSplashLogo(img, stage){
     const img = a.querySelector("img"); if (!img) return;
     img.alt = `${BRAND} logo`;
     img.onerror = () => { img.onerror = null; img.src = fallbackLogo() };   // never another region's logo
-    img.src = CONFIG.logo || DEFAULT_CONFIG.logo;
+    img.src = CONFIG.logo || fallbackLogo();
   });
   if (document.body.dataset.title) document.title = pageTitle(document.body.dataset.title);
+
+  // ---- Not set up yet: explain which repository variables to set, instead of the stats
+  if (SETUP_NEEDED) showSetup();
 
   // ---- Footer: theme switch + version
   const foot = document.getElementById("foot"); if (!foot) return;
@@ -273,7 +310,7 @@ function fitSplashLogo(img, stage){
       document.body.appendChild(dlg);
       dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close() });
     }
-    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install Stats</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon.</p><details class="ih-diag" open><summary>What Chrome sees (send a screenshot if installing goes wrong)</summary><ul id="ihDiag"><li>Checking…</li></ul></details><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
+    dlg.innerHTML = `<div class="ih-in"><h2 id="installTitle">Install ${escHTML(CONFIG.app || "the app")}</h2><ol>${steps().map(s => `<li>${s}</li>`).join("")}</ol><p class="ih-note">It opens full-screen like an app, with the region logo as its icon.</p><details class="ih-diag" open><summary>What Chrome sees (send a screenshot if installing goes wrong)</summary><ul id="ihDiag"><li>Checking…</li></ul></details><div class="ih-act"><button type="button" class="install" data-close>Got it</button></div></div>`;
     diagnose();
     dlg.showModal();
   }

@@ -238,7 +238,8 @@ function profile(p){
   $("qList").style.cssText = qList.length > 12 ? "max-height:440px;overflow:auto" : "";
   events(p, list);
   qsourcePanel(qsr);
-  towerPanel(p);
+  document.querySelector(".panel.tower").hidden = !HAS_CHALLENGE;
+  if (HAS_CHALLENGE) towerPanel(p);
   log(p, list);
 }
 
@@ -414,6 +415,7 @@ TABLES.tower = {get label(){ return challengeName() }, get cols(){ return [["nam
   tips: {pct: () => towerPctTip()},
   cell: {pct: v => `<span class="pcell">${pbar(v)}${Math.floor(v)}%</span>`}};
 TBL.sort.tower = {key:"pct", dir:-1};
+if (!HAS_CHALLENGE) delete TABLES.tower;   // no CHALLENGE variable: no challenge table
 
 function drawTabs(){
   $("tblTabs").innerHTML = Object.entries(TABLES).map(([k,t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k===TBL.tab}">${t.label}</button>`).join("");
@@ -509,7 +511,7 @@ function start(){
 }
 WORKOUTS = fromCache(); prep(); if (WORKOUTS.length) loadState(); start();
 if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
-Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), fetchCSV(TOWER_CSV_URL)]).then(([m, s, ro, tw]) => {
+Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), HAS_CHALLENGE ? fetchCSV(TOWER_CSV_URL) : Promise.reject()]).then(([m, s, ro, tw]) => {
   if (tw.status === "fulfilled") try { const live = towerFromRows(tw.value); if (live.pax.size) TOWER = live } catch(e) {}
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}

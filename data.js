@@ -73,7 +73,7 @@ function fromRows(rows){
 }
 // The workouts (and Q-Source rows) last saved in this browser, or [] if there's no saved copy
 function fromCache(){
-  const c=cacheGet("workouts");if(!c)return [];
+  const c=!SETUP_NEEDED&&cacheGet("workouts");if(!c)return [];
   const out=c.data.w.map(([y,m,d,ao,qs,pax,n,fng])=>({y,m,d,ao,q:qs.join(", "),qs,pax,n,fng}));
   out.qsource=c.data.qs;return out;
 }
@@ -111,7 +111,7 @@ function rosterFromRows(rows){
 function rosterFromCache(){const c=cacheGet("roster");return c?new Map(c.data):null
 }
 // ---- Tower Data tab: qualifying 1st F events per PAX (Tower Challenge) -------
-const TOWER_CSV_URL = csvUrl(CONFIG, CONFIG.tabs.tower);
+const TOWER_CSV_URL = csvUrl(CONFIG, CONFIG.tabs.tower);   // only read when the CHALLENGE variable is set
 // -> {events:[event column names], pax: Map name -> {count, attended:[event names]}}
 function towerFromRows(rows){
   const C=CONFIG.cols.tower,I=headerIndex(rows[0],C);
@@ -155,4 +155,5 @@ function lastUpdated(...lists){
   const y=Math.floor(best/10000),m=Math.floor(best/100)%100,d=best%100;
   return `Last Updated · ${MON[m-1].slice(0,3)} ${d}, ${y}`;
 }
-function fetchCSV(url){return fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(parseCSV)}
+// Until the site is set up (config.js), nothing is fetched: the page shows what to set instead
+function fetchCSV(url){if(SETUP_NEEDED)return new Promise(()=>{});return fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(parseCSV)}

@@ -43,8 +43,8 @@ jobs:
           path: _site
 
   deploy:
-    # Publishes only once the region is set up (REGION variable set, Pages source = GitHub Actions)
-    if: vars.REGION != ''
+    # Always publishes: if a required variable is missing, every page explains what to set.
+    # Needs Settings > Pages > Source: GitHub Actions.
     needs: build
     runs-on: ubuntu-latest
     environment:

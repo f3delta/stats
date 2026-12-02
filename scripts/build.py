@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
 """Build the site for GitHub Pages from repository variables.
 
-Copies the site into _site/, then applies the region's settings so nothing in
-the code has to change for a different region:
+Copies the site into _site/ and writes the region's settings into site-config.js.
+There are no defaults: everything comes from these variables.
 
+  Required
   SHEET      Google Sheet link or ID (shared as "Anyone with the link")
   ORG        F3 or FiA
   REGION     region name without F3 / FiA, e.g. SacTown
-  LOGO_URL   logo image: a full https:// link or a file in this repo (e.g. icons/my-logo.png)
-  WEBSITE    where the logo links to (optional)
-  APP_NAME   name on the home screen (optional, default "Stats")
-  TABS       JSON, only the tab names that differ, e.g. {"master": "Workouts"}
-  COLUMNS    JSON, only the column headers that differ, e.g. {"master": {"pax": "PAX"}}
-  CHALLENGE  JSON, the yearly challenge's name and goals that differ, e.g. {"name": "Tower Challenge", "year": 2027, "posts": 175}
+  LOGO_URL   logo image: a full https:// link or an image file in this repo (e.g. logos/my-logo.png)
+  WEBSITE    where the logo links to
+  APP_NAME   name under the home-screen icon, e.g. Stats
+  TABS       JSON: every tab name, e.g. {"master": "Master Data", "sites": "Sites", "roster": "Roster"}
+             (plus "tower" when CHALLENGE is set)
+  COLUMNS    JSON: every column header by tab, e.g. {"master": {"date": "Post Date", ...}, ...}
 
-Any variable left empty keeps the value in site-config.js. TABS and COLUMNS can only
-rename the fields the site already reads (see CLAUDE.md); unknown keys stop the build.
+  Optional
+  CHALLENGE  JSON: the yearly challenge's name and every goal, e.g. {"name": "Tower Challenge", "year": 2026,
+             "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}.
+             Without it, the challenge sections are hidden.
+
+A missing or wrong variable never stops the build: the site is published anyway and every
+page explains what to fix (config.js decides what's required, the same check the pages run).
+TABS and COLUMNS can only name the fields the site already reads (see CLAUDE.md).
 
   python3 scripts/build.py            # reads the variables from the environment
 """
@@ -25,11 +32,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 SKIP = {".git", ".github", "scripts", "_site", "CLAUDE.md", "CHANGELOG.md", "README.md", "BUILD", "VERSION", "CNAME", "m.png", "__pycache__"}
+PROBLEMS = []          # [{name, why}] passed to the pages, which show them with what to set
 
 
-def fail(msg):
-    print(f"::error::{msg}")
-    sys.exit(1)
+def problem(name, why):
+    PROBLEMS.append({"name": name, "why": why})
 
 
 def env(name):
@@ -39,64 +46,61 @@ def env(name):
 def env_json(name):
     raw = env(name)
     if not raw:
-        return {}
+        return None
     try:
         v = json.loads(raw)
     except json.JSONDecodeError as e:
-        fail(f"{name} isn't valid JSON ({e.msg} at character {e.pos}). Example: {{\"master\": \"Workouts\"}}")
+        return problem(name, f"isn't valid JSON ({e.msg} at character {e.pos})")
     if not isinstance(v, dict):
-        fail(f"{name} must be a JSON object, e.g. {{\"master\": \"Workouts\"}}")
+        return problem(name, "must be a JSON object, like {...}")
     return v
 
 
-def defaults():
-    """DEFAULT_CONFIG from site-config.js, read with Node so the file stays plain JavaScript."""
-    js = (ROOT / "site-config.js").read_text()
+def run_config_js(cfg):
+    """Run config.js (the pages' own check) with these settings: its field list and what's missing."""
+    js = (f"const DEFAULT_CONFIG = {json.dumps(cfg)};\n" + (ROOT / "config.js").read_text() +
+          "\nprocess.stdout.write(JSON.stringify({fields: FIELD_INFO, challenge: CHALLENGE_KEYS, setup: SETUP}))")
     try:
-        out = subprocess.run(["node", "-e", js + "\nprocess.stdout.write(JSON.stringify(DEFAULT_CONFIG))"],
-                             check=True, capture_output=True, text=True).stdout
-    except (OSError, subprocess.CalledProcessError) as e:
-        fail(f"couldn't read site-config.js with node: {e}")
-    return json.loads(out)
+        return json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as e:
+        print(f"::error::couldn't run config.js with node: {e}")
+        sys.exit(1)
 
 
 def config():
-    cfg = defaults()
-    if env("SHEET"):
-        cfg["sheet"] = env("SHEET")
+    schema = run_config_js({})
+    cfg = {"org": "", "region": env("REGION"), "website": env("WEBSITE"), "logo": "", "sheet": env("SHEET"), "app": env("APP_NAME"),
+           "tabs": {}, "cols": {}}
     if env("ORG"):
-        org = {"f3": "F3", "fia": "FiA"}.get(env("ORG").lower())
-        if not org:
-            fail(f'ORG must be F3 or FiA, not "{env("ORG")}"')
-        cfg["org"] = org
-    if env("REGION"):
-        cfg["region"] = env("REGION")
-    if env("WEBSITE"):
-        cfg["website"] = env("WEBSITE")
-    tabs = env_json("TABS")
+        cfg["org"] = {"f3": "F3", "fia": "FiA"}.get(env("ORG").lower(), env("ORG"))
+    tabs = env_json("TABS") or {}
     for k, v in tabs.items():
-        if k not in cfg["tabs"]:
-            fail(f'TABS: unknown tab "{k}". Use: {", ".join(cfg["tabs"])}')
-        cfg["tabs"][k] = str(v)
-    cols = env_json("COLUMNS")
-    for tab, fields in cols.items():
-        if tab not in cfg["cols"] or not isinstance(fields, dict):
-            fail(f'COLUMNS: unknown tab "{tab}". Use: {", ".join(cfg["cols"])}, each with {{"field": "Header"}}')
+        if k not in schema["fields"]:
+            problem("TABS", f'has an unknown tab "{k}" (use {", ".join(schema["fields"])})')
+        elif isinstance(v, str):
+            cfg["tabs"][k] = v
+    for tab, fields in (env_json("COLUMNS") or {}).items():
+        if tab not in schema["fields"] or not isinstance(fields, dict):
+            problem("COLUMNS", f'has an unknown tab "{tab}" (use {", ".join(schema["fields"])}, each with {{"field": "Header"}})')
+            continue
+        cfg["cols"][tab] = {}
         for f, header in fields.items():
-            if f not in cfg["cols"][tab]:
-                fail(f'COLUMNS: "{tab}" has no field "{f}". Use: {", ".join(cfg["cols"][tab])}')
-            cfg["cols"][tab][f] = str(header)
-    for k, v in env_json("CHALLENGE").items():
-        if k == "name":
-            if not isinstance(v, str) or not v.strip():
-                fail('CHALLENGE: "name" must be text, e.g. "Tower Challenge"')
-            cfg["tower"]["name"] = v.strip()
-        elif k not in cfg["tower"] or isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
-            fail(f'CHALLENGE: "{k}" must be "name" (text) or one of {", ".join(x for x in cfg["tower"] if x != "name")} with a number 0 or more')
-        else:
-            cfg["tower"][k] = int(v)
-    if not re.search(r"[A-Za-z0-9_-]{20,}", cfg["sheet"]):
-        fail("SHEET doesn't look like a Google Sheet link or ID")
+            if f not in schema["fields"][tab]["fields"]:
+                problem("COLUMNS", f'"{tab}" has no field "{f}" (use {", ".join(schema["fields"][tab]["fields"])})')
+            elif isinstance(header, str):
+                cfg["cols"][tab][f] = header
+    ch = env_json("CHALLENGE")
+    if ch is not None:
+        cfg["tower"] = {}
+        for k, v in ch.items():
+            if k not in schema["challenge"]:
+                problem("CHALLENGE", f'has an unknown key "{k}" (use {", ".join(schema["challenge"])})')
+            elif k == "name":
+                cfg["tower"]["name"] = v if isinstance(v, str) else ""
+            elif isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                problem("CHALLENGE", f'"{k}" must be a number 0 or more')
+            else:
+                cfg["tower"][k] = int(v)
     return cfg
 
 
@@ -119,10 +123,10 @@ def fetch_logo(src):
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.read()
         except Exception as e:
-            fail(f"couldn't download LOGO_URL {src}: {e}")
+            return problem("LOGO_URL", f"couldn't be downloaded ({e})")
     p = (ROOT / src).resolve()
     if ROOT not in p.parents or not p.is_file():
-        fail(f"LOGO_URL: no file {src} in the repo (use a full https:// link or a path like icons/logo.png)")
+        return problem("LOGO_URL", f"no file {src} in the repository (use a full https:// link or a path like logos/my-logo.png)")
     return p.read_bytes()
 
 
@@ -131,7 +135,7 @@ def make_icons(data):
     try:
         logo = Image.open(io.BytesIO(data)).convert("RGBA")
     except Exception as e:
-        fail(f"LOGO_URL isn't an image Pillow can read: {e}")
+        return problem("LOGO_URL", f"isn't an image that can be read ({e})")
     # Same rule as the launch animation (site.js): dark artwork on a see-through background gets a white backing
     small = logo.resize((48, 48))
     raw = small.tobytes()
@@ -171,32 +175,45 @@ def make_icons(data):
 
 # ---- Write it all out -----------------------------------------------------------
 def main():
-    cfg = config()                                    # check the variables before touching _site
+    cfg = config()
     copy_site()
     if env("LOGO_URL"):
-        cfg["logo"] = make_icons(fetch_logo(env("LOGO_URL")))
-    brand = f'{cfg["org"]} {cfg["region"]}'
-    app = env("APP_NAME") or "Stats"
+        data = fetch_logo(env("LOGO_URL"))
+        cfg["logo"] = (make_icons(data) if data else None) or ""
+    cfg["problems"] = PROBLEMS
+    setup = run_config_js(cfg)["setup"]                # the same check the pages run
+    brand = f'{cfg["org"]} {cfg["region"]}'.strip()
 
     (OUT / "site-config.js").write_text(
         "// Generated by scripts/build.py from the repository's variables (Settings > Secrets and variables > Actions).\n"
         "// Change those, not this file. The Settings page can still override the region details on one device.\n"
         f"const DEFAULT_CONFIG = {json.dumps(cfg, indent=2, ensure_ascii=False)};\n")
 
-    # Region name and links in the pages (site.js also sets these when the page loads)
-    old = defaults()
-    old_brand, old_site = f'{old["org"]} {old["region"]}', old["website"]
+    # Region name, link and app name in the pages (site.js also sets these when the page loads)
     for page in OUT.glob("*.html"):
         s = page.read_text()
-        s = s.replace(old_brand, brand).replace(f'href="{old_site}"', f'href="{cfg["website"] or "#"}"')
-        s = re.sub(r'(<meta name="(?:apple-mobile-web-app-title|application-name)" content=")[^"]*"', rf'\g<1>{app}"', s)
+        if brand:
+            s = (s.replace("<span data-brand></span>", f"<span data-brand>{brand}</span>")
+                  .replace('aria-label="Home"', f'aria-label="{brand} home"').replace('alt="Region logo"', f'alt="{brand} logo"'))
+        if cfg["website"]:
+            s = s.replace('<a class="brand" href="#"', f'<a class="brand" href="{cfg["website"]}"')
+        if cfg["app"]:
+            s = re.sub(r'(<meta name="(?:apple-mobile-web-app-title|application-name)" content=")[^"]*"', rf'\g<1>{cfg["app"]}"', s)
+            s = s.replace("<title>Stats</title>", f"<title>{brand} {cfg['app']}</title>" if brand else f"<title>{cfg['app']}</title>")
         page.write_text(s)
     m = json.loads((OUT / "manifest.webmanifest").read_text())
-    m["name"] = m["short_name"] = app
-    m["description"] = f"{brand} workout attendance, PAX records and Q stats."
+    if cfg["app"]:
+        m["name"] = m["short_name"] = cfg["app"]
+    if brand:
+        m["description"] = f"{brand} workout attendance, PAX records and Q stats."
     (OUT / "manifest.webmanifest").write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n")
 
-    print(f"Built _site for {brand} ({app}); sheet {cfg['sheet']}; logo {cfg['logo']}")
+    if setup:
+        for p in setup:
+            print(f"::warning::{p['name']} {p['why']}")
+        print(f"Built _site, but the site isn't set up yet ({len(setup)} to fix); every page explains what to set.")
+    else:
+        print(f"Built _site for {brand} ({cfg['app']}){'' if 'tower' in cfg else ', no challenge'}; sheet {cfg['sheet']}; logo {cfg['logo']}")
 
 
 if __name__ == "__main__":

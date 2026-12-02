@@ -47,7 +47,7 @@ function read(){   // the region fields from the form; everything else as curren
 function preview(){
   const c = read();
   $("brandPrev").textContent = `${c.org} ${c.region || "Region"}`;
-  $("logoPrev").src = c.logo || DEFAULT_CONFIG.logo;
+  $("logoPrev").src = c.logo || fallbackLogo();
 }
 $("logoPrev").onerror = () => { $("logoPrev").src = fallbackLogo() };   // not another region's logo
 $("form").addEventListener("input", preview);
@@ -59,7 +59,7 @@ $("form").addEventListener("submit", e => {
   e.preventDefault();
   const c = read();
   if (!c.region) return say("Enter a region name.", false);
-  try { localStorage.setItem(CONFIG_KEY, JSON.stringify(mergeConfig(DEFAULT_CONFIG, c))) } catch(err) { return say("This browser won't save settings (private mode?).", false) }
+  try { localStorage.setItem(CONFIG_KEY, JSON.stringify(mergeConfig(SITE_CONFIG, c))) } catch(err) { return say("This browser won't save settings (private mode?).", false) }
   document.querySelectorAll("[data-brand]").forEach(el => el.textContent = `${c.org} ${c.region}`);
   $("banner").hidden = false;
   say("Saved on this device. Every page now uses these settings here.", true);
@@ -75,8 +75,8 @@ $("download").addEventListener("click", () => {
 });
 function useSite(){
   try { localStorage.removeItem(CONFIG_KEY) } catch(e) {}
-  fill(DEFAULT_CONFIG); $("banner").hidden = true;
-  document.querySelectorAll("[data-brand]").forEach(el => el.textContent = `${DEFAULT_CONFIG.org} ${DEFAULT_CONFIG.region}`);
+  fill(SITE_CONFIG); $("banner").hidden = true;
+  document.querySelectorAll("[data-brand]").forEach(el => el.textContent = `${SITE_CONFIG.org} ${SITE_CONFIG.region}`.trim());
   say("Back to the site's settings.", true);
 }
 $("reset").addEventListener("click", useSite);
