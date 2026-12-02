@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.37.1 (build 63) - 2026-12-02
+
+- The build adds a fingerprint of the icons (?v=…) to every logo and icon link: page logo, favicons, apple-touch icon and app-manifest icons. A new logo now shows straight away, instead of browsers and Cloudflare serving the old image for hours.
+
 ## v1.37.0 (build 62) - 2026-12-02
 
 - No defaults: the code no longer contains any region's settings. site-config.js is empty in the repo, and the build fills it in from the repository variables.
