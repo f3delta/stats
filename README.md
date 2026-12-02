@@ -160,7 +160,7 @@ No code changes needed. Everything region-specific comes from **repository varia
    | `APP_NAME` | Name under the home-screen icon (optional, default `Stats`) | `Stats` |
    | `TABS` | Only if your tab names differ: JSON with any of `master`, `sites`, `roster`, `tower` | `{"master": "Workouts"}` |
    | `COLUMNS` | Only if your column headers differ: JSON by tab, then field (fields are in `site-config.js`) | `{"master": {"pax": "PAX"}, "roster": {"name": "Name"}}` |
-   | `TOWER` | Only to change the Tower Challenge goals: any of `year`, `posts`, `siteVisits`, `qs`, `qsourceQs`, `qsource`, `events` | `{"year": 2027, "posts": 175}` |
+   | `CHALLENGE` | Only to change the yearly challenge: `name` (what it's called on the pages), then any of `year`, `posts`, `siteVisits`, `qs`, `qsourceQs`, `qsource`, `events`. Defaults: `{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}` | `{"name": "Iron PAX Challenge", "year": 2027}` |
 
    Anything left empty keeps the value in `site-config.js`. `TABS` and `COLUMNS` can only rename the fields the site already reads; anything else stops the build with a message saying what's wrong.
 4. **Settings → Pages → Source: GitHub Actions.** Add a custom domain there too if you have one; the `CNAME` file isn't used with the workflow.

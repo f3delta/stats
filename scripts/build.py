@@ -12,7 +12,7 @@ the code has to change for a different region:
   APP_NAME   name on the home screen (optional, default "Stats")
   TABS       JSON, only the tab names that differ, e.g. {"master": "Workouts"}
   COLUMNS    JSON, only the column headers that differ, e.g. {"master": {"pax": "PAX"}}
-  TOWER      JSON, Tower Challenge goals that differ, e.g. {"year": 2027, "posts": 175}
+  CHALLENGE  JSON, the yearly challenge's name and goals that differ, e.g. {"name": "Tower Challenge", "year": 2027, "posts": 175}
 
 Any variable left empty keeps the value in site-config.js. TABS and COLUMNS can only
 rename the fields the site already reads (see CLAUDE.md); unknown keys stop the build.
@@ -86,10 +86,15 @@ def config():
             if f not in cfg["cols"][tab]:
                 fail(f'COLUMNS: "{tab}" has no field "{f}". Use: {", ".join(cfg["cols"][tab])}')
             cfg["cols"][tab][f] = str(header)
-    for k, v in env_json("TOWER").items():
-        if k not in cfg["tower"] or not isinstance(v, (int, float)) or v < 0:
-            fail(f'TOWER: "{k}" must be one of {", ".join(cfg["tower"])} with a number 0 or more')
-        cfg["tower"][k] = int(v)
+    for k, v in env_json("CHALLENGE").items():
+        if k == "name":
+            if not isinstance(v, str) or not v.strip():
+                fail('CHALLENGE: "name" must be text, e.g. "Tower Challenge"')
+            cfg["tower"]["name"] = v.strip()
+        elif k not in cfg["tower"] or isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+            fail(f'CHALLENGE: "{k}" must be "name" (text) or one of {", ".join(x for x in cfg["tower"] if x != "name")} with a number 0 or more')
+        else:
+            cfg["tower"][k] = int(v)
     if not re.search(r"[A-Za-z0-9_-]{20,}", cfg["sheet"]):
         fail("SHEET doesn't look like a Google Sheet link or ID")
     return cfg
@@ -166,8 +171,8 @@ def make_icons(data):
 
 # ---- Write it all out -----------------------------------------------------------
 def main():
+    cfg = config()                                    # check the variables before touching _site
     copy_site()
-    cfg = config()
     if env("LOGO_URL"):
         cfg["logo"] = make_icons(fetch_logo(env("LOGO_URL")))
     brand = f'{cfg["org"]} {cfg["region"]}'
