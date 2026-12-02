@@ -173,6 +173,17 @@ def make_icons(data):
     return "icons/icon-192.png"
 
 
+def logo_version():
+    """A short fingerprint of the icons, added to their links (?v=...) so browsers and caches
+    such as Cloudflare fetch the new images as soon as the logo changes."""
+    import hashlib
+    h = hashlib.sha1()
+    for f in sorted((OUT / "icons").glob("*.png")) + [OUT / "favicon.ico"]:
+        if f.exists():
+            h.update(f.read_bytes())
+    return h.hexdigest()[:10]
+
+
 # ---- Write it all out -----------------------------------------------------------
 def main():
     cfg = config()
@@ -180,6 +191,9 @@ def main():
     if env("LOGO_URL"):
         data = fetch_logo(env("LOGO_URL"))
         cfg["logo"] = (make_icons(data) if data else None) or ""
+    ver = logo_version()
+    if cfg["logo"]:
+        cfg["logo"] += f"?v={ver}"
     cfg["problems"] = PROBLEMS
     setup = run_config_js(cfg)["setup"]                # the same check the pages run
     brand = f'{cfg["org"]} {cfg["region"]}'.strip()
@@ -200,8 +214,12 @@ def main():
         if cfg["app"]:
             s = re.sub(r'(<meta name="(?:apple-mobile-web-app-title|application-name)" content=")[^"]*"', rf'\g<1>{cfg["app"]}"', s)
             s = s.replace("<title>Stats</title>", f"<title>{brand} {cfg['app']}</title>" if brand else f"<title>{cfg['app']}</title>")
+        # icon links carry the icons' fingerprint, so a new logo shows up straight away
+        s = re.sub(r'((?:href|src)="/?(?:icons/[\w-]+\.png|favicon\.ico))"', rf'\1?v={ver}"', s)
         page.write_text(s)
     m = json.loads((OUT / "manifest.webmanifest").read_text())
+    for ic in m.get("icons", []):
+        ic["src"] = ic["src"].split("?")[0] + f"?v={ver}"
     if cfg["app"]:
         m["name"] = m["short_name"] = cfg["app"]
     if brand:
