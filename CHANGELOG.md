@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.43.0 (build 73) - 2026-12-06
+
+- "Share this page" button at the bottom of every page too, by the Light / Dark / System switch, so it's there after scrolling down. It does the same as the Share button at the top right.
+
 ## v1.42.2 (build 72) - 2026-12-02
 
 - Fixed: the page title could jump to the top right of the header, next to the region name, when the Share button wasn't there (e.g. a phone still running the previous version's script). The region name and title now always sit beside the logo.
