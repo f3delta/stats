@@ -27,7 +27,7 @@ It opens with a short logo animation (the logo springs in, a ring in the theme's
 
 ## Share (every page)
 
-The **Share** button at the top right of every page shares a link to the page exactly as it's shown: the date range and comparison, plus the selected PAX and leaderboard tab on the PAX Vault, and the AO on Site Query. On a phone it opens the phone's share sheet; on a computer it copies the link. The page address always matches what's on screen (even when a choice came from an earlier visit), so a copied address works the same way. Theme colors and light/dark stay with each viewer.
+The **Share** button at the top right of every page (and **Share this page** at the bottom, by the Light / Dark / System switch) shares a link to the page exactly as it's shown: the date range and comparison, plus the selected PAX and leaderboard tab on the PAX Vault, and the AO on Site Query. On a phone it opens the phone's share sheet; on a computer it copies the link. The page address always matches what's on screen (even when a choice came from an earlier visit), so a copied address works the same way. Theme colors and light/dark stay with each viewer.
 
 ### Link previews
 
