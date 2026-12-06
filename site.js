@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.43.0";
-const APP_BUILD = 73;
+const APP_VERSION = "1.43.1";
+const APP_BUILD = 74;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -150,7 +150,7 @@ function fitSplashLogo(img, stage){
   // Two Share buttons: top right of the header, and at the bottom of the page in the footer
   const SHARE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
   const toast = text => {
-    let t = document.querySelector(".share-toast"); if (!t){ t = document.createElement("div"); t.className = "share-toast"; t.setAttribute("role", "status"); document.body.appendChild(t) }
+    let t = document.querySelector(".pg-send-note"); if (!t){ t = document.createElement("div"); t.className = "pg-send-note"; t.setAttribute("role", "status"); document.body.appendChild(t) }
     t.textContent = text; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200);
   };
   async function sharePage(){
@@ -163,7 +163,7 @@ function fitSplashLogo(img, stage){
   const head = document.querySelector(".wrap > header");
   if (head && !SETUP_NEEDED){
     const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "share-btn"; btn.setAttribute("aria-label", "Share a link to this page as shown");
+    btn.type = "button"; btn.className = "pg-send"; btn.setAttribute("aria-label", "Share a link to this page as shown");
     btn.innerHTML = `${SHARE_ICON}<span>Share</span>`;
     head.appendChild(btn);
     btn.addEventListener("click", sharePage);
@@ -190,7 +190,7 @@ function fitSplashLogo(img, stage){
   show();
   if (!SETUP_NEEDED){   // Share, at the bottom too: handy after scrolling down a long page
     const fb = document.createElement("button");
-    fb.type = "button"; fb.className = "install share-foot"; fb.innerHTML = `${SHARE_ICON}Share this page`;
+    fb.type = "button"; fb.className = "install pg-send-foot"; fb.innerHTML = `${SHARE_ICON}Share this page`;
     fb.addEventListener("click", sharePage);
     foot.insertBefore(fb, foot.querySelector(".version"));
   }
