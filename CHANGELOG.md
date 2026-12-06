@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.43.1 (build 74) - 2026-12-06
+
+- Fixed: the Share button at the top right was hidden by ad and content blockers (uBlock, AdGuard, Brave and browsers' built-in blockers). Fanboy's Social Blocking List hides anything named "share-btn". Renamed the Share buttons and link-copied note so blockers leave them alone. That hidden button is also why the page title once jumped to the top right.
+
 ## v1.43.0 (build 73) - 2026-12-06
 
 - "Share this page" button at the bottom of every page too, by the Light / Dark / System switch, so it's there after scrolling down. It does the same as the Share button at the top right.
