@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.43.2 (build 75) - 2026-12-06
+
+- Removed the "Share this page" button from the footer. The Share button at the top right of each page stays.
+
 ## v1.43.1 (build 74) - 2026-12-06
 
 - Fixed: the Share button at the top right was hidden by ad and content blockers (uBlock, AdGuard, Brave and browsers' built-in blockers). Fanboy's Social Blocking List hides anything named "share-btn". Renamed the Share buttons and link-copied note so blockers leave them alone. That hidden button is also why the page title once jumped to the top right.
