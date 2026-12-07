@@ -25,11 +25,14 @@ function towerProgress(p, workouts, qsource, sites, tower){
     events: t ? t.count : 0, attended: t ? t.attended : []};
   r.parts = [["Posts", r.posts, G.posts], [`All sites ${G.siteVisits}x`, r.sitesDone, r.siteCount], ["Qs", r.qs, G.qs],
              ["Q Source", r.qsource, G.qsource], ["Q Source Qs", r.qsourceQs, G.qsourceQs], ["1st F events", r.events, G.events]]
+    .filter(([label]) => SHOW_QSOURCE || !/^Q Source/.test(label))   // FiA: no Q-Source goals
     .map(([label, value, goal]) => ({label, value, goal, ratio: goal ? Math.min(1, value/goal) : 1}));
   r.pct = r.parts.reduce((s,x) => s + Math.min(x.value, x.goal), 0) / (r.parts.reduce((s,x) => s + x.goal, 0) || 1) * 100;
   return r;
 }
 function towerRuleText(sites){
   const G = CONFIG.tower, f = n => n.toLocaleString("en-US");
-  return `${f(G.posts)} posts, every challenge site ${G.siteVisits} times, ${G.qs} Qs, ${G.qsourceQs} Q Source Q${G.qsourceQs===1?"":"s"}, ${G.qsource} Q Source posts and ${G.events} qualifying 1st F event${G.events===1?"":"s"} in ${G.year}`;
+  return SHOW_QSOURCE
+    ? `${f(G.posts)} posts, every challenge site ${G.siteVisits} times, ${G.qs} Qs, ${G.qsourceQs} Q Source Q${G.qsourceQs===1?"":"s"}, ${G.qsource} Q Source posts and ${G.events} qualifying 1st F event${G.events===1?"":"s"} in ${G.year}`
+    : `${f(G.posts)} posts, every challenge site ${G.siteVisits} times, ${G.qs} Qs and ${G.events} qualifying 1st F event${G.events===1?"":"s"} in ${G.year}`;
 }

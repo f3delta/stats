@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.45.0";
-const APP_BUILD = 77;
+const APP_VERSION = "1.46.0";
+const APP_BUILD = 78;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -11,7 +11,7 @@ function infoTip(text, what){
   return `<button type="button" class="info" data-tip="${escHTML(text)}" aria-label="${escHTML((what ? what + ": " : "") + text.replace(/\n/g, ". "))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg></button>`;
 }
 // "Workout data (Master Data): Post Date, AO Name" from config field keys
-function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.map(f => CONFIG.cols[tab][f]).join(", ")}` }
+function colsUsed(tab, fields){ return `${CONFIG.tabs[tab]} tab · ${fields.filter(f => SHOW_QSOURCE || !isQsourceCol(tab, f)).map(f => CONFIG.cols[tab][f]).filter(Boolean).join(", ")}` }   // FiA: Q-Source columns aren't listed
 
 // ---- Setup explanation: shown instead of the stats until the required repository variables are set
 const SETUP_HELP = {
@@ -30,7 +30,7 @@ function showSetup(){
   for (const el of wrap.children) if (!el.matches("nav.tabs, header, footer")) el.hidden = true;
   wrap.querySelectorAll("header .lede").forEach(el => el.hidden = true);
   const fields = Object.entries(FIELD_INFO).filter(([t]) => t !== "tower" || CONFIG.challenge)
-    .map(([t, v]) => `<li><code>${t}</code>: ${Object.keys(v.fields).filter(f => !(t === "sites" && f === "challenge" && !CONFIG.challenge)).map(f => `<code>${f}</code>`).join(", ")}</li>`).join("");
+    .map(([t, v]) => `<li><code>${t}</code>: ${Object.keys(v.fields).filter(f => !(t === "sites" && f === "challenge" && !CONFIG.challenge) && !(!usesQsource(CONFIG) && isQsourceCol(t, f))).map(f => `<code>${f}</code>`).join(", ")}</li>`).join("");
   const sec = document.createElement("section");
   sec.className = "panel setup"; sec.id = "setup";
   sec.innerHTML = `<h2>This site isn't set up yet</h2>
@@ -168,6 +168,12 @@ function fitSplashLogo(img, stage){
     head.appendChild(btn);
     btn.addEventListener("click", sharePage);
   }
+
+  // ---- FiA: the notes at the bottom of the pages don't mention Q-Source
+  if (!SHOW_QSOURCE) document.querySelectorAll(".notes").forEach(n => {
+    n.textContent = n.textContent.replace(", so Q-Source rows are left out,", ",").replace("Q-Source rows are left out, and ", "and ")
+      .replace(" AOs marked Q-Source-only on the Sites tab are left out.", "").replace(", Q Source and AOs", " and AOs");
+  });
 
   // ---- Not set up yet: explain which repository variables to set, instead of the stats
   if (SETUP_NEEDED) showSetup();

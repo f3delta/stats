@@ -219,12 +219,13 @@ function profile(p){
     ]),
     ["Last Post", lastPost != null ? short(lastPost) : "–", lastPost != null ? `${fmt(end - lastPost)} day${end - lastPost === 1 ? "" : "s"} before the latest workout` : "", `Most recent workout this PAX posted at in ${scopeLabel()}.\nData: ${D}`],
     ["Avg Workout Size", avgSize.toFixed(1), "PAX at their workouts", `Average number of PAX at the workouts this PAX attended.\nCalc: sum of PAX at their workouts ÷ their posts.\nData: ${D}`],
-    ["Q Source", qsr ? fmt(qsr.filter(x => x.post).length) : "–", qsr ? `${fmt(qsr.filter(x => x.q).length)} Q'd · ${qsrAll.length ? `last ${short(qsrAll[qsrAll.length-1].t)}` : "never"}` : "needs the live sheet", `Q-Source sessions this PAX attended in ${scopeLabel()} (kept separate from workouts), and how many they led.\nCalc: dates with ${CONFIG.cols.master.qsource} = 1 for this PAX; Q'd = dates with ${CONFIG.cols.master.qqsource} = 1. One per date.\nData: ${W(["date","pax","qsource","qqsource"])}`]
+    ...!SHOW_QSOURCE ? [] : [["Q Source", qsr ? fmt(qsr.filter(x => x.post).length) : "–", qsr ? `${fmt(qsr.filter(x => x.q).length)} Q'd · ${qsrAll.length ? `last ${short(qsrAll[qsrAll.length-1].t)}` : "never"}` : "needs the live sheet", `Q-Source sessions this PAX attended in ${scopeLabel()} (kept separate from workouts), and how many they led.\nCalc: dates with ${CONFIG.cols.master.qsource} = 1 for this PAX; Q'd = dates with ${CONFIG.cols.master.qqsource} = 1. One per date.\nData: ${W(["date","pax","qsource","qqsource"])}`]]
   ];
   document.querySelectorAll("#streakUnit button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === STREAK_UNIT));
   $("cards").innerHTML = cards.map(([l,v,n,t]) => `<div class="kpi"><span class="lab">${l}${infoTip(t, l)}</span><b>${v}</b><span class="note">${esc(n) || "&nbsp;"}</span></div>`).join("");
 
-  calendar(p, all, qsrAll || []);
+  calendar(p, all, SHOW_QSOURCE ? qsrAll || [] : []);
+  document.querySelector(".cal-key .key-qs").hidden = !SHOW_QSOURCE;
   qmap(p, all);
   monthChart(p, list);
   hbars($("aos"), Object.entries(aoCount).sort((a,b) => b[1]-a[1]).slice(0, 10).map(([name,posts]) => ({name, posts, qs:qList.filter(w => w.ao === name).length})),
@@ -239,7 +240,8 @@ function profile(p){
   $("qList").innerHTML = qList.slice().reverse().map(w => `<li><span>${esc(w.ao)}${w.qs.length > 1 ? ` <small style="color:var(--muted)">· with ${esc(w.qs.filter(x => x !== p).join(", "))}</small>` : ""}</span><span>${long(w.t)} · ${w.n} PAX</span></li>`).join("");
   $("qList").style.cssText = qList.length > 12 ? "max-height:440px;overflow:auto" : "";
   events(p, list);
-  qsourcePanel(qsr);
+  $("qsrc").closest(".panel").hidden = !SHOW_QSOURCE;
+  if (SHOW_QSOURCE) qsourcePanel(qsr);
   document.querySelector(".panel.tower").hidden = !HAS_CHALLENGE;
   if (HAS_CHALLENGE) towerPanel(p);
   log(p, list);
@@ -392,11 +394,12 @@ const G = CONFIG.tower;
 const challengeSites = () => towerSites(SITES);
 const towerOf = p => towerProgress(p, PAX.get(p) || [], QSOURCE, SITES, TOWER);   // shared with the Gloom Report (tower.js)
 const towerRule = () => towerRuleText(SITES);
-const towerMissing = () => [!QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
+const towerMissing = () => [SHOW_QSOURCE && !QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
 // What Tower % means; with a PAX's numbers when given
 function towerPctTip(t){
-  const sites = challengeSites().length, total = G.posts + sites + G.qs + G.qsource + G.qsourceQs + G.events;
-  let txt = `${challengePctLabel()} = progress on all six goals combined.\nEach goal counts up to its target (extra doesn't carry over), then everything done is divided by everything required: ${fmt(G.posts)} posts + ${sites} sites + ${G.qs} Qs + ${G.qsource} Q Source + ${G.qsourceQs} Q Source Q + ${G.events} 1st F event = ${fmt(total)}.`;
+  const sites = challengeSites().length, total = G.posts + sites + G.qs + (SHOW_QSOURCE ? G.qsource + G.qsourceQs : 0) + G.events;
+  const goals = [`${fmt(G.posts)} posts`, `${sites} sites`, `${G.qs} Qs`, ...(SHOW_QSOURCE ? [`${G.qsource} Q Source`, `${G.qsourceQs} Q Source Q`] : []), `${G.events} 1st F event`];
+  let txt = `${challengePctLabel()} = progress on all ${goals.length === 6 ? "six" : "four"} goals combined.\nEach goal counts up to its target (extra doesn't carry over), then everything done is divided by everything required: ${goals.join(" + ")} = ${fmt(total)}.`;
   if (t){ const done = t.parts.reduce((s,x) => s + Math.min(x.value, x.goal), 0); txt += `\nThis PAX: ${t.parts.map(x => `${fmt(Math.min(x.value,x.goal))}`).join(" + ")} = ${fmt(done)} of ${fmt(total)} = ${Math.floor(done/total*100)}%.` }
   return txt + "\n100% means every goal is met.";
 }
@@ -410,7 +413,7 @@ function towerPanel(p){
   $("towerSites").innerHTML = sites.map(a => `<span class="site${t.visits[a] >= G.siteVisits ? " ok" : ""}" data-tip="${esc(a)}\n${t.visits[a]} of ${G.siteVisits} visits in ${G.year}">${esc(a)} <b>${t.visits[a]}</b></span>`).join("");
   $("towerEvents").innerHTML = TOWER ? (t.attended.length ? `Events: ${t.attended.map(esc).join(", ")}` : "No qualifying 1st F events recorded yet.") : "";
 }
-TABLES.tower = {get label(){ return challengeName() }, get cols(){ return [["name","Name"],["pct",challengePctLabel()],["posts","Posts"],["sitesDone",`All Sites ${G.siteVisits}x`],["qs","Qs"],["qsource","Q Source"],["qsourceQs","Q Source Qs"],["events","1st F Events"]] },
+TABLES.tower = {get label(){ return challengeName() }, get cols(){ return [["name","Name"],["pct",challengePctLabel()],["posts","Posts"],["sitesDone",`All Sites ${G.siteVisits}x`],["qs","Qs"],...(SHOW_QSOURCE ? [["qsource","Q Source"],["qsourceQs","Q Source Qs"]] : []),["events","1st F Events"]] },
   sub: () => `The ${challengeName()} is ${towerRule()}. Not affected by the period.` + (towerMissing().length ? ` Not available yet: ${towerMissing().join("; ")}.` : ""),
   info: () => `${challengePctLabel()} = everything done (each goal capped at its target) ÷ everything required, e.g. ${fmt(G.posts)} posts + ${challengeSites().length} sites + ${G.qs} Qs + ${G.qsource} Q Source + ${G.qsourceQs} + ${G.events}. All Sites ${G.siteVisits}x = challenge sites (Challenge = Y on ${CONFIG.tabs.sites}) visited ${G.siteVisits}+ times. Q Source posts/Qs come from the QSource columns; 1st F events from the ${CONFIG.tabs.tower} tab. Goals are set in site-config.js.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   rows(){ const names = new Set([...PAX].filter(([,l]) => l.some(w => w.y === G.year)).map(([p]) => p));
@@ -419,6 +422,7 @@ TABLES.tower = {get label(){ return challengeName() }, get cols(){ return [["nam
   cell: {pct: v => `<span class="pcell">${pbar(v)}${Math.floor(v)}%</span>`}};
 TBL.sort.tower = {key:"pct", dir:-1};
 if (!HAS_CHALLENGE) delete TABLES.tower;   // no CHALLENGE variable: no challenge table
+if (!SHOW_QSOURCE) delete TABLES.qsource;  // FiA: no Q-Source table
 
 function drawTabs(){
   $("tblTabs").innerHTML = Object.entries(TABLES).map(([k,t]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k===TBL.tab}">${t.label}</button>`).join("");
@@ -502,8 +506,8 @@ $("tbl").addEventListener("click", e => { const b = e.target.closest("button[dat
 $("tblMore").addEventListener("click", () => { TBL.all = !TBL.all; regionTable() });
 
 const BOARD_INFO = {
-  cal: () => `One square per day. Shaded = posted that day; darker with a number = that many workouts that day; ringed = Q'd; green dot = attended Q Source.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}`,
-  qmap: () => `Every active AO on the ${CONFIG.tabs.sites} tab (not retired, not Q-Source only; special events left out), showing whether this PAX has Q'd there, how many times and the last time. All time, not affected by the date range.\nData: ${W(["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
+  cal: () => `One square per day. Shaded = posted that day; darker with a number = that many workouts that day; ringed = Q'd${SHOW_QSOURCE ? "; green dot = attended Q Source" : ""}.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}`,
+  qmap: () => `Every active AO on the ${CONFIG.tabs.sites} tab (not retired${SHOW_QSOURCE ? ", not Q-Source only" : ""}; special events left out), showing whether this PAX has Q'd there, how many times and the last time. All time, not affected by the date range.\nData: ${W(["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
   qsrc: () => `Q-Source sessions this PAX attended in the period, newest first, marked Q when they led. Kept separate from workouts and posts.\nData: ${W(["date","ao","pax","qsource","qqsource"])}`,
   months: () => `Calc: this PAX's posts in each month (from their first post, or across the chosen year).\nData: ${W(["date","pax","post","q"])}`,
   aos: () => `Calc: this PAX's posts at each AO (top 10), and how many of those they Q'd.\nData: ${W(["ao","pax","post","q"])}`,
