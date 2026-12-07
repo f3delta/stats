@@ -171,6 +171,8 @@ No code changes needed. Everything region-specific comes from **repository varia
 4. **Settings → Pages → Source: GitHub Actions.** Add a custom domain there too if you have one; the `CNAME` file isn't used with the workflow.
 5. **Actions tab → Deploy to GitHub Pages → Run workflow.** Run it again whenever you change a variable.
 
+**Staying up to date:** forks get the original's changes through a nightly workflow (`.github/workflows/sync-fork.yml`, "Sync from the original"). It does what the **Sync fork** button does, then republishes the site with the fork's own variables. It never runs in the original repository. If a sync can't be done automatically (the original changed a workflow file, or the fork's own code edits clash), the run fails and GitHub emails the owner to click **Sync fork → Update branch** once. Turn it off with the variable `AUTO_SYNC` = `off`. If GitHub shows the workflow as disabled in the Actions tab (it can for new forks, or after 60 days without activity), click **Enable workflow**.
+
 Variables, not secrets: the sheet has to be readable by anyone with the link for the site to load it, so none of this is private, and variables can be read back and edited in GitHub.
 
 The Settings page shows the values the site was published with, read only.
@@ -212,6 +214,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `config.js` | Checks the settings (what's required and missing), merges settings saved on one device; column descriptions |
 | `logos/f3-sactown.png` | SacTown's logo, used through `LOGO_URL` (other regions can delete it) |
 | `scripts/fonts/` | Barlow Condensed (OFL), used by the build for the link-preview card |
+| `.github/workflows/sync-fork.yml` | Nightly auto-sync for forks: pulls in the original's changes and republishes |
 | `scripts/build.py`, `.github/workflows/pages.yml` | Builds the site from the repository variables and publishes it to GitHub Pages (see Run it for your region) |
 | `data.js` | Shared data layer: sheet links, parsing, counting rules and the browser's saved copy of the last live data |
 | `site.css`, `site.js` | Shared colours (light and dark), layout, page tabs, branding, footer, theme switch, ⓘ tooltips and version number |

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.44.0 (build 76) - 2026-12-07
+
+- Nightly auto-sync for other regions' copies (forks). A new workflow, "Sync from the original", pulls in this repository's changes each night and republishes their site with their own settings. It never runs here. If it can't sync on its own, it fails so GitHub emails the owner to click Sync fork once. AUTO_SYNC = off turns it off.
+
 ## v1.43.2 (build 75) - 2026-12-06
 
 - Removed the "Share this page" button from the footer. The Share button at the top right of each page stays.

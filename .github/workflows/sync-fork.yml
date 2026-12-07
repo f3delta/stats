@@ -1,0 +1,41 @@
+# Nightly auto-sync for regions that forked this repository: pulls in the original's
+# changes (the same as the Sync fork button) and republishes the site with the
+# fork's own variables. Never runs in the original repository.
+# To turn it off: add the repository variable AUTO_SYNC with the value off.
+name: Sync from the original
+
+on:
+  schedule:
+    - cron: "23 10 * * *"     # every night, about 2–3 am Pacific
+  workflow_dispatch:          # Actions tab › Sync from the original › Run workflow
+
+permissions:
+  contents: write             # to update the fork's main branch
+  actions: write              # to start the deploy workflow afterwards
+
+jobs:
+  sync:
+    if: github.repository_owner != 'f3sactown' && vars.AUTO_SYNC != 'off'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull in the original's changes and republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$(gh api "repos/$REPO" --jq .fork)" != "true" ]; then
+            echo "Not a fork, so there's nothing to sync."; exit 0
+          fi
+          BRANCH=$(gh api "repos/$REPO" --jq .default_branch)
+          if ! OUT=$(gh api -X POST "repos/$REPO/merge-upstream" -f branch="$BRANCH" 2>&1); then
+            echo "::error::Couldn't sync automatically: $OUT"
+            echo "::error::Open the repository on GitHub and click Sync fork, then Update branch. This is needed when the original changes its workflow files, or when your own code edits clash with it."
+            exit 1
+          fi
+          TYPE=$(echo "$OUT" | jq -r '.merge_type // "none"')
+          if [ "$TYPE" = "none" ]; then
+            echo "Already up to date."; exit 0
+          fi
+          echo "Pulled in the original's changes ($TYPE). Republishing the site…"
+          # A sync made with this workflow's token doesn't start other workflows by itself, so start the deploy here
+          gh workflow run pages.yml --repo "$REPO" --ref "$BRANCH"
