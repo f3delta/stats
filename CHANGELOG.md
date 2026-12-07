@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.47.1 (build 80) - 2026-12-07
+
+- Fixed: a sheet tab could load without some of its column names. Google's CSV export guesses which row is the header and drops header text above a column of dates or numbers (e.g. a Roster whose "Date Joined" came back blank, so the Roster didn't load). The site now tells Google that row 1 is the header.
+
 ## v1.47.0 (build 79) - 2026-12-07
 
 - Settings: Theme colors is now at the top. The region's published settings moved to a collapsed "Site setup" section at the bottom, for whoever runs the site when troubleshooting.
