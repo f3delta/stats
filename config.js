@@ -80,5 +80,7 @@ const HAS_CHALLENGE = CONFIG.challenge && !SETUP_NEEDED;
 const HAS_QSOURCE_PAGE = usesQsource(CONFIG);
 const SHOW_QSOURCE = HAS_QSOURCE_PAGE;   // FiA: no Q-Source anywhere (page, Vault card/list/calendar dots/table, challenge goals)
 if (!HAS_QSOURCE_PAGE && typeof document !== "undefined" && document.body && document.body.dataset.page === "qsource") location.replace("gloom-report.html" + location.hash);
-const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
+// headers=1: row 1 is always the header. Without it, Google guesses, and drops header text in columns
+// it decides hold dates or numbers (a "Date Joined" header over a column of dates came back blank).
+const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
 const BRAND = `${CONFIG.org} ${CONFIG.region}`.trim();
