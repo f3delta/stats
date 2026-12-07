@@ -70,5 +70,8 @@ const SETUP_NEEDED = SETUP.length > 0;
 try { localStorage.removeItem("site-config") } catch(e) {}
 const CONFIG = SITE_CONFIG;
 const HAS_CHALLENGE = CONFIG.challenge && !SETUP_NEEDED;
+// FiA regions don't show the Q-Source Matrix: no tab, and its address goes to the Gloom Report
+const HAS_QSOURCE_PAGE = CONFIG.org !== "FiA";
+if (!HAS_QSOURCE_PAGE && typeof document !== "undefined" && document.body && document.body.dataset.page === "qsource") location.replace("gloom-report.html" + location.hash);
 const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
 const BRAND = `${CONFIG.org} ${CONFIG.region}`.trim();

@@ -94,6 +94,8 @@ Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `
 
 ## Q-Source Matrix
 
+Only for F3 regions: with `ORG` = `FiA` the page is hidden (no tab; its address opens the Gloom Report).
+
 `q-source.html` (the **Q-Source** tab) covers Q-Source studies, from the workout data's **QSource** (attended) and **Q QSource** (led) columns. A study is one AO on one date. Pick a date range with the same picker as the other pages; it starts on this month compared with the same dates last year.
 
 - Cards with % change and a mini trend line: Total Studies, AO Count, Total Posts, Avg Post Per PAX (Q-Source posts ÷ everyone who posted anywhere in the range), Unique Qs, Unique PAX, Avg PAX per Study, Reach (share of active PAX who came to a study), First-timers.
@@ -158,7 +160,7 @@ No code changes needed. Everything region-specific comes from **repository varia
    | Variable | What | Example |
    | --- | --- | --- |
    | `SHEET` | Google Sheet link or ID | `https://docs.google.com/spreadsheets/d/…/edit` |
-   | `ORG` | `F3` or `FiA` | `F3` |
+   | `ORG` | `F3` or `FiA`. FiA regions don't get the Q-Source Matrix page: no tab, and its address goes to the Gloom Report | `F3` |
    | `REGION` | Region name, without F3 / FiA | `SacTown` |
    | `LOGO_URL` | Logo image: a full `https://` link, or an image file in the repo (e.g. `logos/my-logo.png`). The build makes the page logo, favicon and home-screen app icons from it. | `https://…/logo.png` |
    | `WEBSITE` | Where the logo links to | `https://example.com/` |

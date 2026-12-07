@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.45.0 (build 77) - 2026-12-07
+
+- FiA regions (ORG = FiA) don't show the Q-Source Matrix. Its tab is gone, its address (and the old qsource.html) opens the Gloom Report, and link previews leave it out. F3 regions are unchanged.
+
 ## v1.44.0 (build 76) - 2026-12-07
 
 - Nightly auto-sync for other regions' copies (forks). A new workflow, "Sync from the original", pulls in this repository's changes each night and republishes their site with their own settings. It never runs here. If it can't sync on its own, it fails so GitHub emails the owner to click Sync fork once. AUTO_SYNC = off turns it off.
