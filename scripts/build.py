@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 SKIP = {".git", ".github", "scripts", "_site", "CLAUDE.md", "CHANGELOG.md", "README.md", "BUILD", "VERSION", "CNAME", "m.png", "__pycache__"}
 PROBLEMS = []          # [{name, why}] passed to the pages, which show them with what to set
+FIA = False            # FiA regions have no Q-Source Matrix page (config.js hides it)
 LOGO = {}              # the trimmed logo and whether it needs a white backing (for the link-preview card)
 FONTS = ROOT / "scripts" / "fonts"   # Barlow Condensed (SIL Open Font License, see OFL.txt), the site's heading font
 
@@ -228,7 +229,7 @@ def share_card(brand, app):
     d.text((x, 200), brand, font=fb, fill=(255, 255, 255, 255), anchor="ls")
     d.text((x, 270), " ".join(app.upper()), font=fa, fill=gold, anchor="ls")
     d.text((x, 360), "Workouts · PAX · Leaderboards", font=ft, fill=(170, 181, 200, 255), anchor="ls")
-    d.text((x, 408), "Q-Source · Heatmap", font=ft, fill=(170, 181, 200, 255), anchor="ls")
+    d.text((x, 408), "Q-Source · Heatmap" if not FIA else "Site Query · Heatmap", font=ft, fill=(170, 181, 200, 255), anchor="ls")
     card.convert("RGB").save(OUT / "icons" / "share-card.png", optimize=True)
 
 
@@ -236,7 +237,7 @@ def preview_tags(page, brand, app, site_url, ver):
     name, desc = PAGES.get(page, (None, None))
     e = lambda v: html.escape(v, quote=True)
     title = f"{name} · {brand}" if name else f"{brand} {app}"
-    desc = desc.format(b=brand) if desc else f"Workout stats for {brand}: the Gloom Report, PAX Vault, Site Query, Heatmap and Q-Source."
+    desc = desc.format(b=brand) if desc else f"Workout stats for {brand}: the Gloom Report, PAX Vault, Site Query, Heatmap{'' if FIA else ' and Q-Source'}.".replace("Site Query, Heatmap.", "Site Query and Heatmap.")
     tags = [f'<meta name="description" content="{e(desc)}">',
             '<meta property="og:type" content="website">',
             f'<meta property="og:site_name" content="{e(brand + " " + app)}">',
@@ -274,6 +275,8 @@ def main():
         data = fetch_logo(env("LOGO_URL"))
         cfg["logo"] = (make_icons(data) if data else None) or ""
     cfg["logoSource"] = env("LOGO_URL")               # as set, shown on the Settings page
+    global FIA
+    FIA = cfg["org"] == "FiA"
     brand = f'{cfg["org"]} {cfg["region"]}'.strip()
     if LOGO and brand and cfg["app"]:
         share_card(brand, cfg["app"])
