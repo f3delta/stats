@@ -19,6 +19,10 @@ const FIELD_INFO = {
 // If a required one is missing or wrong, every page explains what to set instead of loading data.
 const TAB_KEYS = Object.keys(FIELD_INFO);                                     // master, sites, roster, tower
 const CHALLENGE_KEYS = ["name", "year", "posts", "siteVisits", "qs", "qsourceQs", "qsource", "events"];
+// Q-Source fields: FiA regions don't use Q-Source, so these are optional there and never shown
+const QSOURCE_COLS = {master: ["qsource", "qqsource"], sites: ["qsource", "qsourceOnly"]}, QSOURCE_GOALS = ["qsource", "qsourceQs"];
+const isQsourceCol = (t, f) => (QSOURCE_COLS[t] || []).includes(f);
+const usesQsource = cfg => cfg.org !== "FiA";
 const str = v => typeof v === "string" ? v.trim() : "";
 // The settings in a fixed shape (empty where not set), so the pages never trip over a missing field
 function normalizeConfig(raw){
@@ -32,6 +36,7 @@ function normalizeConfig(raw){
   const tw = cfg.challenge ? raw.tower : {};
   // without CHALLENGE the goals are 0 (the challenge is hidden); with it, a missing goal is null and listed as a problem
   for (const k of CHALLENGE_KEYS) cfg.tower[k] = k === "name" ? str(tw[k]) : (Number.isFinite(Number(tw[k])) && tw[k] !== "" && tw[k] != null ? Math.round(Number(tw[k])) : cfg.challenge ? null : 0);
+  if (!usesQsource(cfg)) for (const k of QSOURCE_GOALS) cfg.tower[k] = 0;   // FiA: no Q-Source goals
   return cfg;
 }
 // What's missing or wrong, as {name: variable, why}
@@ -51,12 +56,13 @@ function configProblems(cfg){
   need("TABS", noTabs.length < tabs.length || !tabs.length, "missing");
   need("TABS", !noTabs.length, `needs ${noTabs.map(t => `"${t}"`).join(", ")}`);
   const noCols = [];
-  for (const t of tabs) for (const f of Object.keys(cfg.cols[t])) if (!cfg.cols[t][f] && !(t === "sites" && f === "challenge" && !cfg.challenge)) noCols.push(`${t}.${f}`);
-  const allCols = tabs.reduce((n, t) => n + Object.keys(cfg.cols[t]).length, 0);
-  need("COLUMNS", noCols.length < allCols - (cfg.challenge ? 0 : 1), "missing");
+  const optional = (t, f) => (t === "sites" && f === "challenge" && !cfg.challenge) || (!usesQsource(cfg) && isQsourceCol(t, f));
+  for (const t of tabs) for (const f of Object.keys(cfg.cols[t])) if (!cfg.cols[t][f] && !optional(t, f)) noCols.push(`${t}.${f}`);
+  const allCols = tabs.reduce((n, t) => n + Object.keys(cfg.cols[t]).filter(f => !optional(t, f)).length, 0);
+  need("COLUMNS", noCols.length < allCols, "missing");
   need("COLUMNS", !noCols.length, `needs ${noCols.join(", ")}`);
   if (cfg.challenge){
-    const noCh = CHALLENGE_KEYS.filter(k => k === "name" ? !cfg.tower[k] : cfg.tower[k] == null || cfg.tower[k] < 0);
+    const noCh = CHALLENGE_KEYS.filter(k => !(QSOURCE_GOALS.includes(k) && !usesQsource(cfg)) && (k === "name" ? !cfg.tower[k] : cfg.tower[k] == null || cfg.tower[k] < 0));
     need("CHALLENGE", !noCh.length, `needs ${noCh.map(k => `"${k}"`).join(", ")} (or leave CHALLENGE out to hide the challenge)`);
   }
   return out;
@@ -70,8 +76,9 @@ const SETUP_NEEDED = SETUP.length > 0;
 try { localStorage.removeItem("site-config") } catch(e) {}
 const CONFIG = SITE_CONFIG;
 const HAS_CHALLENGE = CONFIG.challenge && !SETUP_NEEDED;
-// FiA regions don't show the Q-Source Matrix: no tab, and its address goes to the Gloom Report
-const HAS_QSOURCE_PAGE = CONFIG.org !== "FiA";
+// FiA regions don't show Q-Source anywhere. The Q-Source Matrix has no tab, and its address goes to the Gloom Report
+const HAS_QSOURCE_PAGE = usesQsource(CONFIG);
+const SHOW_QSOURCE = HAS_QSOURCE_PAGE;   // FiA: no Q-Source anywhere (page, Vault card/list/calendar dots/table, challenge goals)
 if (!HAS_QSOURCE_PAGE && typeof document !== "undefined" && document.body && document.body.dataset.page === "qsource") location.replace("gloom-report.html" + location.hash);
 const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
 const BRAND = `${CONFIG.org} ${CONFIG.region}`.trim();

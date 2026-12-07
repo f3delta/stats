@@ -41,7 +41,7 @@ const isClosedName=n=>/site closed/i.test(String(n));
 const visible=list=>list.filter(n=>!isRetiredName(n)&&!isClosedName(n));
 function isOne(v){return String(v||"").trim()==="1"||String(v||"").trim()==="1.0"}
 // Find configured headers (case-insensitive); returns {field: index or -1}
-function headerIndex(row, cols){const hdr=row.map(h=>String(h).trim().toLowerCase()),out={};for(const [f,name] of Object.entries(cols))out[f]=hdr.indexOf(String(name).trim().toLowerCase());return out}
+function headerIndex(row, cols){const hdr=row.map(h=>String(h).trim().toLowerCase()),out={};for(const [f,name] of Object.entries(cols)){const n=String(name||"").trim().toLowerCase();out[f]=n?hdr.indexOf(n):-1}return out}   // a blank name matches no column
 // Workout data -> one record per AO + date: {y,m,d,ao,q,qs[],pax[],n,fng[]}; the array also carries .qsource
 function fromRows(rows){
   const C=CONFIG.cols.master,I=headerIndex(rows[0],C);
@@ -67,7 +67,7 @@ function fromRows(rows){
   }
   const hasFng=I.fng>=0;
   const out=[...map.values()].map(w=>{const qs=visible([...w.qs].sort());return{y:w.y,m:w.m,d:w.d,ao:w.ao,q:qs.join(", "),qs,pax:visible([...w.set].sort()),n:w.set.size,fng:hasFng?visible([...w.fng]):null}});
-  out.qsource=I.qsource>=0||I.qqsource>=0?qsource:null; // Q-Source posts/Qs: [{y,m,d,ao,pax,post,q}]
+  out.qsource=SHOW_QSOURCE&&(I.qsource>=0||I.qqsource>=0)?qsource:null; // Q-Source posts/Qs: [{y,m,d,ao,pax,post,q}]; none for FiA
   if(out.length)cachePut("workouts",{w:out.map(w=>[w.y,w.m,w.d,w.ao,w.qs,w.pax,w.n,w.fng]),qs:out.qsource});
   return out;
 }

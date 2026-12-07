@@ -94,7 +94,7 @@ Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `
 
 ## Q-Source Matrix
 
-Only for F3 regions: with `ORG` = `FiA` the page is hidden (no tab; its address opens the Gloom Report).
+Only for F3 regions: with `ORG` = `FiA` the page is hidden (no tab; its address opens the Gloom Report), along with every other Q-Source item on the site.
 
 `q-source.html` (the **Q-Source** tab) covers Q-Source studies, from the workout data's **QSource** (attended) and **Q QSource** (led) columns. A study is one AO on one date. Pick a date range with the same picker as the other pages; it starts on this month compared with the same dates last year.
 
@@ -160,7 +160,7 @@ No code changes needed. Everything region-specific comes from **repository varia
    | Variable | What | Example |
    | --- | --- | --- |
    | `SHEET` | Google Sheet link or ID | `https://docs.google.com/spreadsheets/d/…/edit` |
-   | `ORG` | `F3` or `FiA`. FiA regions don't get the Q-Source Matrix page: no tab, and its address goes to the Gloom Report | `F3` |
+   | `ORG` | `F3` or `FiA`. FiA regions don't use Q-Source, so nothing Q-Source shows: no Q-Source Matrix (no tab; its address goes to the Gloom Report), no Q Source card, list, calendar dots or leaderboard tab on the PAX Vault, no Q-Source challenge goals, and no mention in notes or explanations. The Q-Source columns and the `qsource` / `qsourceQs` challenge goals are optional for FiA | `F3` |
    | `REGION` | Region name, without F3 / FiA | `SacTown` |
    | `LOGO_URL` | Logo image: a full `https://` link, or an image file in the repo (e.g. `logos/my-logo.png`). The build makes the page logo, favicon and home-screen app icons from it. | `https://…/logo.png` |
    | `WEBSITE` | Where the logo links to | `https://example.com/` |

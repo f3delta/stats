@@ -85,7 +85,7 @@ const W_COLS = () => colsUsed("master", ["date","ao","pax","post"]);
 const CARDS = [
   {k:"days",        label:"1st F Days",            f:v => fmt(v),        tip:() => `Days with at least one workout.\nCalc: count of distinct workout dates.\nData: ${colsUsed("master",["date","post"])}`},
   {k:"workouts",    label:"Total Workouts",        f:v => fmt(v),        tip:() => `Each AO + date with at least one post is one workout.\nCalc: count of AO/date pairs.\nData: ${W_COLS()}`},
-  {k:"posts",       label:"Total Posts",           f:v => fmt(v),        tip:() => `Calc: PAX at every workout, added up. A PAX listed twice at one workout counts once; Q-Source rows are left out.\nData: ${colsUsed("master",["date","ao","pax","post","qsource","qqsource"])}`},
+  {k:"posts",       label:"Total Posts",           f:v => fmt(v),        tip:() => `Calc: PAX at every workout, added up. A PAX listed twice at one workout counts once${SHOW_QSOURCE ? "; Q-Source rows are left out" : ""}.\nData: ${colsUsed("master",["date","ao","pax","post","qsource","qqsource"])}`},
   {k:"postsPerDay", label:"Average Posts per Day", f:v => v.toFixed(2),  tip:() => `Calc: Total Posts ÷ 1st F Days.\nData: ${W_COLS()}`},
   {k:"uniqueQ",     label:"Unique Q's",            f:v => fmt(v),        tip:() => `Different PAX who led at least one workout.\nCalc: distinct names with ${CONFIG.cols.master.q} = 1.\nData: ${colsUsed("master",["pax","q","post"])}`},
   {k:"unique",      label:"Unique PAX",            f:v => fmt(v),        tip:() => `Different PAX who posted at least once.\nCalc: distinct PAX names.\nData: ${colsUsed("master",["pax","post"])}`},
@@ -291,7 +291,7 @@ function towerBoard(){
   const rows = [...byPax].filter(([p]) => !isDownrangeName(p) && !/\(\s*2\.0\s*\)/.test(p))
     .map(([p, ws]) => ({name:p, ...towerProgress(p, ws, QSOURCE, SITES, TOWER)}))
     .sort((a,b) => b.pct - a.pct || b.posts - a.posts || a.name.localeCompare(b.name));
-  const done = rows.filter(r => r.pct >= 100).length, missing = [!QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
+  const done = rows.filter(r => r.pct >= 100).length, missing = [SHOW_QSOURCE && !QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
   $("twTitle").textContent = `${challengeName()} ${G.year}`;
   $("twSub").textContent = `${towerRuleText(SITES)}. Most complete first; tap a name for their full progress in the PAX Vault. Not affected by the date range.` + (missing.length ? ` Not available yet: ${missing.join("; ")}.` : "");
   const avg = rows.length ? rows.reduce((s,r) => s + r.pct, 0)/rows.length : 0;

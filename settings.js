@@ -45,10 +45,11 @@ function regionSettings(){
   const tabs = ["master", "sites", "roster"].concat(c.challenge ? ["tower"] : []);
   const cols = tabs.map(t => {
     const fields = {...c.cols[t]}; if (t === "sites" && !c.challenge) delete fields.challenge;
+    if (!SHOW_QSOURCE) for (const f of QSOURCE_COLS[t] || []) delete fields[f];   // FiA: no Q-Source
     return `<div><b>${e(c.tabs[t] || t)}</b> <span class="muted">(${t})</span>${map(fields)}</div>`;
   }).join("");
   const ch = c.challenge
-    ? map({name: c.tower.name, year: c.tower.year, posts: c.tower.posts, siteVisits: c.tower.siteVisits, qs: c.tower.qs, qsourceQs: c.tower.qsourceQs, qsource: c.tower.qsource, events: c.tower.events})
+    ? map(Object.fromEntries(CHALLENGE_KEYS.filter(k => SHOW_QSOURCE || !QSOURCE_GOALS.includes(k)).map(k => [k, c.tower[k]])))   // FiA: no Q-Source goals
     : `<span class="muted">Not set, so the challenge sections are hidden.</span>`;
   const rows = [
     ["ORG", e(c.org) || none],

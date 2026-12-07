@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.46.0 (build 78) - 2026-12-07
+
+- FiA regions now show no Q-Source anywhere. Hidden: the Q-Source Matrix, the PAX Vault's Q Source card and list, the calendar's green dots and their key, the Q Source leaderboard tab, the challenge's Q Source goals (the challenge has four goals), and Q-Source wording in notes, explanations and Settings.
+- For FiA, the Q-Source columns (master qsource/qqsource, sites qsource/qsourceOnly) and the challenge's qsource/qsourceQs goals are optional.
+- Fixed: a blank column name could match an unnamed column in the sheet. Blank names now match nothing.
+
 ## v1.45.0 (build 77) - 2026-12-07
 
 - FiA regions (ORG = FiA) don't show the Q-Source Matrix. Its tab is gone, its address (and the old qsource.html) opens the Gloom Report, and link previews leave it out. F3 regions are unchanged.
