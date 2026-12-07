@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="78">
+<meta name="stats-build" content="79">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,12 +18,12 @@
 <title>Settings</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=78"></script>
+<script src="palette.js?v=79"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=78">
-<link rel="stylesheet" href="palettes.css?v=78">
+<link rel="stylesheet" href="site.css?v=79">
+<link rel="stylesheet" href="palettes.css?v=79">
 <style>
 /* Settings: the region's settings (read only, from the GitHub variables) and theme colors */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px}
@@ -46,6 +46,17 @@
 .ro .grp b{font:600 13px var(--body)}
 .howto{font-size:13px;color:var(--muted);margin:0;max-width:80ch}
 @media (max-width:600px){.ro{grid-template-columns:1fr}.ro dt{padding-bottom:0;border-top:1px solid var(--line)}.ro dd{border-top:0;padding-top:4px}}
+/* Site setup: collapsed at the bottom, only for whoever runs the site */
+.setup-info{background:transparent;border-style:dashed}
+.setup-info summary{cursor:pointer;list-style:none;display:grid;gap:2px}
+.setup-info summary::-webkit-details-marker{display:none}
+.setup-info summary span{font:600 15px var(--body);color:var(--muted)}
+.setup-info summary span::before{content:"▸ ";display:inline-block;width:1em}
+.setup-info details[open] summary span::before{content:"▾ "}
+.setup-info summary small{font-size:12px;color:var(--muted)}
+.setup-info summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.setup-body{display:grid;gap:14px;margin-top:14px}
+.setup-info>.snap{display:none}
 /* Theme colors */
 .sw-h{margin:4px 0 -4px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -78,16 +89,8 @@
     <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand></span></div>
     <h1>Settings</h1>
-    <p class="lede">The region's settings, set by the site's GitHub repository variables, and theme colors for this device.</p>
+    <p class="lede">Theme colors for this device. The site's setup details are at the bottom, for whoever runs it.</p>
   </header>
-
-  <section class="panel" id="regionSettings">
-    <h2>Region settings</h2>
-    <p class="sub">Read only. These come from the GitHub repository's variables when the site is published.</p>
-    <div class="preview"><img id="logoPrev" alt=""><div><b id="brandPrev"></b><small id="appPrev"></small></div></div>
-    <dl class="ro" id="ro"></dl>
-    <p class="howto">To change them: in the site's GitHub repository, <b>Settings › Secrets and variables › Actions › Variables</b>, edit the variable, then <b>Actions › Deploy to GitHub Pages › Run workflow</b>. The README's "Run it for your region" section describes each one.</p>
-  </section>
 
   <section class="panel" id="themeColors">
     <h2>Theme colors</h2>
@@ -101,13 +104,25 @@
   </section>
 
 
+  <section class="panel setup-info" id="regionSettings">
+    <details>
+    <summary><span>Site setup</span><small>For whoever runs this site: the settings it was published with, for troubleshooting.</small></summary>
+    <div class="setup-body">
+    <p class="sub">Read only. These come from the GitHub repository's variables when the site is published.</p>
+    <div class="preview"><img id="logoPrev" alt=""><div><b id="brandPrev"></b><small id="appPrev"></small></div></div>
+    <dl class="ro" id="ro"></dl>
+    <p class="howto">To change them: in the site's GitHub repository, <b>Settings › Secrets and variables › Actions › Variables</b>, edit the variable, then <b>Actions › Deploy to GitHub Pages › Run workflow</b>. The README's "Run it for your region" section describes each one.</p>
+    </div>
+    </details>
+  </section>
+
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=78"></script>
-<script src="config.js?v=78"></script>
-<script src="data.js?v=78"></script>
-<script src="site.js?v=78"></script>
-<script src="settings.js?v=78"></script>
+<script src="site-config.js?v=79"></script>
+<script src="config.js?v=79"></script>
+<script src="data.js?v=79"></script>
+<script src="site.js?v=79"></script>
+<script src="settings.js?v=79"></script>
 </body>
 </html>

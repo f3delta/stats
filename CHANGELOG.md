@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.47.0 (build 79) - 2026-12-07
+
+- Settings: Theme colors is now at the top. The region's published settings moved to a collapsed "Site setup" section at the bottom, for whoever runs the site when troubleshooting.
+
 ## v1.46.0 (build 78) - 2026-12-07
 
 - FiA regions now show no Q-Source anywhere. Hidden: the Q-Source Matrix, the PAX Vault's Q Source card and list, the calendar's green dots and their key, the Q Source leaderboard tab, the challenge's Q Source goals (the challenge has four goals), and Q-Source wording in notes, explanations and Settings.
