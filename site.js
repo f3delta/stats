@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.48.0";
-const APP_BUILD = 81;
+const APP_VERSION = "1.49.0";
+const APP_BUILD = 82;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -126,6 +126,7 @@ function fitSplashLogo(img, stage){
       ["insights", "gloom-report.html", "Gloom Report", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
       ["vault", "pax-vault.html", "PAX Vault", '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5v1M12 14.5v1M8.5 12h1M14.5 12h1M3 9h-1M3 15h-1"/>'],
       ["aoquery", "site-query.html", "Site Query", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+      ["wrangler", "q-wrangler.html", "Q Wrangler", '<circle cx="9" cy="8" r="5"/><path d="M13.5 10.5 20 17M14 8h3l3 3M5 21c0-2.5 1.8-4 4-4s4 1.5 4 4"/>'],
       ["heatmap", "heatmap.html", "Heatmap", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
       ["qsource", "q-source.html", "Q-Source", '<path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/><path d="M18 8h2v12H8"/>'],
       ["versaries", "f3versaries.html", `${CONFIG.org || "F3"}versaries`, '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c2 1.3 3.5 1.3 5 0s3.5-1.3 5 0 3 1.3 4 0"/><path d="M12 12V8M12 5.5v.01"/>'],

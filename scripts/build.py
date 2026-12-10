@@ -185,6 +185,7 @@ PAGES = {   # file -> (page name, description); the old addresses redirect, so t
   "gloom-report.html": ("Gloom Report", "Region totals, trends, workout sizes, leaderboards and FNGs for {b}."),
   "pax-vault.html":    ("PAX Vault", "Every {b} PAX's record: posts, Qs, streaks, milestones and where they rank."),
   "site-query.html":   ("Site Query", "Everything about one {b} AO: attendance, Qs, FNGs and regulars."),
+  "q-wrangler.html":   ("Q Wrangler", "Who should Q next at {b}: future VQs, PAX due for a Q, veteran Qs to help, and AOs leaning on one Q."),
   "heatmap.html":      ("Attendance Heatmap", "Every {b} workout by AO and week, with the PAX count."),
   "q-source.html":     ("Q-Source Matrix", "{b} Q-Source studies: attendance, Qs and who's ready to lead."),
   "f3versaries.html":  ("F3versaries", "{b} anniversaries: who's celebrating a year (or more) since their first post as an FNG."),

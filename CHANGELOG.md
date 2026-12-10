@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.49.0 (build 82) - 2026-12-10
+
+- New page: Q Wrangler (tab after Site Query), for finding who should Q next.
+    - Range totals with Compare to: workouts, unique Qs, unique PAX, VQs, Q coverage, workouts per Q. Plus the top Qs.
+    - Data Studio's four lists: Future VQ's, Q More!, New Guys, Veteran Q's. With downrange included, the counts match the report.
+    - New lists: Due for a Q, Never Q'd their home AO, Q-Source ready for a VQ (F3 only), Carrying the load, and AOs leaning on one Q.
+
 ## v1.48.0 (build 81) - 2026-12-10
 
 - New page: F3versaries (FiAversaries for FiA regions). It lists each PAX's anniversary of their first post, for PAX marked FNG on that post. It has a "today" banner, a table by date (anniversary, FNG AO and date, posts, last post) and Copy list for group chats. Tab before Settings.

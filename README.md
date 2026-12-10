@@ -109,6 +109,23 @@ Only for F3 regions: with `ORG` = `FiA` the page is hidden (no tab; its address 
 
 Q-Source data needs the live sheet (the built-in copy has no Q-Source columns).
 
+## Q Wrangler
+
+`q-wrangler.html` (the **Q Wrangler** tab) is for finding who should Q next, modeled on the Q Wrangler page of the region's Data Studio report.
+
+- **Totals for the date range** (with Compare to): Total Workouts, Unique Q's, Unique PAX, **VQs** (PAX whose first Q was in the range), **Q Coverage** (share of PAX who posted that also Q'd) and **Workouts per Q** (higher = fewer PAX carrying more).
+- **Top Q's** in the range.
+- **Who should Q next** (everything on record; top 10, then Show all; names open the PAX Vault; an "active" tag = a post in the last 30 days):
+    - **Future VQ's**: more than 10 posts, no Q yet (active first).
+    - **Q More!**: 1–9 Qs (fewest Qs first, then most posts).
+    - **New Guys**: fewer than 10 posts, awaiting their VQ.
+    - **Veteran Q's**: 10+ Qs, to help mentor.
+    - **Due for a Q**: active PAX with 15+ posts since their last Q.
+    - **Never Q'd their home AO**: 10+ posts at their most-visited AO, never led it.
+    - **Q-Source, ready for a VQ** (F3 only): 3+ Q-Source sessions, no workout Q yet.
+- **Spreading the load** (the date range): **Carrying the load** (most Qs and their share of workouts) and **AOs leaning on one Q** (AOs with 4+ workouts by the top Q's share; 40%+ highlighted).
+- Checkboxes include downrange PAX and 2.0s (off by default, remembered).
+
 ## F3versaries
 
 `f3versaries.html` (the **F3versaries** tab; **FiAversaries** when `ORG` is FiA) lists each PAX's yearly anniversary of their first post, for PAX who were marked FNG on that first post in the workout data. PAX whose first post has no FNG mark (they were posting before the data starts) aren't listed. A first post on February 29 is celebrated on February 28 in other years.
@@ -224,6 +241,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `site-config.js` | Empty in the repo (no defaults); the build fills it in from the repository variables |
 | `config.js` | Checks the settings (what's required and missing), merges settings saved on one device; column descriptions |
 | `logos/f3-sactown.png` | SacTown's logo, used through `LOGO_URL` (other regions can delete it) |
+| `q-wrangler.html`, `wrangler.js` | Q Wrangler page |
 | `f3versaries.html`, `versaries.js` | F3versaries / FiAversaries page |
 | `scripts/fonts/` | Barlow Condensed (OFL), used by the build for the link-preview card |
 | `.github/workflows/sync-fork.yml` | Nightly auto-sync for forks: pulls in the original's changes and republishes |
