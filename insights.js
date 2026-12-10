@@ -40,11 +40,15 @@ function siteOf(ao){
 const inRange = (a,b) => WORKOUTS.filter(w => w.t >= a && w.t <= b);
 
 // Every summary number for a set of workouts in a..b
+// Regulars: PAX who averaged at least one post a week in the range (4+ in a month, 13+ in a quarter, 52+ in a
+// year), and at least 2 posts in a short range; a range still under way counts up to the latest workout
+const regularPosts = (a, b) => Math.max(2, Math.floor((Math.min(b, WORKOUTS.length ? WORKOUTS[WORKOUTS.length-1].t : b) - a + 1) / 7));
 function metrics(ws, a, b){
-  const posts = ws.reduce((s,w) => s+w.n, 0), pax = new Set(), qs = new Set(), days = new Set(), aos = new Set();
+  const posts = ws.reduce((s,w) => s+w.n, 0), pax = new Map(), qs = new Set(), days = new Set(), aos = new Set();
   let fng = 0;
-  ws.forEach(w => { w.pax.forEach(p => pax.add(p)); w.qs.forEach(q => qs.add(q)); days.add(w.t); if (!isEvent(w.ao)) aos.add(w.ao); if (w.fng) fng += w.fng.length });
-  return {days:days.size, workouts:ws.length, posts, postsPerDay: days.size ? posts/days.size : 0, uniqueQ:qs.size, unique:pax.size,
+  ws.forEach(w => { w.pax.forEach(p => pax.set(p, (pax.get(p) || 0) + 1)); w.qs.forEach(q => qs.add(q)); days.add(w.t); if (!isEvent(w.ao)) aos.add(w.ao); if (w.fng) fng += w.fng.length });
+  const need = regularPosts(a, b), regulars = [...pax.values()].filter(n => n >= need).length;
+  return {days:days.size, workouts:ws.length, posts, postsPerDay: days.size ? posts/days.size : 0, uniqueQ:qs.size, unique:pax.size, regulars,
           fng: HAS_FNG() ? fng : null, aoCount:aos.size, postsPerPax: pax.size ? posts/pax.size : 0,
           avg: ws.length ? posts/ws.length : 0, idealPct: ws.length ? ws.filter(w => ideal(w.n)).length/ws.length*100 : 0};
 }
@@ -89,6 +93,7 @@ const CARDS = [
   {k:"postsPerDay", label:"Average Posts per Day", f:v => v.toFixed(2),  tip:() => `Calc: Total Posts ÷ 1st F Days.\nData: ${W_COLS()}`},
   {k:"uniqueQ",     label:"Unique Q's",            f:v => fmt(v),        tip:() => `Different PAX who led at least one workout.\nCalc: distinct names with ${CONFIG.cols.master.q} = 1.\nData: ${colsUsed("master",["pax","q","post"])}`},
   {k:"unique",      label:"Unique PAX",            f:v => fmt(v),        tip:() => `Different PAX who posted at least once.\nCalc: distinct PAX names.\nData: ${colsUsed("master",["pax","post"])}`},
+  {k:"regulars",    label:"Regulars",              f:v => fmt(v),        tip:() => `PAX who averaged at least one post a week in the range.\nCalc: PAX with at least ${regularPosts(CUR.a, CUR.b)} post${regularPosts(CUR.a, CUR.b) === 1 ? "" : "s"} here (one per full week of the range, and at least 2: 4 in a month, 13 in a quarter, 52 in a year; a range still under way counts up to the latest workout).\nData: ${colsUsed("master",["date","pax","post"])}`},
   {k:"fng",         label:"FNG",                   f:v => v == null ? "–" : fmt(v), tip:() => `First-time PAX marked in the workout data.\nCalc: posts with ${CONFIG.cols.master.fng} = 1.\nData: ${colsUsed("master",["pax","fng","post"])}`},
   {k:"aoCount",     label:"AO Count",              f:v => fmt(v),        tip:() => `AOs with at least one workout, not counting special events (names with a year or CSAUP, e.g. "2026 Holla Turkey Bowl").\nCalc: count of distinct AO names.\nData: ${colsUsed("master",["ao","post"])}`},
   {k:"postsPerPax", label:"Average Posts per PAX", f:v => v.toFixed(2),  tip:() => `How often the average PAX posted.\nCalc: Total Posts ÷ Unique PAX.\nData: ${W_COLS()}`},

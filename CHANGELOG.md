@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.50.0 (build 83) - 2026-12-10
+
+- Gloom Report: new Regulars card, next to Unique PAX. It counts PAX who averaged at least one post a week in the range (4+ in a month, 13+ in a quarter, 52+ in a year, and at least 2), with Compare to and a trend line like the other cards.
+
 ## v1.49.0 (build 82) - 2026-12-10
 
 - New page: Q Wrangler (tab after Site Query), for finding who should Q next.
