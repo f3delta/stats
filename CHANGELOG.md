@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.48.0 (build 81) - 2026-12-10
+
+- New page: F3versaries (FiAversaries for FiA regions). It lists each PAX's anniversary of their first post, for PAX marked FNG on that post. It has a "today" banner, a table by date (anniversary, FNG AO and date, posts, last post) and Copy list for group chats. Tab before Settings.
+- Date picker: an optional look-ahead mode (used by F3versaries) with Next 30 days, Next month, whole-month and whole-year ranges, and ▶ up to a year ahead.
+
 ## v1.47.1 (build 80) - 2026-12-07
 
 - Fixed: a sheet tab could load without some of its column names. Google's CSV export guesses which row is the header and drops header text above a column of dates or numbers (e.g. a Roster whose "Date Joined" came back blank, so the Roster didn't load). The site now tells Google that row 1 is the header.

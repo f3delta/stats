@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="stats-build" content="81">
+<script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stats">
+<meta name="application-name" content="Stats">
+<title>F3versaries</title>
+<meta name="color-scheme" content="light dark">
+<script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="palette.js?v=81"></script>
+<script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css?v=81">
+<link rel="stylesheet" href="palettes.css?v=81">
+<link rel="stylesheet" href="charts.css?v=81">
+<style>
+/* F3versaries / FiAversaries: anniversaries of each FNG's first post */
+.today-banner{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:10px;background:color-mix(in srgb,var(--ideal) 16%,var(--surface));border:1px solid var(--ideal);font-size:15px}
+.today-banner b{font-family:var(--display);font-size:22px;line-height:1.1}
+.today-banner .big{font-size:30px;line-height:1}
+#vtab td.name{min-width:130px;text-align:left}
+#vtab tr.today td{background:color-mix(in srgb,var(--ideal) 16%,transparent);font-weight:600}
+#vtab tr.past td{color:var(--muted)}
+#vtab .yrs{font:700 16px var(--display);color:var(--ink)}
+#vtab td small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.copy-msg{font-size:13px;color:var(--good)}
+</style>
+</head>
+<body data-page="versaries" data-title="F3versaries">
+<div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Pages"></nav>
+  <header>
+    <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
+    <div class="eyebrow"><span data-brand></span></div>
+    <h1 id="title">F3versaries</h1>
+    <p class="lede" id="lede">Each PAX's anniversary of their first post, for PAX who were an FNG on that post. Pick a range to see who's celebrating; tap a name for their PAX Vault.</p>
+  </header>
+
+  <div class="controls">
+    <div class="picker" id="picker"></div>
+  </div>
+  <span class="source" id="source" style="margin-top:-12px">Loading…</span>
+
+  <div class="today-banner" id="today" hidden></div>
+
+  <section class="panel needs-data">
+    <div class="card-head"><h2><span id="listTitle">F3versaries</span><span data-info="list"></span></h2><button type="button" class="more" id="copy">Copy list</button></div>
+    <p class="sub" id="listSub"></p>
+    <div class="tbl-wrap"><table class="t" id="vtab"></table></div>
+    <span class="copy-msg" id="copyMsg" aria-live="polite"></span>
+  </section>
+
+  <p class="notes">A PAX counts only if they were marked FNG (the FNG column) on their first post in the workout data, so PAX who were posting before the data starts aren't listed. A first post on February 29 is celebrated on February 28 in other years. Retired PAX are hidden, as everywhere on the site.</p>
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<script src="site-config.js?v=81"></script>
+<script src="config.js?v=81"></script>
+<script src="data.js?v=81"></script>
+<script src="site.js?v=81"></script>
+<script src="picker.js?v=81"></script>
+<script src="versaries.js?v=81"></script>
+</body>
+</html>

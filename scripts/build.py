@@ -187,6 +187,7 @@ PAGES = {   # file -> (page name, description); the old addresses redirect, so t
   "site-query.html":   ("Site Query", "Everything about one {b} AO: attendance, Qs, FNGs and regulars."),
   "heatmap.html":      ("Attendance Heatmap", "Every {b} workout by AO and week, with the PAX count."),
   "q-source.html":     ("Q-Source Matrix", "{b} Q-Source studies: attendance, Qs and who's ready to lead."),
+  "f3versaries.html":  ("F3versaries", "{b} anniversaries: who's celebrating a year (or more) since their first post as an FNG."),
   "settings.html":     ("Settings", "The {b} stats site's settings."),
 }
 PAGES.update({"insights.html": PAGES["gloom-report.html"], "vault.html": PAGES["pax-vault.html"],
@@ -235,6 +236,8 @@ def share_card(brand, app):
 
 def preview_tags(page, brand, app, site_url, ver):
     name, desc = PAGES.get(page, (None, None))
+    if name == "F3versaries":
+        name = f"{brand.split()[0]}versaries"          # FiAversaries for FiA regions
     e = lambda v: html.escape(v, quote=True)
     title = f"{name} · {brand}" if name else f"{brand} {app}"
     desc = desc.format(b=brand) if desc else f"Workout stats for {brand}: the Gloom Report, PAX Vault, Site Query, Heatmap{'' if FIA else ' and Q-Source'}.".replace("Site Query, Heatmap.", "Site Query and Heatmap.")
