@@ -109,6 +109,15 @@ Only for F3 regions: with `ORG` = `FiA` the page is hidden (no tab; its address 
 
 Q-Source data needs the live sheet (the built-in copy has no Q-Source columns).
 
+## F3versaries
+
+`f3versaries.html` (the **F3versaries** tab; **FiAversaries** when `ORG` is FiA) lists each PAX's yearly anniversary of their first post, for PAX who were marked FNG on that first post in the workout data. PAX whose first post has no FNG mark (they were posting before the data starts) aren't listed. A first post on February 29 is celebrated on February 28 in other years.
+
+- Date picker in look-ahead mode: **Next 30 days**, **This month** (the whole month), Next month, Last month, This year (the whole year), Last year, All time, Q1–Q4; ▶ steps up to a year ahead.
+- A banner for anyone celebrating today, whatever the range.
+- A table by date: the PAX (tap for their PAX Vault), which anniversary (1st, 2nd…), where and when they posted as an FNG, their posts and their last post. Today's rows are highlighted.
+- **Copy list** copies `@Name: 1st (Dec 12)` lines, ready to paste into a group chat.
+
 ## Settings page
 
 `settings.html` (the **Settings** tab):
@@ -215,6 +224,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `site-config.js` | Empty in the repo (no defaults); the build fills it in from the repository variables |
 | `config.js` | Checks the settings (what's required and missing), merges settings saved on one device; column descriptions |
 | `logos/f3-sactown.png` | SacTown's logo, used through `LOGO_URL` (other regions can delete it) |
+| `f3versaries.html`, `versaries.js` | F3versaries / FiAversaries page |
 | `scripts/fonts/` | Barlow Condensed (OFL), used by the build for the link-preview card |
 | `.github/workflows/sync-fork.yml` | Nightly auto-sync for forks: pulls in the original's changes and republishes |
 | `scripts/build.py`, `.github/workflows/pages.yml` | Builds the site from the repository variables and publishes it to GitHub Pages (see Run it for your region) |
