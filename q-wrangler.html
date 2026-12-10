@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="stats-build" content="82">
+<script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stats">
+<meta name="application-name" content="Stats">
+<title>Q Wrangler</title>
+<meta name="color-scheme" content="light dark">
+<script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="palette.js?v=82"></script>
+<script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css?v=82">
+<link rel="stylesheet" href="palettes.css?v=82">
+<link rel="stylesheet" href="charts.css?v=82">
+<style>
+/* Q Wrangler: who should Q next */
+.kpis.qw{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:22px;align-items:start}
+.qt td.name{text-align:left;min-width:120px}
+.qt td small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.qt td.l{text-align:left}
+.qt tr.hot td{background:color-mix(in srgb,var(--ideal) 12%,transparent)}
+.tag-act{font:500 11px var(--mono);padding:1px 6px;border-radius:999px;border:1px solid var(--good);color:var(--good);margin-left:6px;white-space:nowrap}
+.tag-idle{font:500 11px var(--mono);padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px;white-space:nowrap}
+.qfilters{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;user-select:none}
+.chk input{width:16px;height:16px;accent-color:var(--h4);margin:0;cursor:pointer}
+.sec-h{font-family:var(--display);font-size:30px;margin:8px 0 -8px}
+.sec-h small{font:400 15px var(--body);color:var(--muted)}
+</style>
+</head>
+<body data-page="wrangler" data-title="Q Wrangler">
+<div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Pages"></nav>
+  <header>
+    <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
+    <div class="eyebrow"><span data-brand></span></div>
+    <h1>Q Wrangler</h1>
+    <p class="lede">Who's ready for a VQ, who's due to Q again, who's carrying the load, and which AOs lean on one Q. The numbers at the top follow the date range; the lists use everything on record. Tap a name for their PAX Vault.</p>
+  </header>
+
+  <div class="controls"><div class="picker" id="picker"></div></div>
+  <span class="source" id="source" style="margin-top:-12px">Loading…</span>
+
+  <div class="kpis qw needs-data" id="kpis"></div>
+
+  <section class="panel needs-data">
+    <h2>Top Q's<span data-info="top"></span></h2>
+    <p class="sub" id="topSub"></p>
+    <div class="hbars" id="top"></div>
+  </section>
+
+  <div class="qfilters needs-data" id="filters" role="group" aria-label="Show these PAX"></div>
+
+  <h2 class="sec-h needs-data">Who should Q next <small>· everything on record</small></h2>
+  <div class="qgrid needs-data" id="lists"></div>
+
+  <h2 class="sec-h needs-data">Spreading the load <small id="loadScope"></small></h2>
+  <div class="qgrid needs-data" id="load"></div>
+
+  <p class="notes">A Q is a workout where the PAX has Q = 1 (co-Qs each count). "Active" means a post in the last 30 days before the latest workout. Downrange PAX (a region in parentheses) and 2.0s are left out unless ticked above. Retired PAX are hidden, as everywhere on the site.</p>
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<script src="site-config.js?v=82"></script>
+<script src="config.js?v=82"></script>
+<script src="data.js?v=82"></script>
+<script src="site.js?v=82"></script>
+<script src="picker.js?v=82"></script>
+<script src="wrangler.js?v=82"></script>
+</body>
+</html>
