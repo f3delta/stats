@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.51.0 (build 84) - 2026-12-11
+
+- Gloom Report: every summary card opens a detail view when tapped. It shows the number and its comparison, a bigger chart across the range, and the breakdown behind it:
+    - 1st F Days: by weekday, and days with no workout. Total Workouts: by AO and weekday. Total Posts: by AO, and top PAX. Avg Posts per Day: by weekday, and busiest days.
+    - Unique Q's: every Q, and VQs. Unique PAX and Avg Posts per PAX: how often PAX posted, and every PAX. Regulars: the regulars, and who's 1–2 posts short.
+    - FNG: by AO, and every FNG. AO Count: every AO. Avg PAX per Workout: by AO, and the biggest workouts. Ideal Attendance: by size and by AO.
+
 ## v1.50.0 (build 83) - 2026-12-10
 
 - Gloom Report: new Regulars card, next to Unique PAX. It counts PAX who averaged at least one post a week in the range (4+ in a month, 13+ in a quarter, 52+ in a year, and at least 2), with Compare to and a trend line like the other cards.

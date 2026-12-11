@@ -10,6 +10,7 @@ const HOME_REGION = CONFIG.region;
 const MIA_MIN_POSTS = 10, MIA_FROM_DAYS = 21, MIA_TO_DAYS = 182;
 
 let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), FIRST = new Map();
+let FIRSTQ = new Map(), LASTVIEW = null;   // first Q on record per PAX (VQs); what the cards last showed (detail view)
 let QSOURCE = null, TOWER = towerFromCache(), twAll = false;
 let CUR = null;   // current date range {k,label,a,b,pa,pb,prior}; a/b are day numbers
 const aoSort = {key:"avg",dir:-1};
@@ -28,8 +29,8 @@ function prep(){
   WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly);   // Sites "Q Source Only" AOs aren't workouts
   WORKOUTS.forEach(w => { w.t = Date.UTC(w.y, w.m-1, w.d)/DAY; w.dow = dOf(w.t).getUTCDay() });
   WORKOUTS.sort((a,b) => a.t-b.t || a.ao.localeCompare(b.ao));
-  FIRST = new Map();
-  for (const w of WORKOUTS) for (const p of w.pax) if (!FIRST.has(p)) FIRST.set(p, w);
+  FIRST = new Map(); FIRSTQ = new Map();
+  for (const w of WORKOUTS){ for (const p of w.pax) if (!FIRST.has(p)) FIRST.set(p, w); for (const q of w.qs) if (!FIRSTQ.has(q)) FIRSTQ.set(q, w) }
 }
 const HAS_FNG = () => WORKOUTS.some(w => w.fng);
 function siteOf(ao){
@@ -71,6 +72,7 @@ function render(){
   const prev = CUR.pa != null ? inRange(CUR.pa, CUR.pb) : null;
   document.title = pageTitle(`${CUR.k === "custom" ? `${short(CUR.a)} – ${long(CUR.b)}` : CUR.label} Gloom Report`);
   const B = buckets(ws);
+  LASTVIEW = {ws, prev, B};
   kpis(ws, prev, B);
   trend(B);
   histogram(ws);
@@ -120,7 +122,7 @@ function kpis(ws, prev, B){
       else change = `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${c.pts ? Math.abs(d) + " pts" : Math.abs(d).toFixed(1) + "%"}</span> vs ${CUR.prior}`;
     } else if (v == null) change = `<span class="flat">needs the live sheet</span>`;
     const line = v == null ? "" : spark(per.map(m => m[c.k]));
-    return `<div class="kpi"><span class="lab">${c.label}${infoTip(c.tip() + `\nLine: per ${B.unit} across the range.`, c.label)}</span><b>${c.f(v)}</b><small>${change}</small>${line}</div>`;
+    return `<div class="kpi" data-k="${c.k}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${c.label}: ${c.f(v)}. Show details"><span class="lab">${c.label}${infoTip(c.tip() + `\nLine: per ${B.unit} across the range.\nTap the card for details.`, c.label)}</span><b>${c.f(v)}</b><small>${change}</small>${line}</div>`;
   }).join("");
 }
 
@@ -400,3 +402,112 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(R
   else if (WORKOUTS.length) setSource(src, "cached");
   else setSource(src, "error", `Couldn't read the sheet: ${why}. See Settings.`);
 });
+
+// ---- Card details: tap a card for a bigger chart and the breakdown behind its number ----
+const dlg = document.createElement("dialog");
+dlg.className = "kd"; dlg.setAttribute("aria-labelledby", "kdTitle");
+dlg.innerHTML = `<div class="kd-in"><div class="kd-head"><div><h2 id="kdTitle"></h2><p class="kd-range" id="kdRange"></p></div><button type="button" class="kd-x" aria-label="Close">✕</button></div>
+  <div class="kd-num"><b id="kdVal"></b><small id="kdChange"></small></div>
+  <div class="kd-chart"><div class="cols" id="kdCols"></div><div class="xlab" id="kdX"></div></div>
+  <div class="kd-secs" id="kdSecs"></div></div>`;
+document.body.appendChild(dlg);
+dlg.querySelector(".kd-x").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close() });   // tap outside the panel
+
+// a scrolling table: cols = [[label, value fn, align?]]
+function kdTable(cols, rows, empty = "Nothing in this range."){
+  if (!rows.length) return `<p class="empty">${empty}</p>`;
+  return `<div class="kd-tbl"><table class="t"><thead><tr>${cols.map(([l,,a]) => `<th${a ? ` class="${a}"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r => `<tr>${cols.map(([, f, a]) => `<td${a ? ` class="${a}"` : ""}>${f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+const sec = (title, sub, body) => `<section class="kd-sec"><h3>${title}</h3>${sub ? `<p class="sub">${sub}</p>` : ""}${body}</section>`;
+const paxLink = n => `<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax: n, range: picker.keyOf(CUR)})}">${esc(n)}</a>`;
+function aoStats(ws){
+  const m = new Map();
+  ws.forEach(w => { if (!m.has(w.ao)) m.set(w.ao, {ao: w.ao, workouts: 0, posts: 0, ideal: 0, pax: new Set(), qs: new Set(), fng: 0});
+    const a = m.get(w.ao); a.workouts++; a.posts += w.n; if (ideal(w.n)) a.ideal++; w.pax.forEach(p => a.pax.add(p)); w.qs.forEach(q => a.qs.add(q)); if (w.fng) a.fng += w.fng.length });
+  return [...m.values()].map(a => ({...a, avg: a.posts / a.workouts, idealPct: a.ideal / a.workouts * 100, unique: a.pax.size, uq: a.qs.size}));
+}
+function paxPosts(ws){ const m = new Map(); ws.forEach(w => w.pax.forEach(p => m.set(p, (m.get(p) || 0) + 1))); return m }
+const pctOf = (x, y) => y ? Math.round(x / y * 100) + "%" : "–";
+const dateCellT = t => `${DOW[dOf(t).getUTCDay()]} ${long(t)}`;
+
+// what each card's details show
+const DETAILS = {
+  days: ws => {
+    const days = new Set(ws.map(w => w.t)), end = Math.min(CUR.b, WORKOUTS[WORKOUTS.length-1].t), dowAll = {}, dowOn = {}, missing = [];
+    for (let t = CUR.a; t <= end; t++){ const d = dOf(t).getUTCDay(); dowAll[d] = (dowAll[d] || 0) + 1; if (days.has(t)) dowOn[d] = (dowOn[d] || 0) + 1; else missing.push(t) }
+    return sec("By weekday", "Days with at least one workout, out of that weekday's days in the range.", kdTable([["Weekday", r => DOW_FULL[r], "l"], ["Days", r => dowOn[r] || 0], ["Of", r => dowAll[r] || 0], ["Share", r => pctOf(dowOn[r] || 0, dowAll[r])]], DOW_ORDER.filter(d => dowAll[d])))
+      + sec("Days with no workout", `${missing.length} day${missing.length === 1 ? "" : "s"} in the range (up to the latest workout).`, kdTable([["Date", dateCellT, "l"]], missing.slice().reverse(), "A workout every day."));
+  },
+  workouts: ws => {
+    const dow = {}; ws.forEach(w => dow[w.dow] = (dow[w.dow] || 0) + 1);
+    return sec("By AO", "Most workouts first.", kdTable([["AO", r => esc(r.ao), "l"], ["Workouts", r => r.workouts], ["Avg PAX", r => r.avg.toFixed(1)]], aoStats(ws).sort((a, b) => b.workouts - a.workouts || a.ao.localeCompare(b.ao))))
+      + sec("By weekday", "", kdTable([["Weekday", r => DOW_FULL[r], "l"], ["Workouts", r => dow[r]], ["Share", r => pctOf(dow[r], ws.length)]], DOW_ORDER.filter(d => dow[d])));
+  },
+  posts: ws => {
+    const total = ws.reduce((s, w) => s + w.n, 0), pp = [...paxPosts(ws)].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return sec("By AO", "Each AO's posts and its share of all posts.", kdTable([["AO", r => esc(r.ao), "l"], ["Posts", r => fmt(r.posts)], ["Share", r => pctOf(r.posts, total)]], aoStats(ws).sort((a, b) => b.posts - a.posts)))
+      + sec("Top PAX", "Most posts in the range.", kdTable([["PAX", r => paxLink(r[0]), "l"], ["Posts", r => r[1]]], pp.slice(0, 25)));
+  },
+  postsPerDay: ws => {
+    const byDay = new Map(); ws.forEach(w => { const x = byDay.get(w.t) || {t: w.t, posts: 0, workouts: 0}; x.posts += w.n; x.workouts++; byDay.set(w.t, x) });
+    const dow = {}; for (const x of byDay.values()){ const d = dOf(x.t).getUTCDay(); dow[d] = dow[d] || {days: 0, posts: 0}; dow[d].days++; dow[d].posts += x.posts }
+    return sec("By weekday", "Average posts on each weekday's workout days.", kdTable([["Weekday", r => DOW_FULL[r], "l"], ["Days", r => dow[r].days], ["Posts", r => fmt(dow[r].posts)], ["Per day", r => (dow[r].posts / dow[r].days).toFixed(1)]], DOW_ORDER.filter(d => dow[d])))
+      + sec("Busiest days", "The 10 days with the most posts.", kdTable([["Date", r => dateCellT(r.t), "l"], ["Posts", r => r.posts], ["Workouts", r => r.workouts]], [...byDay.values()].sort((a, b) => b.posts - a.posts || b.t - a.t).slice(0, 10)));
+  },
+  uniqueQ: ws => {
+    const m = new Map(); ws.forEach(w => w.qs.forEach(q => { const x = m.get(q) || {n: 0, aos: new Set()}; x.n++; x.aos.add(w.ao); m.set(q, x) }));
+    const vqs = [...FIRSTQ].filter(([, w]) => w.t >= CUR.a && w.t <= CUR.b).sort((a, b) => b[1].t - a[1].t);
+    return sec("Every Q", "Workouts led in the range (co-Qs each count) and how many AOs.", kdTable([["PAX", r => paxLink(r[0]), "l"], ["Qs", r => r[1].n], ["AOs", r => r[1].aos.size]], [...m].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]))))
+      + sec("VQs", `First Q on record in this range: ${vqs.length}.`, kdTable([["PAX", r => paxLink(r[0]), "l"], ["AO", r => esc(r[1].ao), "l"], ["Date", r => long(r[1].t), "l"]], vqs, "No first-time Qs in this range."));
+  },
+  unique: ws => {
+    const pp = [...paxPosts(ws)].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const bands = [["1 post", 1, 1], ["2–3", 2, 3], ["4–7", 4, 7], ["8–15", 8, 15], ["16+", 16, 1e9]].map(([l, lo, hi]) => ({l, n: pp.filter(([, c]) => c >= lo && c <= hi).length}));
+    return sec("How often they posted", "", kdTable([["Posts in the range", r => r.l, "l"], ["PAX", r => r.n], ["Share", r => pctOf(r.n, pp.length)]], bands))
+      + sec("Every PAX", "Most posts first.", kdTable([["PAX", r => paxLink(r[0]), "l"], ["Posts", r => r[1]]], pp));
+  },
+  regulars: ws => {
+    const need = regularPosts(CUR.a, CUR.b), pp = [...paxPosts(ws)].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const regs = pp.filter(([, n]) => n >= need), close = pp.filter(([, n]) => n < need && n >= need - 2);
+    return sec("Regulars", `${regs.length} PAX with ${need}+ posts in the range.`, kdTable([["PAX", r => paxLink(r[0]), "l"], ["Posts", r => r[1]]], regs))
+      + sec("Almost regulars", `1–2 posts short of ${need}: worth a nudge.`, kdTable([["PAX", r => paxLink(r[0]), "l"], ["Posts", r => r[1]], ["Short by", r => need - r[1]]], close, "Nobody is just short."));
+  },
+  fng: ws => {
+    if (!HAS_FNG()) return `<p class="empty">Needs the FNG column in the workout data.</p>`;
+    const list = []; ws.forEach(w => (w.fng || []).forEach(p => list.push({p, ao: w.ao, t: w.t})));
+    return sec("By AO", "", kdTable([["AO", r => esc(r.ao), "l"], ["FNGs", r => r.fng]], aoStats(ws).filter(a => a.fng).sort((a, b) => b.fng - a.fng)))
+      + sec("Every FNG", "Newest first.", kdTable([["PAX", r => paxLink(r.p), "l"], ["AO", r => esc(r.ao), "l"], ["Date", r => long(r.t), "l"]], list.sort((a, b) => b.t - a.t)));
+  },
+  aoCount: ws => sec("Every AO", "Special events (a year or CSAUP in the name) aren't counted as AOs; they're listed last.",
+    kdTable([["AO", r => esc(r.ao) + (isEvent(r.ao) ? ` <small class="tag">event</small>` : ""), "l"], ["Workouts", r => r.workouts], ["Posts", r => fmt(r.posts)], ["Avg PAX", r => r.avg.toFixed(1)], ["Unique PAX", r => r.unique], ["Qs", r => r.uq]],
+      aoStats(ws).sort((a, b) => isEvent(a.ao) - isEvent(b.ao) || b.workouts - a.workouts || a.ao.localeCompare(b.ao)))),
+  postsPerPax: ws => DETAILS.unique(ws),
+  avg: ws => sec("By AO", "Average PAX per workout, biggest first.", kdTable([["AO", r => esc(r.ao), "l"], ["Avg PAX", r => r.avg.toFixed(1)], ["Workouts", r => r.workouts]], aoStats(ws).sort((a, b) => b.avg - a.avg)))
+    + sec("Biggest workouts", "The 10 workouts with the most PAX.", kdTable([["Date", r => dateCellT(r.t), "l"], ["AO", r => esc(r.ao), "l"], ["PAX", r => r.n]], ws.slice().sort((a, b) => b.n - a.n || b.t - a.t).slice(0, 10))),
+  idealPct: ws => {
+    const under = ws.filter(w => w.n < IDEAL_LO).length, mid = ws.filter(w => ideal(w.n)).length, over = ws.length - under - mid;
+    return sec("Workout sizes", `The ideal is ${IDEAL_LO}–${IDEAL_HI} PAX.`, kdTable([["Size", r => r[0], "l"], ["Workouts", r => r[1]], ["Share", r => pctOf(r[1], ws.length)]], [[`Under ${IDEAL_LO}`, under], [`${IDEAL_LO}–${IDEAL_HI} (ideal)`, mid], [`Over ${IDEAL_HI}`, over]]))
+      + sec("By AO", "Share of each AO's workouts in the ideal range.", kdTable([["AO", r => esc(r.ao), "l"], ["Ideal", r => Math.round(r.idealPct) + "%"], ["Workouts", r => r.workouts], ["Avg PAX", r => r.avg.toFixed(1)]], aoStats(ws).sort((a, b) => b.idealPct - a.idealPct || b.workouts - a.workouts)));
+  }
+};
+
+function openDetail(k){
+  const c = CARDS.find(x => x.k === k); if (!c || !LASTVIEW) return;
+  const {ws, prev, B} = LASTVIEW, s = metrics(ws, CUR.a, CUR.b), p = prev && prev.length ? metrics(prev, CUR.pa, CUR.pb) : null, v = s[k];
+  $("kdTitle").textContent = c.label;
+  $("kdRange").textContent = CUR.label === "Custom" ? `${short(CUR.a)} – ${long(CUR.b)}` : `${CUR.label} · ${short(CUR.a)} – ${long(CUR.b)}`;
+  $("kdVal").textContent = c.f(v);
+  $("kdChange").innerHTML = p && v != null && p[k] != null ? `${c.f(p[k])} in ${esc(CUR.prior)}` : "";
+  // the card's line, as bars per day / week / month (not for Regulars: a week's worth of posts can't happen in a day)
+  dlg.querySelector(".kd-chart").hidden = k === "regulars";
+  const vals = B.rows.map(r => ({r, v: metrics(r.list, r.a, r.b)[k]})), max = nice(Math.max(1e-9, ...vals.map(x => x.v || 0)));
+  $("kdCols").innerHTML = grid(max) + vals.map(({r, v}) => `<div class="bar" data-tip="${esc(r.full)}\n${c.label}: ${v == null ? "–" : c.f(v)}"><i style="height:${(v || 0) / max * 100}%"></i></div>`).join("");
+  const every = Math.ceil(vals.length / (innerWidth < 600 ? 4 : 8));
+  $("kdX").innerHTML = vals.map(({r}, i) => `<span>${i % every === 0 ? r.label : ""}</span>`).join("");
+  $("kdSecs").innerHTML = DETAILS[k] ? DETAILS[k](ws) : "";
+  dlg.showModal(); dlg.querySelector(".kd-x").focus();
+}
+$("kpis").addEventListener("click", e => { if (e.target.closest(".info, .snap, a, button")) return; const card = e.target.closest(".kpi[data-k]"); if (card) openDetail(card.dataset.k) });
+$("kpis").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const card = e.target.closest(".kpi[data-k]"); if (!card || e.target !== card) return; e.preventDefault(); openDetail(card.dataset.k) });

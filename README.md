@@ -54,6 +54,7 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 `gloom-report.html` (the **Gloom Report** tab, formerly Insights) summarises any date range. Click the date button to pick a preset (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) or enter an exact start and end date. It shows:
 
 - Summary cards with % change against the comparison period and a mini trend line: 1st F Days, Total Workouts, Total Posts, Average Posts per Day, Unique Q's, Unique PAX, Regulars (PAX averaging at least one post a week in the range: 4+ in a month, 13+ in a quarter, 52+ in a year, at least 2), FNG, AO Count, Average Posts per PAX, Avg PAX per Workout, Ideal Attendance (share of workouts with 8–15 PAX).
+- **Tap any summary card for details:** a panel with the number and its comparison, a bigger chart of it across the range, and the breakdown behind it, e.g. Total Posts by AO and the top PAX; Unique Q's with every Q and the VQs; Regulars with the PAX just short; FNG by AO; Ideal Attendance by workout size and AO. Close with ✕, Esc or a tap outside.
 - An ⓘ on every card and chart: hover or tap it to see which tab and columns it uses and how it's calculated.
 - Posts per week (per month for all time), and a histogram of workout sizes with the 8–15 ideal and the 18 DRTF line marked.
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
