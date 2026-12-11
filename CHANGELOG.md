@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.51.1 (build 85) - 2026-12-11
+
+- Gloom Report card details: each opens with a plain description of what the number means (the calculation stays in the card's ⓘ). For example, Ideal Attendance: "How many workouts landed in the 8–15 PAX sweet spot…"
+
 ## v1.51.0 (build 84) - 2026-12-11
 
 - Gloom Report: every summary card opens a detail view when tapped. It shows the number and its comparison, a bigger chart across the range, and the breakdown behind it:
