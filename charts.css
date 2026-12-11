@@ -113,3 +113,31 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 .card-head .more{margin-left:auto}
 /* Holiday emoji sprinkled after some card titles (palette.js) */
 .panel h2[data-deco]::after{content:attr(data-deco);margin-left:8px;font-size:.72em;vertical-align:2px;font-family:system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+/* KPI cards that open a detail view (Gloom Report) */
+.kpi[data-k]{cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.kpi[data-k]:hover{border-color:var(--h4);box-shadow:0 2px 10px color-mix(in srgb,var(--h4) 18%,transparent)}
+.kpi[data-k]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.kd{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 18px 50px rgba(10,20,40,.3)}
+.kd::backdrop{background:rgba(10,15,25,.5)}
+.kd-in{display:grid;gap:16px;padding:18px 18px 22px}
+.kd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.kd-head h2{font-family:var(--display);font-size:28px;margin:0;line-height:1.05}
+.kd-range{margin:2px 0 0;font:500 12px var(--mono);color:var(--muted)}
+.kd-x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);color:var(--muted);font-size:16px;flex:none}
+.kd-x:hover{color:var(--ink);border-color:var(--muted)}
+.kd-x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.kd-num{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.kd-num b{font-family:var(--display);font-size:48px;line-height:1;font-variant-numeric:tabular-nums}
+.kd-num small{font:500 13px var(--mono);color:var(--muted)}
+.kd-chart .cols{height:150px}
+.kd-secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:18px 22px;align-items:start}
+.kd-sec{display:grid;gap:8px;min-width:0}
+.kd-sec h3{font-family:var(--display);font-size:20px;margin:0}
+.kd-sec .sub{margin:-4px 0 0;font-size:13px;color:var(--muted)}
+.kd-tbl{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.kd-tbl table.t th{position:sticky;top:0;background:var(--surface);z-index:1}
+.kd-tbl table.t td.l,.kd-tbl table.t th.l{text-align:left}
+@media (max-width:600px){.kd-in{padding:14px}.kd-num b{font-size:38px}.kd-chart .cols{height:120px}}
+.kd-tbl table.t th,.kd-tbl table.t td{padding:6px 10px}
+@media (max-width:600px){.kd-tbl table.t{font-size:13px}.kd-tbl table.t th{white-space:normal;letter-spacing:.02em}.kd-tbl table.t th,.kd-tbl table.t td{padding:6px 8px}}
+.kd-tbl table.t td.l{white-space:normal;min-width:7em}
