@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.51.1";
-const APP_BUILD = 85;
+const APP_VERSION = "1.52.0";
+const APP_BUILD = 86;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -374,3 +374,84 @@ function fitSplashLogo(img, stage){
     howTo();
   });
 })();
+
+// ---- Card details: tap a number card for a bigger chart, a plain description and the breakdown behind it ----
+// FiA regions are women: swap "man/men/guys" in descriptions and other plain text
+function forOrg(s){
+  if (typeof CONFIG === "undefined" || !CONFIG || CONFIG.org !== "FiA") return s;
+  const swap = {man:"woman", men:"women", guy:"woman", guys:"women", Man:"Woman", Men:"Women", Guy:"Woman", Guys:"Women"};
+  return String(s).replace(/\b(man|men|guys?|Man|Men|Guys?)\b/g, w => swap[w]);
+}
+const kdCard = (k, label, value) => ` data-k="${escHTML(k)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${escHTML(label)}: ${escHTML(value)}. Show details"`;
+const kdPct = (x, y) => y ? Math.round(x / y * 100) + "%" : "–";
+const kdSec = (title, sub, body) => `<section class="kd-sec"><h3>${title}</h3>${sub ? `<p class="sub">${forOrg(sub)}</p>` : ""}${body}</section>`;
+// a scrolling table: cols = [[label, value fn, "l" for left-aligned]]
+function kdTable(cols, rows, empty = "Nothing in this range."){
+  if (!rows.length) return `<p class="empty">${empty}</p>`;
+  return `<div class="kd-tbl"><table class="t"><thead><tr>${cols.map(([l,,a]) => `<th${a ? ` class="${a}"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r => `<tr>${cols.map(([, f, a]) => `<td${a ? ` class="${a}"` : ""}>${f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+let KD = null;
+function kdDialog(){
+  if (KD) return KD;
+  KD = document.createElement("dialog");
+  KD.className = "kd"; KD.setAttribute("aria-labelledby", "kdTitle");
+  KD.innerHTML = `<div class="kd-in"><div class="kd-head"><div><h2 id="kdTitle"></h2><p class="kd-range" id="kdRange"></p></div><button type="button" class="kd-x" aria-label="Close">✕</button></div>
+  <p class="kd-desc" id="kdDesc"></p>
+  <div class="kd-num"><b id="kdVal"></b><small id="kdChange"></small></div>
+  <div class="kd-chart"><div class="cols" id="kdCols"></div><div class="xlab" id="kdX"></div></div>
+  <div class="kd-secs" id="kdSecs"></div></div>`;
+  document.body.appendChild(KD);
+  KD.querySelector(".kd-x").addEventListener("click", () => KD.close());
+  KD.addEventListener("click", e => { if (e.target === KD) KD.close() });   // tap outside the panel
+  KD.addEventListener("click", e => { if (e.target.closest("button[data-pax], button[data-ao]")) KD.close() });   // a name that opens something on the page
+  return KD;
+}
+// o = {title, range, desc, value, change (html), bars: {rows:[{label, full, v}], f, name} or null, secs (html)}
+function kdOpen(o){
+  const d = kdDialog(), q = id => d.querySelector("#" + id);
+  q("kdTitle").textContent = o.title;
+  q("kdRange").textContent = o.range || "";
+  q("kdDesc").textContent = forOrg(o.desc || ""); q("kdDesc").hidden = !o.desc;
+  q("kdVal").textContent = o.value;
+  q("kdChange").innerHTML = o.change || "";
+  const bars = o.bars && o.bars.rows.length > 1 ? o.bars : null;
+  d.querySelector(".kd-chart").hidden = !bars;
+  if (bars){
+    const f = bars.f || (v => v.toLocaleString("en-US")), vals = bars.rows.map(r => r.v);
+    const top = Math.max(1e-9, ...vals.map(v => v || 0)), s = Math.pow(10, Math.floor(Math.log10(top)));
+    const max = top <= 4 && Number.isInteger(top) ? 4 : [1,2,2.5,5,10].map(m => m * s).find(m => m >= top);
+    const gl = max >= 10 || Number.isInteger(max / 2) ? Math.round : v => +v.toFixed(1);
+    q("kdCols").innerHTML = [max, max/2].map(v => `<div class="gl" style="bottom:${v/max*100}%"><span>${gl(v).toLocaleString("en-US")}</span></div>`).join("")
+      + bars.rows.map(r => `<div class="bar" data-tip="${escHTML(r.full)}\n${escHTML(bars.name || o.title)}: ${r.v == null ? "–" : f(r.v)}"><i style="height:${(r.v || 0) / max * 100}%"></i></div>`).join("");
+    const every = Math.ceil(bars.rows.length / (innerWidth < 600 ? 4 : 8));
+    q("kdX").innerHTML = bars.rows.map((r, i) => `<span>${i % every === 0 ? escHTML(r.label) : ""}</span>`).join("");
+  }
+  q("kdSecs").innerHTML = o.secs || "";
+  d.showModal(); d.querySelector(".kd-x").focus();
+}
+// open(k) when a [data-k] card inside el is tapped, or Enter / Space on it (not the ⓘ, links or buttons inside)
+function kdBind(el, open){
+  el.addEventListener("click", e => { if (e.target.closest(".info, .snap, a, button")) return; const c = e.target.closest("[data-k]"); if (c && el.contains(c)) open(c.dataset.k) });
+  el.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const c = e.target.closest("[data-k]"); if (!c || e.target !== c) return; e.preventDefault(); open(c.dataset.k) });
+}
+// chart buckets for a..b (day numbers): weeks (Mon–Sun) up to ~7 months, months past that
+function kdBuckets(a, b){
+  const D = t => new Date(t * 864e5), sh = t => `${MON[D(t).getUTCMonth()].slice(0,3)} ${D(t).getUTCDate()}`, out = [];
+  if (b - a > 210){
+    for (let y = D(a).getUTCFullYear(), m = D(a).getUTCMonth(); y*12 + m <= D(b).getUTCFullYear()*12 + D(b).getUTCMonth(); m === 11 ? (y++, m = 0) : m++){
+      const s = Math.max(a, Date.UTC(y, m, 1) / 864e5), e = Math.min(b, Date.UTC(y, m + 1, 0) / 864e5);
+      out.push({a: s, b: e, label: `${MON[m].slice(0,3)} ${String(y).slice(2)}`, full: `${MON[m]} ${y}`});
+    }
+    return {unit: "month", rows: out};
+  }
+  for (let t = a - ((D(a).getUTCDay() + 6) % 7); t <= b; t += 7){ const s = Math.max(t, a), e = Math.min(t + 6, b);
+    out.push({a: s, b: e, label: sh(s), full: `Week of ${sh(s)} – ${sh(e)}, ${D(e).getUTCFullYear()}`}) }
+  return {unit: "week", rows: out};
+}
+// "This month · Dec 1 – Dec 11, 2026", with both years when the range crosses one
+function kdRange(r){
+  const D = t => new Date(t * 864e5), f = (t, y) => `${MON[D(t).getUTCMonth()].slice(0,3)} ${D(t).getUTCDate()}${y ? ", " + D(t).getUTCFullYear() : ""}`;
+  const span = `${f(r.a, D(r.a).getUTCFullYear() !== D(r.b).getUTCFullYear())} – ${f(r.b, true)}`;
+  return r.label === "Custom" ? span : `${r.label} · ${span}`;
+}

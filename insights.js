@@ -404,24 +404,7 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(R
 });
 
 // ---- Card details: tap a card for a bigger chart and the breakdown behind its number ----
-const dlg = document.createElement("dialog");
-dlg.className = "kd"; dlg.setAttribute("aria-labelledby", "kdTitle");
-dlg.innerHTML = `<div class="kd-in"><div class="kd-head"><div><h2 id="kdTitle"></h2><p class="kd-range" id="kdRange"></p></div><button type="button" class="kd-x" aria-label="Close">✕</button></div>
-  <p class="kd-desc" id="kdDesc"></p>
-  <div class="kd-num"><b id="kdVal"></b><small id="kdChange"></small></div>
-  <div class="kd-chart"><div class="cols" id="kdCols"></div><div class="xlab" id="kdX"></div></div>
-  <div class="kd-secs" id="kdSecs"></div></div>`;
-document.body.appendChild(dlg);
-dlg.querySelector(".kd-x").addEventListener("click", () => dlg.close());
-dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close() });   // tap outside the panel
-
-// a scrolling table: cols = [[label, value fn, align?]]
-function kdTable(cols, rows, empty = "Nothing in this range."){
-  if (!rows.length) return `<p class="empty">${empty}</p>`;
-  return `<div class="kd-tbl"><table class="t"><thead><tr>${cols.map(([l,,a]) => `<th${a ? ` class="${a}"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>${
-    rows.map(r => `<tr>${cols.map(([, f, a]) => `<td${a ? ` class="${a}"` : ""}>${f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-}
-const sec = (title, sub, body) => `<section class="kd-sec"><h3>${title}</h3>${sub ? `<p class="sub">${sub}</p>` : ""}${body}</section>`;
+const sec = kdSec, pctOf = kdPct;
 const paxLink = n => `<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax: n, range: picker.keyOf(CUR)})}">${esc(n)}</a>`;
 function aoStats(ws){
   const m = new Map();
@@ -430,7 +413,6 @@ function aoStats(ws){
   return [...m.values()].map(a => ({...a, avg: a.posts / a.workouts, idealPct: a.ideal / a.workouts * 100, unique: a.pax.size, uq: a.qs.size}));
 }
 function paxPosts(ws){ const m = new Map(); ws.forEach(w => w.pax.forEach(p => m.set(p, (m.get(p) || 0) + 1))); return m }
-const pctOf = (x, y) => y ? Math.round(x / y * 100) + "%" : "–";
 const dateCellT = t => `${DOW[dOf(t).getUTCDay()]} ${long(t)}`;
 
 // what each card means, in plain words (the ⓘ on the card has the calculation and columns)
@@ -513,19 +495,11 @@ const DETAILS = {
 function openDetail(k){
   const c = CARDS.find(x => x.k === k); if (!c || !LASTVIEW) return;
   const {ws, prev, B} = LASTVIEW, s = metrics(ws, CUR.a, CUR.b), p = prev && prev.length ? metrics(prev, CUR.pa, CUR.pb) : null, v = s[k];
-  $("kdTitle").textContent = c.label;
-  $("kdDesc").textContent = DESC[k] ? DESC[k]() : "";
-  $("kdRange").textContent = CUR.label === "Custom" ? `${short(CUR.a)} – ${long(CUR.b)}` : `${CUR.label} · ${short(CUR.a)} – ${long(CUR.b)}`;
-  $("kdVal").textContent = c.f(v);
-  $("kdChange").innerHTML = p && v != null && p[k] != null ? `${c.f(p[k])} in ${esc(CUR.prior)}` : "";
-  // the card's line, as bars per day / week / month (not for Regulars: a week's worth of posts can't happen in a day)
-  dlg.querySelector(".kd-chart").hidden = k === "regulars";
-  const vals = B.rows.map(r => ({r, v: metrics(r.list, r.a, r.b)[k]})), max = nice(Math.max(1e-9, ...vals.map(x => x.v || 0)));
-  $("kdCols").innerHTML = grid(max) + vals.map(({r, v}) => `<div class="bar" data-tip="${esc(r.full)}\n${c.label}: ${v == null ? "–" : c.f(v)}"><i style="height:${(v || 0) / max * 100}%"></i></div>`).join("");
-  const every = Math.ceil(vals.length / (innerWidth < 600 ? 4 : 8));
-  $("kdX").innerHTML = vals.map(({r}, i) => `<span>${i % every === 0 ? r.label : ""}</span>`).join("");
-  $("kdSecs").innerHTML = DETAILS[k] ? DETAILS[k](ws) : "";
-  dlg.showModal(); dlg.querySelector(".kd-x").focus();
+  kdOpen({title: c.label, desc: DESC[k] ? DESC[k]() : "", value: c.f(v),
+    range: kdRange(CUR),
+    change: p && v != null && p[k] != null ? `${c.f(p[k])} in ${esc(CUR.prior)}` : "",
+    // the card's line, as bars per day / week / month (not for Regulars: a week's worth of posts can't happen in a day)
+    bars: k === "regulars" ? null : {f: c.f, rows: B.rows.map(r => ({label: r.label, full: r.full, v: metrics(r.list, r.a, r.b)[k]}))},
+    secs: DETAILS[k] ? DETAILS[k](ws) : ""});
 }
-$("kpis").addEventListener("click", e => { if (e.target.closest(".info, .snap, a, button")) return; const card = e.target.closest(".kpi[data-k]"); if (card) openDetail(card.dataset.k) });
-$("kpis").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const card = e.target.closest(".kpi[data-k]"); if (!card || e.target !== card) return; e.preventDefault(); openDetail(card.dataset.k) });
+kdBind($("kpis"), openDetail);

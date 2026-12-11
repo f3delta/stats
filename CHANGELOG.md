@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.52.0 (build 86) - 2026-12-11
+
+- Every page's summary cards now open a detail panel when tapped, like the Gloom Report's: a plain description, the number and its comparison, a bigger chart across the range, and the tables behind it.
+    - PAX Vault: all 10 cards (e.g. Posts by AO and the PAX around them on the leaderboard, Post % by month, the longest streaks, every Q-Source session).
+    - Site Query: all 9 cards (e.g. every Q and VQ at the AO, every FNG and how much they've posted since, every first visit, every AO's share of the region).
+    - Q Wrangler: all 6 cards (e.g. who posted but didn't Q, every VQ with the posts it took, who's carrying the load).
+    - Q-Source Matrix: all 9 cards (e.g. who to invite, how much Q-Source the region got, every study).
+    - Heatmap: the five numbers above the grid (e.g. every workout under 8 PAX, by AO).
+- FiA: "man", "men" and "guys" become "woman", "women" in the descriptions and the Q Wrangler lists ("New Women", "Ask these women…"). Site Query says "new to FiA" instead of "new to F3".
+- The panel is shared code now (site.js); the date line shows both years when a range crosses one.
+
 ## v1.51.1 (build 85) - 2026-12-11
 
 - Gloom Report card details: each opens with a plain description of what the number means (the calculation stays in the card's ⓘ). For example, Ideal Attendance: "How many workouts landed in the 8–15 PAX sweet spot…"
