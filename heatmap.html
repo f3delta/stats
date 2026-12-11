@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="85">
+<meta name="stats-build" content="86">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,12 +18,13 @@
 <title>Attendance Heatmap</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=85"></script>
+<script src="palette.js?v=86"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=85">
-<link rel="stylesheet" href="palettes.css?v=85">
+<link rel="stylesheet" href="site.css?v=86">
+<link rel="stylesheet" href="palettes.css?v=86">
+<link rel="stylesheet" href="charts.css?v=86">
 <style>
 /* Layout: one row per AO grouped by day of week, one column per Mon–Sun week of the chosen month */
 .legend{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -32,17 +33,17 @@
 .ramp .band{position:absolute;top:0;height:14px;border:2px solid var(--ideal);border-bottom:0;border-radius:3px 3px 0 0;font-family:var(--mono);font-size:10px;color:var(--ideal-ink);text-align:center;line-height:10px;letter-spacing:.06em}
 .legend small{color:var(--muted);max-width:34ch}
 .grid-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
-table{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
+table#grid{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
 col.c-ao{width:170px}
 col.c-avg{width:52px}
-th{font-weight:600;font-size:12px;color:var(--muted);text-align:left;padding:6px 4px;white-space:nowrap}
-thead th{font-family:var(--mono);font-weight:500;letter-spacing:.04em;text-align:center;line-height:1.2;vertical-align:bottom}
-thead th span{display:block}
-td.ao,thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:4px 0 0 var(--surface)}
+#grid th{font-weight:600;font-size:12px;color:var(--muted);text-align:left;padding:6px 4px;white-space:nowrap}
+#grid thead th{font-family:var(--mono);font-weight:500;letter-spacing:.04em;text-align:center;line-height:1.2;vertical-align:bottom}
+#grid thead th span{display:block}
+td.ao,#grid thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:4px 0 0 var(--surface)}
 td.ao{font-weight:600;padding:0 8px 0 4px;font-size:14px;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
-tr.grp th{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 4px 2px;border-top:1px solid var(--line)}
-tbody tr.grp:first-child th{border-top:0;padding-top:4px}
-tr.grp th span{position:sticky;left:4px}
+#grid tr.grp th{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 4px 2px;border-top:1px solid var(--line)}
+#grid tbody tr.grp:first-child th{border-top:0;padding-top:4px}
+#grid tr.grp th span{position:sticky;left:4px}
 td.c{padding:0;vertical-align:top}
 td.c .stack{display:grid;gap:3px}
 td.c button{all:unset;cursor:pointer;display:grid;place-items:center;width:100%;height:46px;border-radius:5px;box-sizing:border-box;text-align:center}
@@ -58,12 +59,12 @@ td.ao,td.avg{border-radius:5px}
 td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px;white-space:nowrap}
 @media (max-width:600px){
   .grid-wrap{border-radius:6px}
-  table{border-spacing:3px}
-  th{font-size:10px;padding:4px 2px}
-  thead th{letter-spacing:0}
+  table#grid{border-spacing:3px}
+  #grid th{font-size:10px;padding:4px 2px}
+  #grid thead th{letter-spacing:0}
   col.c-ao{width:92px}
   col.c-avg{width:30px}
-  table{min-width:340px}
+  table#grid{min-width:340px}
   td.ao{font-size:12.5px;padding:0 2px}
   td.c button,td.c.none{height:40px}
   td.c .n{font-size:18px}
@@ -106,17 +107,17 @@ td.avg{font-family:var(--mono);font-size:13px;text-align:right;padding-left:10px
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=85"></script>
-<script src="config.js?v=85"></script>
-<script src="data.js?v=85"></script>
-<script src="site.js?v=85"></script>
-<script src="picker.js?v=85"></script>
+<script src="site-config.js?v=86"></script>
+<script src="config.js?v=86"></script>
+<script src="data.js?v=86"></script>
+<script src="site.js?v=86"></script>
+<script src="picker.js?v=86"></script>
 <script>
 let WORKOUTS=[]; // {y,m,d,ao,q,pax[],n}
 
 // ---- Rendering ----------------------------------------------------------
 const DAY=864e5, tOf=w=>Date.UTC(w.y,w.m-1,w.d)/DAY, dOf=t=>new Date(t*DAY);
-let CUR=null;
+let CUR=null,LASTVIEW=null;
 // Heatmap links from before the shared picker: #m202610 -> that month
 (function(){const m=location.hash.match(/^#m(\d{4})(\d{2})$/);if(m){const y=+m[1],mo=+m[2];const iso=t=>dOf(t).toISOString().slice(0,10);
   history.replaceState(null,"",location.pathname+location.search+"#"+iso(Date.UTC(y,mo-1,1)/DAY)+"_"+iso(Date.UTC(y,mo,0)/DAY))}})();
@@ -144,12 +145,13 @@ function render(){
   // stats
   const tot=ws.reduce((s,r)=>s+r.n,0);
   const W=colsUsed("master",["date","ao","pax","post"]);
-  const STATS=[[ws.length,"workouts",`Workouts in the period. Each AO + date with at least one post is one workout.\nData: ${W}`],
-    [tot,"total posts",`PAX posts in the period: the sum of PAX at every workout. A PAX listed twice at one workout counts once.\nData: ${W}`],
-    [ws.filter(r=>ideal(r.n)).length,"ideal attendance",`Workouts with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size.\nData: ${W}`],
-    [ws.filter(r=>r.n<IDEAL_LO).length,`under ${IDEAL_LO}`,`Workouts with fewer than ${IDEAL_LO} PAX.\nData: ${W}`],
-    [ws.filter(r=>r.n>IDEAL_HI).length,`over ${IDEAL_HI}`,`Workouts with more than ${IDEAL_HI} PAX.\nData: ${W}`]];
-  document.getElementById("stats").innerHTML=STATS.map(([v,l,t])=>`<div class="stat"><b>${v.toLocaleString("en-US")}</b><span>${l}${infoTip(t,l)}</span></div>`).join("");
+  const STATS=[[ws.length,"workouts",`Workouts in the period. Each AO + date with at least one post is one workout.\nData: ${W}`,"workouts"],
+    [tot,"total posts",`PAX posts in the period: the sum of PAX at every workout. A PAX listed twice at one workout counts once.\nData: ${W}`,"posts"],
+    [ws.filter(r=>ideal(r.n)).length,"ideal attendance",`Workouts with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size.\nData: ${W}`,"ideal"],
+    [ws.filter(r=>r.n<IDEAL_LO).length,`under ${IDEAL_LO}`,`Workouts with fewer than ${IDEAL_LO} PAX.\nData: ${W}`,"under"],
+    [ws.filter(r=>r.n>IDEAL_HI).length,`over ${IDEAL_HI}`,`Workouts with more than ${IDEAL_HI} PAX.\nData: ${W}`,"over"]];
+  document.getElementById("stats").innerHTML=STATS.map(([v,l,t,k])=>`<div class="stat"${kdCard(k,l,v.toLocaleString("en-US"))}><b>${v.toLocaleString("en-US")}</b><span>${l}${infoTip(t+"\nTap the number for details.",l)}</span></div>`).join("");
+  LASTVIEW={ws,WEEKS,STATS};
 
   // group AOs by their usual weekday; year-prefixed names are events
   const byAo=new Map();ws.forEach(w=>{if(!byAo.has(w.ao))byAo.set(w.ao,[]);byAo.get(w.ao).push(w)});
@@ -192,6 +194,38 @@ document.getElementById("grid").addEventListener("click",e=>{
   const verdict=ideal(r.n)?"In the ideal range":r.n<IDEAL_LO?`${IDEAL_LO-r.n} short of the ideal range`:`${r.n-IDEAL_HI} over the ideal range`;
   document.getElementById("detail").innerHTML=`<h2>${r.ao} · ${DOW[new Date(r.y,r.m-1,r.d).getDay()]} ${MON[r.m-1]} ${r.d} · ${r.n} PAX</h2><p><strong>Q:</strong> ${r.q||"not recorded"} · ${verdict}</p><p>${r.pax.join(", ")}</p>`;
 });
+
+// ---- Number details: tap a number for a bigger chart, a description and the breakdown behind it
+const DOW_FULL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],DOW_ORDER=[1,2,3,4,5,6,0];
+const longD=t=>`${shortD(t)}, ${dOf(t).getUTCFullYear()}`,dayCell=t=>`${DOW[dOf(t).getUTCDay()]} ${longD(t)}`;
+const paxA=n=>`<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax:n,range:picker.keyOf(CUR)})}">${escHTML(n)}</a>`;
+function byAo(ws){const m=new Map();ws.forEach(w=>{if(!m.has(w.ao))m.set(w.ao,{ao:w.ao,workouts:0,posts:0,ideal:0,under:0,over:0});const a=m.get(w.ao);a.workouts++;a.posts+=w.n;if(ideal(w.n))a.ideal++;else if(w.n<IDEAL_LO)a.under++;else a.over++});return [...m.values()]}
+const sizeList=(ws,sub)=>kdSec("Every one",sub,kdTable([["Date",w=>dayCell(tOf(w)),"l"],["AO",w=>escHTML(w.ao),"l"],["PAX",w=>w.n]],ws.slice().sort((a,b)=>tOf(b)-tOf(a)),"None in this range."));
+const HM={
+  workouts:{test:()=>true,desc:"Every workout in the range: each AO on each date counts once, whether 3 PAX showed up or 30.",
+    secs:ws=>kdSec("By AO","Most workouts first.",kdTable([["AO",r=>escHTML(r.ao),"l"],["Workouts",r=>r.workouts],["Avg PAX",r=>(r.posts/r.workouts).toFixed(1)]],byAo(ws).sort((a,b)=>b.workouts-a.workouts||a.ao.localeCompare(b.ao))))
+      +(()=>{const c={};ws.forEach(w=>{const d=dOf(tOf(w)).getUTCDay();c[d]=(c[d]||0)+1});return kdSec("By weekday","",kdTable([["Weekday",d=>DOW_FULL[d],"l"],["Workouts",d=>c[d]],["Share",d=>kdPct(c[d],ws.length)]],DOW_ORDER.filter(d=>c[d])))})()},
+  posts:{v:w=>w.n,desc:"Total attendance: every PAX at every workout, added up. A PAX who posts five times counts five times.",
+    secs:ws=>{const tot=ws.reduce((s,w)=>s+w.n,0),pp=new Map();ws.forEach(w=>w.pax.forEach(p=>pp.set(p,(pp.get(p)||0)+1)));
+      return kdSec("By AO","Each AO's posts and its share of all posts.",kdTable([["AO",r=>escHTML(r.ao),"l"],["Posts",r=>r.posts.toLocaleString("en-US")],["Share",r=>kdPct(r.posts,tot)]],byAo(ws).sort((a,b)=>b.posts-a.posts)))
+        +kdSec("Top PAX","Most posts in the range.",kdTable([["PAX",r=>paxA(r[0]),"l"],["Posts",r=>r[1]]],[...pp].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,25)))}},
+  ideal:{test:w=>ideal(w.n),k:"ideal",desc:()=>`Workouts in the ${IDEAL_LO}–${IDEAL_HI} PAX sweet spot: big enough for energy, small enough that every man is known and has a chance to lead.`},
+  under:{test:w=>w.n<IDEAL_LO,k:"under",desc:()=>`Workouts with fewer than ${IDEAL_LO} PAX. A few of these are normal; a lot at one AO means it could use a push to grow.`},
+  over:{test:w=>w.n>IDEAL_HI,k:"over",desc:()=>`Workouts with more than ${IDEAL_HI} PAX. Lots of these at one AO can mean it's ready to split into a new AO.`}
+};
+["ideal","under","over"].forEach(k=>{const h=HM[k];h.secs=ws=>{const these=ws.filter(h.test),aos=byAo(ws).filter(a=>a[k]);
+  return kdSec("By AO","How many of each AO's workouts, and what share.",kdTable([["AO",r=>escHTML(r.ao),"l"],["Workouts",r=>r[k]],["Of",r=>r.workouts],["Share",r=>kdPct(r[k],r.workouts)]],aos.sort((a,b)=>b[k]-a[k]||a.ao.localeCompare(b.ao))))
+    +sizeList(these,"Newest first.")}});
+function openStat(k){
+  const h=HM[k];if(!h||!LASTVIEW)return;const {ws,WEEKS,STATS}=LASTVIEW,st=STATS.find(x=>x[3]===k);
+  const val=w=>h.v?h.v(w):h.test(w)?1:0;
+  kdOpen({title:st[1].replace(/^./,c=>c.toUpperCase()),range:kdRange(CUR),
+    desc:typeof h.desc==="function"?h.desc():h.desc,value:st[0].toLocaleString("en-US"),
+    change:k==="workouts"||k==="posts"?"":`${kdPct(st[0],ws.length)} of ${ws.length.toLocaleString("en-US")} workouts`,
+    bars:{name:st[1],rows:WEEKS.map(([a,b])=>({label:shortD(a),full:`Week of ${shortD(a)} – ${longD(b)}`,v:ws.filter(w=>{const t=tOf(w);return t>=a&&t<=b}).reduce((s,w)=>s+val(w),0)}))},
+    secs:h.secs(ws)});
+}
+kdBind(document.getElementById("stats"),openStat);
 
 // legend
 const ramp=document.getElementById("ramp");

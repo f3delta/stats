@@ -95,7 +95,7 @@ function kpis(){
       if (d == null) change = `<span class="flat">${c.f(pv)} in ${CUR.prior}</span>`;
       else if (Math.abs(d) < 0.05) change = `<span class="flat">no change</span> vs ${CUR.prior}`;
       else change = `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${c.pts ? Math.abs(d) + " pts" : Math.abs(d).toFixed(1) + "%"}</span> vs ${CUR.prior}` }
-    return `<div class="kpi"><span class="lab">${c.label}${infoTip(c.tip() + `\nLine: per ${B.unit} across the range.`, c.label)}</span><b>${c.f(v)}</b><small>${change}</small>${spark(per.map(m => m[c.k]))}</div>`;
+    return `<div class="kpi"${kdCard(c.k, c.label, c.f(v))}><span class="lab">${c.label}${infoTip(c.tip() + `\nLine: per ${B.unit} across the range.\nTap the card for details.`, c.label)}</span><b>${c.f(v)}</b><small>${change}</small>${spark(per.map(m => m[c.k]))}</div>`;
   }).join("");
 }
 
@@ -200,6 +200,64 @@ const INFO = {
 };
 
 // ---- Render / start ------------------------------------------------------------
+// ---- Card details: tap a card for a bigger chart, a description and the breakdown behind its number
+const dayCell = t => `${DOW[dOf(t).getUTCDay()]} ${long(t)}`;
+function qsAoRows(studies){
+  const m = new Map(); studies.forEach(s => { if (!m.has(s.ao)) m.set(s.ao, {ao: s.ao, studies: 0, posts: 0, pax: new Set(), last: 0});
+    const a = m.get(s.ao); a.studies++; a.posts += s.pax.size; s.pax.forEach(p => a.pax.add(p)); a.last = Math.max(a.last, s.t) });
+  return [...m.values()];
+}
+function qsPax(a, b){
+  const m = new Map(); qsIn(a, b).forEach(r => { if (!m.has(r.pax)) m.set(r.pax, {name: r.pax, posts: 0, qs: 0, last: 0}); const x = m.get(r.pax); if (r.post) x.posts++; if (r.q) x.qs++; x.last = Math.max(x.last, r.t) });
+  return [...m.values()];
+}
+function activeNotQs(a, b){   // PAX who posted at workouts in the range but came to no study
+  const came = new Set(qsIn(a, b).filter(r => r.post).map(r => r.pax)), m = new Map();
+  WORKOUTS.filter(w => w.t >= a && w.t <= b).forEach(w => w.pax.forEach(p => { if (!came.has(p)) m.set(p, (m.get(p) || 0) + 1) }));
+  return [...m].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+}
+const byName = (a, b) => a.name.localeCompare(b.name);
+const QS_DESC = {
+  studies: "Every Q-Source study in the range: one AO on one date counts once, however many showed up.",
+  aoCount: "How many different places held a Q-Source study in the range.",
+  posts: "Total Q-Source attendance: every PAX at every study, added up.",
+  perPax: "Q-Source posts spread over everyone active in the region, studies or workouts. It shows how much Q-Source the whole region is getting, not just the regulars.",
+  uniqueQ: "How many different men led a study. More names means the teaching is shared around.",
+  unique: "How many different PAX came to at least one study.",
+  perStudy: "How many PAX were at a typical study.",
+  reach: "Out of everyone active in the region, the share who came to at least one study. The rest are the men to invite.",
+  fresh: "PAX who came to Q-Source for the first time in the range."
+};
+const QS_DETAILS = {
+  studies: st => kdSec("By AO", "Studies and average PAX at each.", kdTable([["AO", r => esc(r.ao), "l"], ["Studies", r => r.studies], ["Avg PAX", r => (r.posts / r.studies).toFixed(1)]], qsAoRows(st).sort((a, b) => b.studies - a.studies || a.ao.localeCompare(b.ao))))
+    + kdSec("Every study", "Newest first.", kdTable([["Date", s => dayCell(s.t), "l"], ["AO", s => esc(s.ao), "l"], ["Q", s => [...s.qs].map(esc).join(", ") || "–", "l"], ["PAX", s => s.pax.size]], st.slice().reverse())),
+  aoCount: st => kdSec("Every AO", "Studies, posts and different PAX at each, with the latest study.", kdTable([["AO", r => esc(r.ao), "l"], ["Studies", r => r.studies], ["Posts", r => r.posts], ["PAX", r => r.pax.size], ["Last", r => short(r.last), "l"]], qsAoRows(st).sort((a, b) => b.studies - a.studies || a.ao.localeCompare(b.ao)))),
+  posts: st => { const tot = st.reduce((s, x) => s + x.pax.size, 0);
+    return kdSec("Top PAX", "Most studies attended in the range.", kdTable([["PAX", r => nameBtn(r.name), "l"], ["Posts", r => r.posts], ["Share", r => kdPct(r.posts, tot)]], qsPax(CUR.a, CUR.b).filter(r => r.posts).sort((a, b) => b.posts - a.posts || byName(a, b)).slice(0, 25)))
+      + kdSec("By AO", "", kdTable([["AO", r => esc(r.ao), "l"], ["Posts", r => r.posts], ["Share", r => kdPct(r.posts, tot)]], qsAoRows(st).sort((a, b) => b.posts - a.posts))) },
+  perPax: () => { const pp = qsPax(CUR.a, CUR.b).filter(r => r.posts), none = activeNotQs(CUR.a, CUR.b).length, all = pp.length + none;
+    const bands = [["None", none], ["1 study", pp.filter(r => r.posts === 1).length], ["2–4 studies", pp.filter(r => r.posts >= 2 && r.posts <= 4).length], ["5+ studies", pp.filter(r => r.posts >= 5).length]];
+    return kdSec("How much Q-Source the region got", "Active PAX by how many studies they came to.", kdTable([["Studies", r => r[0], "l"], ["PAX", r => r[1]], ["Share", r => kdPct(r[1], all)]], bands)) },
+  uniqueQ: () => kdSec("Every Q", "Studies led in the range, most first.", kdTable([["PAX", r => nameBtn(r.name), "l"], ["Led", r => r.qs], ["Attended", r => r.posts], ["Last", r => short(r.last), "l"]], qsPax(CUR.a, CUR.b).filter(r => r.qs).sort((a, b) => b.qs - a.qs || byName(a, b)))),
+  unique: () => kdSec("Every PAX", "Most studies first.", kdTable([["PAX", r => nameBtn(r.name), "l"], ["Posts", r => r.posts], ["Led", r => r.qs], ["Last", r => short(r.last), "l"]], qsPax(CUR.a, CUR.b).filter(r => r.posts).sort((a, b) => b.posts - a.posts || byName(a, b)))),
+  perStudy: st => kdSec("By AO", "Average PAX per study, biggest first.", kdTable([["AO", r => esc(r.ao), "l"], ["Avg PAX", r => (r.posts / r.studies).toFixed(1)], ["Studies", r => r.studies]], qsAoRows(st).sort((a, b) => b.posts / b.studies - a.posts / a.studies)))
+    + kdSec("Biggest studies", "The 10 studies with the most PAX.", kdTable([["Date", s => dayCell(s.t), "l"], ["AO", s => esc(s.ao), "l"], ["PAX", s => s.pax.size]], st.slice().sort((a, b) => b.pax.size - a.pax.size || b.t - a.t).slice(0, 10))),
+  reach: () => kdSec("Who to invite", "Active at workouts in the range but not at a study: most workout posts first.", kdTable([["PAX", r => nameBtn(r[0]), "l"], ["Workout posts", r => r[1]]], activeNotQs(CUR.a, CUR.b).slice(0, 50), "Everyone active came to a study.")),
+  fresh: () => { const first = new Map(); for (const r of QS) if (r.post && !first.has(r.pax)) first.set(r.pax, r);
+    const since = p => QS.filter(r => r.pax === p && r.post).length;
+    return kdSec("Every first-timer", "Newest first, with how many studies they've come to since.", kdTable([["PAX", r => nameBtn(r.pax), "l"], ["Date", r => long(r.t), "l"], ["AO", r => esc(r.ao), "l"], ["Studies", r => since(r.pax)]], [...first.values()].filter(r => r.t >= CUR.a && r.t <= CUR.b).sort((a, b) => b.t - a.t), "No first-timers in this range.")) }
+};
+function openDetail(k){
+  const c = CARDS.find(x => x.k === k); if (!c || !CUR) return;
+  const v = metrics(CUR.a, CUR.b)[k], p = CUR.pa != null ? metrics(CUR.pa, CUR.pb)[k] : null, B = kdBuckets(CUR.a, CUR.b);
+  kdOpen({title: c.label, desc: QS_DESC[k], value: c.f(v),
+    range: kdRange(CUR),
+    change: p != null ? `${c.f(p)} in ${esc(CUR.prior)}` : "",
+    bars: {f: c.f, name: c.label, rows: B.rows.map(r => ({...r, v: metrics(r.a, r.b)[k]}))},
+    secs: QS_DETAILS[k](studiesIn(CUR.a, CUR.b))});
+}
+kdBind($("kpis"), openDetail);
+
 function render(){
   picker.draw(CUR);
   document.title = pageTitle(`${CUR.k === "custom" ? `${short(CUR.a)} – ${long(CUR.b)}` : CUR.label} Q-Source Matrix`);

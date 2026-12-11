@@ -142,3 +142,6 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 @media (max-width:600px){.kd-tbl table.t{font-size:13px}.kd-tbl table.t th{white-space:normal;letter-spacing:.02em}.kd-tbl table.t th,.kd-tbl table.t td{padding:6px 8px}}
 .kd-tbl table.t td.l{white-space:normal;min-width:7em}
 .kd-desc{margin:-6px 0 0;font-size:15px;line-height:1.45;color:var(--ink);max-width:70ch}
+.stat[data-k]{cursor:pointer;border-radius:6px;padding:2px 6px;margin:-2px -6px;transition:background .12s}
+.stat[data-k]:hover{background:color-mix(in srgb,var(--h4) 12%,transparent)}
+.stat[data-k]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

@@ -68,19 +68,23 @@ const vault = n => `<a class="namebtn" href="pax-vault.html#${new URLSearchParam
 const act = s => s.active ? `<span class="tag-act" title="Posted in the last ${ACTIVE_DAYS} days">active</span>` : "";
 const ago = t => `${fmt(lastT() - t)} days ago`;
 
+// every card's number for a..b
+function cardVals(a, b){
+  const r = rangeStats(inR(a, b)), vqs = [...STATS.values()].filter(s => s.firstQ != null && s.firstQ >= a && s.firstQ <= b).length;
+  return {workouts: r.workouts, uniqueQ: r.qs, unique: r.pax, vqs, coverage: pct(r.qs, r.pax), perQ: r.qs ? r.workouts / r.qs : 0};
+}
+const CARDS = [
+  {k:"workouts", label:"Total Workouts", f:v => fmt(v), tip:() => `Each AO + date with at least one post.\nData: ${W(["date","ao","post"])}`},
+  {k:"uniqueQ", label:"Unique Q's", f:v => fmt(v), tip:() => `Different PAX who led at least one workout in the range.\nData: ${W(["date","ao","pax","post","q"])}`},
+  {k:"unique", label:"Unique PAX", f:v => fmt(v), tip:() => `Different PAX who posted in the range.\nData: ${W(["pax","post"])}`},
+  {k:"vqs", label:"VQs", f:v => fmt(v), tip:() => `Virgin Qs: PAX whose first Q on record was in the range.\nData: ${W(["date","ao","pax","post","q"])}`},
+  {k:"coverage", label:"Q Coverage", f:v => v + "%", pts:true, tip:() => `Share of the PAX who posted in the range that also Q'd in it.\nCalc: Unique Q's ÷ Unique PAX.\nData: ${W(["date","ao","pax","post","q"])}`},
+  {k:"perQ", label:"Workouts per Q", f:v => v.toFixed(1), lowerBetter:true, tip:() => `How hard the Q load leans on few PAX: higher = fewer people leading more workouts.\nCalc: Total Workouts ÷ Unique Q's.\nData: ${W(["date","ao","pax","post","q"])}`}
+];
 function kpis(){
-  const cur = rangeStats(inR(CUR.a, CUR.b)), prev = CUR.pa != null ? rangeStats(inR(CUR.pa, CUR.pb)) : null;
-  const vqs = (a, b) => [...STATS.values()].filter(s => s.firstQ != null && s.firstQ >= a && s.firstQ <= b).length;
-  const D = W(["date","ao","pax","post","q"]);
-  const cards = [
-    ["Total Workouts", cur.workouts, prev && prev.workouts, v => fmt(v), `Each AO + date with at least one post.\nData: ${W(["date","ao","post"])}`],
-    ["Unique Q's", cur.qs, prev && prev.qs, v => fmt(v), `Different PAX who led at least one workout in the range.\nData: ${D}`],
-    ["Unique PAX", cur.pax, prev && prev.pax, v => fmt(v), `Different PAX who posted in the range.\nData: ${W(["pax","post"])}`],
-    ["VQs", vqs(CUR.a, CUR.b), prev && vqs(CUR.pa, CUR.pb), v => fmt(v), `Virgin Qs: PAX whose first Q on record was in the range.\nData: ${D}`],
-    ["Q Coverage", pct(cur.qs, cur.pax), prev && pct(prev.qs, prev.pax), v => v + "%", `Share of the PAX who posted in the range that also Q'd in it.\nCalc: Unique Q's ÷ Unique PAX.\nData: ${D}`, true],
-    ["Workouts per Q", cur.qs ? cur.workouts / cur.qs : 0, prev && (prev.qs ? prev.workouts / prev.qs : 0), v => v.toFixed(1), `How hard the Q load leans on few PAX: higher = fewer people leading more workouts.\nCalc: Total Workouts ÷ Unique Q's.\nData: ${D}`, false, true]
-  ];
-  $("kpis").innerHTML = cards.map(([l, v, pv, f, tip, pts, lowerBetter]) => {
+  const cur = cardVals(CUR.a, CUR.b), prev = CUR.pa != null ? cardVals(CUR.pa, CUR.pb) : null;
+  $("kpis").innerHTML = CARDS.map(({k, label: l, f, tip, pts, lowerBetter}) => {
+    const v = cur[k], pv = prev && prev[k];
     let ch = "&nbsp;";
     if (pv != null && CUR.pa != null){
       const d = pts ? v - pv : pv ? (v - pv) / pv * 100 : null;
@@ -88,9 +92,60 @@ function kpis(){
       else if (Math.abs(d) < 0.05) ch = `<span class="flat">no change</span> vs ${CUR.prior}`;
       else ch = `<span class="${(d > 0) !== !!lowerBetter ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${pts ? Math.abs(Math.round(d)) + " pts" : Math.abs(d).toFixed(1) + "%"}</span> vs ${CUR.prior}`;
     }
-    return `<div class="kpi"><span class="lab">${l}${infoTip(tip, l)}</span><b>${f(v)}</b><small>${ch}</small></div>`;
+    return `<div class="kpi"${kdCard(k, l, f(v))}><span class="lab">${l}${infoTip(tip() + "\nTap the card for details.", l)}</span><b>${f(v)}</b><small>${ch}</small></div>`;
   }).join("");
 }
+
+// ---- Card details
+const paxRange = n => `<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax: n, range: picker.keyOf(CUR)})}">${esc(n)}</a>`;
+function aoRows(ws){
+  const m = new Map();
+  ws.forEach(w => { if (!m.has(w.ao)) m.set(w.ao, {ao: w.ao, workouts: 0, posts: 0, pax: new Set(), qs: new Map()}); const a = m.get(w.ao);
+    a.workouts++; a.posts += w.n; w.pax.forEach(p => a.pax.add(p)); w.qs.forEach(q => a.qs.set(q, (a.qs.get(q) || 0) + 1)) });
+  return [...m.values()].map(a => ({...a, unique: a.pax.size, uq: a.qs.size, top: [...a.qs].sort((x, y) => y[1] - x[1])[0]}));
+}
+function paxRows(ws){
+  const m = new Map();
+  ws.forEach(w => { w.pax.forEach(p => { if (!m.has(p)) m.set(p, {name: p, posts: 0, qs: 0, aos: new Set()}); m.get(p).posts++ }); w.qs.forEach(q => { if (!m.has(q)) m.set(q, {name: q, posts: 0, qs: 0, aos: new Set()}); const x = m.get(q); x.qs++; x.aos.add(w.ao) }) });
+  return [...m.values()];
+}
+const DESC = {
+  workouts: "Every workout in the range: each AO on each date counts once. Every one of them needed a Q.",
+  uniqueQ: "How many different men led at least one workout. The more names here, the more the leadership is shared around.",
+  unique: "How many different PAX posted at least once. Every one of them is a possible Q.",
+  vqs: "Virgin Qs: men who led a workout for the first time. Each one is a new leader stepping up.",
+  coverage: "Out of everyone who posted, the share who also led a workout. Higher means more men are taking a turn at the front.",
+  perQ: "How many workouts each Q led, on average. High means a few men are carrying the load; lower means it's spread out."
+};
+const DETAILS = {
+  workouts: ws => kdSec("By AO", "Workouts, different Qs and average PAX.", kdTable([["AO", r => esc(r.ao), "l"], ["Workouts", r => r.workouts], ["Qs", r => r.uq], ["Avg PAX", r => (r.posts / r.workouts).toFixed(1)]], aoRows(ws).sort((a, b) => b.workouts - a.workouts || a.ao.localeCompare(b.ao))))
+    + kdSec("No Q recorded", "Workouts with nobody marked as Q.", kdTable([["Date", w => long(w.t), "l"], ["AO", w => esc(w.ao), "l"], ["PAX", w => w.n]], ws.filter(w => !w.qs.length).reverse(), "Every workout has a Q.")),
+  uniqueQ: ws => kdSec("Every Q", "Workouts led in the range (co-Qs each count) and how many AOs.", kdTable([["PAX", r => paxRange(r.name), "l"], ["Qs", r => r.qs], ["AOs", r => r.aos.size], ["Posts", r => r.posts]], paxRows(ws).filter(r => r.qs).sort((a, b) => b.qs - a.qs || a.name.localeCompare(b.name))))
+    + kdSec("By AO", "Different Qs at each AO, and who led there most.", kdTable([["AO", r => esc(r.ao), "l"], ["Qs", r => r.uq], ["Top Q", r => r.top ? `${esc(r.top[0])} <small>${r.top[1]}</small>` : "–", "l"]], aoRows(ws).sort((a, b) => b.uq - a.uq || a.ao.localeCompare(b.ao)))),
+  unique: ws => { const rows = paxRows(ws).filter(r => r.posts);
+    return kdSec("Posted but didn't Q", "Most posts first: the best people to ask to lead.", kdTable([["PAX", r => paxRange(r.name), "l"], ["Posts", r => r.posts], ["Qs ever", r => (STATS.get(r.name) || {}).qs || 0]], rows.filter(r => !r.qs).sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name))))
+      + kdSec("Every PAX", "Most posts first, with Qs in the range.", kdTable([["PAX", r => paxRange(r.name), "l"], ["Posts", r => r.posts], ["Qs", r => r.qs]], rows.sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name)))) },
+  vqs: () => { const list = [...STATS.values()].filter(s => s.firstQ != null && s.firstQ >= CUR.a && s.firstQ <= CUR.b);
+    const firstAo = new Map(), before = new Map();
+    for (const w of WORKOUTS) for (const p of w.pax){ const s = STATS.get(p); if (!s || s.firstQ == null) continue;
+      if (w.t < s.firstQ) before.set(p, (before.get(p) || 0) + 1); else if (w.t === s.firstQ && w.qs.includes(p) && !firstAo.has(p)) firstAo.set(p, w.ao) }
+    return kdSec("Every VQ", "Newest first, with the posts it took to get there.", kdTable([["PAX", s => paxRange(s.name), "l"], ["AO", s => esc(firstAo.get(s.name) || ""), "l"], ["Date", s => long(s.firstQ), "l"], ["Posts before", s => before.get(s.name) || 0], ["Qs since", s => s.qs - 1]], list.sort((a, b) => b.firstQ - a.firstQ), "No first-time Qs in this range.")) },
+  coverage: ws => kdSec("By AO", "PAX who posted there, how many of them Q'd there, and the share.", kdTable([["AO", r => esc(r.ao), "l"], ["PAX", r => r.unique], ["Qs", r => r.uq], ["Coverage", r => kdPct(r.uq, r.unique)]], aoRows(ws).sort((a, b) => b.uq / b.unique - a.uq / a.unique || b.unique - a.unique)))
+    + kdSec("Most posts, no Q", "Posted the most in the range without leading.", kdTable([["PAX", r => paxRange(r.name), "l"], ["Posts", r => r.posts]], paxRows(ws).filter(r => r.posts && !r.qs).sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name)).slice(0, 25))),
+  perQ: ws => { const all = ws.length;
+    return kdSec("Who's carrying the load", "Workouts each Q led and their share of all workouts.", kdTable([["PAX", r => paxRange(r.name), "l"], ["Qs", r => r.qs], ["Share", r => kdPct(r.qs, all)]], paxRows(ws).filter(r => r.qs).sort((a, b) => b.qs - a.qs || a.name.localeCompare(b.name))))
+      + kdSec("By AO", "Workouts per Q at each AO.", kdTable([["AO", r => esc(r.ao), "l"], ["Workouts", r => r.workouts], ["Qs", r => r.uq], ["Per Q", r => r.uq ? (r.workouts / r.uq).toFixed(1) : "–"]], aoRows(ws).sort((a, b) => (b.uq ? b.workouts / b.uq : 0) - (a.uq ? a.workouts / a.uq : 0)))) }
+};
+function openDetail(k){
+  const c = CARDS.find(x => x.k === k); if (!c || !CUR) return;
+  const v = cardVals(CUR.a, CUR.b)[k], p = CUR.pa != null ? cardVals(CUR.pa, CUR.pb)[k] : null, B = kdBuckets(CUR.a, CUR.b);
+  kdOpen({title: c.label, desc: DESC[k], value: c.f(v),
+    range: kdRange(CUR),
+    change: p != null ? `${c.f(p)} in ${esc(CUR.prior)}` : "",
+    bars: {f: c.f, rows: B.rows.map(r => ({...r, v: cardVals(r.a, r.b)[k]}))},
+    secs: DETAILS[k](inR(CUR.a, CUR.b))});
+}
+kdBind($("kpis"), openDetail);
 
 function topQs(){
   const ws = inR(CUR.a, CUR.b), by = new Map();
@@ -103,6 +158,7 @@ function topQs(){
 
 // One list card: title, rule, table (top 10, Show all)
 function card(id, title, sub, info, rows, cols, rowClass, noPax){
+  title = forOrg(title); sub = forOrg(sub); info = forOrg(info);   // FiA: women, not men
   const all = OPEN[id], list = all ? rows : rows.slice(0, TOP);
   return `<section class="panel"><h2>${title}${infoTip(info, title)}</h2><p class="sub">${sub}</p>
     <div class="tbl-wrap"><table class="t qt"><thead><tr>${noPax ? "" : `<th class="l">PAX</th>`}${cols.map(([l]) => `<th${/^(Home|Last|First|AO|Top)/.test(l) ? ' class="l"' : ""}>${l}</th>`).join("")}</tr></thead><tbody>${

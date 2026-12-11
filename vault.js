@@ -222,7 +222,8 @@ function profile(p){
     ...!SHOW_QSOURCE ? [] : [["Q Source", qsr ? fmt(qsr.filter(x => x.post).length) : "–", qsr ? `${fmt(qsr.filter(x => x.q).length)} Q'd · ${qsrAll.length ? `last ${short(qsrAll[qsrAll.length-1].t)}` : "never"}` : "needs the live sheet", `Q-Source sessions this PAX attended in ${scopeLabel()} (kept separate from workouts), and how many they led.\nCalc: dates with ${CONFIG.cols.master.qsource} = 1 for this PAX; Q'd = dates with ${CONFIG.cols.master.qqsource} = 1. One per date.\nData: ${W(["date","pax","qsource","qqsource"])}`]]
   ];
   document.querySelectorAll("#streakUnit button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === STREAK_UNIT));
-  $("cards").innerHTML = cards.map(([l,v,n,t]) => `<div class="kpi"><span class="lab">${l}${infoTip(t, l)}</span><b>${v}</b><span class="note">${esc(n) || "&nbsp;"}</span></div>`).join("");
+  LASTP = {p, all, list, qList, qsrAll, qsr, cards};
+  $("cards").innerHTML = cards.map(([l,v,n,t]) => `<div class="kpi"${kdCard(CARD_KEY[l], l, v)}><span class="lab">${l}${infoTip(t + "\nTap the card for details.", l)}</span><b>${v}</b><span class="note">${esc(n) || "&nbsp;"}</span></div>`).join("");
 
   calendar(p, all, SHOW_QSOURCE ? qsrAll || [] : []);
   document.querySelector(".cal-key .key-qs").hidden = !SHOW_QSOURCE;
@@ -246,6 +247,84 @@ function profile(p){
   if (HAS_CHALLENGE) towerPanel(p);
   log(p, list);
 }
+
+// ---- Card details: tap a card for a bigger chart, a description and the breakdown behind its number
+let LASTP = null;
+const CARD_KEY = {"Posts":"posts", "Q's":"qs", "AOs Visited":"aos", "Posts per Week":"perWeek", "Post %":"pct", "Longest Streak":"longest", "Current Streak":"current", "Last Post":"last", "Avg Workout Size":"avgSize", "Q Source":"qsrc"};
+const dayCell = t => `${DOW[dOf(t).getUTCDay()]} ${long(t)}`;
+const inB = (l, a, b) => l.filter(w => w.t >= a && w.t <= b);
+function weekRuns(list){
+  const weeks = [...new Set(list.map(w => weekOf(w.t)))].sort((a, b) => a - b), out = [];
+  for (const wk of weeks){ const r = out[out.length - 1]; if (r && wk - r.endWk === 7){ r.n++; r.endWk = wk } else out.push({n: 1, start: wk, endWk: wk}) }
+  return out.map(r => ({n: r.n, start: r.start, end: r.endWk + 6}));
+}
+function dayRuns(list){
+  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)))].sort((a, b) => a - b), out = [];
+  for (const i of ix){ const r = out[out.length - 1]; if (r && i - r.e === 1){ r.n++; r.e = i } else out.push({n: 1, s: i, e: i}) }
+  return out.map(r => ({n: r.n, start: DAYS[r.s], end: DAYS[r.e]}));
+}
+const runsTable = (runs, unit) => kdTable([["Length", r => `${r.n} ${unit}${r.n === 1 ? "" : "s"}`, "l"], ["From", r => long(r.start), "l"], ["To", r => long(r.end), "l"]],
+  runs.filter(r => r.n > 1).sort((a, b) => b.n - a.n || b.start - a.start).slice(0, 10), "No streaks longer than one " + unit + ".");
+function regionDays(a, b){ return DAYS.filter(t => t >= a && t <= b).length }
+const VD_DESC = {
+  posts: "Every workout this PAX posted at in the range, and where that puts them among everyone who posted.",
+  qs: "Every workout this PAX led in the range. Co-Qs count for each Q.",
+  aos: "The different AOs this PAX posted at in the range. More AOs means getting around the region.",
+  perWeek: "How often this PAX comes out in a typical week, counted from their first post in the range.",
+  pct: "How often this PAX posts on days the region holds a workout. 100% means a post every day there's a workout.",
+  longest: () => STREAK_UNIT === "days" ? "The longest run of region workout days in a row with a post. Days with no workout anywhere don't break it." : "The most Monday–Sunday weeks in a row with at least one post.",
+  current: () => STREAK_UNIT === "days" ? "Region workout days in a row with a post, counting back from the latest one. Always all time." : "Weeks in a row with at least one post, counting back from the latest week. Always all time.",
+  last: "The most recent workouts this PAX posted at.",
+  avgSize: "How many PAX are usually at the workouts this PAX goes to: big beatdowns or small ones.",
+  qsrc: "Q-Source studies this PAX came to in the range, and the ones they led."
+};
+const VD_BAR = {
+  posts: (l) => l.length, qs: (l, x) => x.filter(w => isQ(w, LASTP.p)).length, aos: l => new Set(l.map(w => w.ao)).size,
+  perWeek: (l, x, a, b) => l.length / ((b - a + 1) / 7),
+  pct: (l, x, a, b) => { const d = regionDays(Math.max(a, LASTP.all[0].t), b); return d ? Math.min(100, l.length / d * 100) : 0 },
+  avgSize: l => l.length ? l.reduce((s, w) => s + w.n, 0) / l.length : null,
+  qsrc: (l, x, a, b) => LASTP.qsr ? LASTP.qsr.filter(r => r.post && r.t >= a && r.t <= b).length : 0
+};
+const VD_FMT = {perWeek: v => v.toFixed(2), pct: v => Math.round(v) + "%", avgSize: v => v.toFixed(1)};
+const VD_DETAILS = {
+  posts: ({p, list}) => { const ao = {}; list.forEach(w => ao[w.ao] = (ao[w.ao] || 0) + 1);
+    const counts = new Map(); WORKOUTS.filter(inScope).forEach(w => w.pax.forEach(x => counts.set(x, (counts.get(x) || 0) + 1)));
+    const board = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), i = board.findIndex(r => r[0] === p);
+    const near = i < 0 ? [] : board.slice(Math.max(0, i - 5), i + 6).map(r => ({r, rank: 1 + board.filter(x => x[1] > r[1]).length}));
+    return kdSec("By AO", "Posts at each AO and the share of all their posts.", kdTable([["AO", r => esc(r[0]), "l"], ["Posts", r => r[1]], ["Share", r => kdPct(r[1], list.length)]], Object.entries(ao).sort((a, b) => b[1] - a[1])))
+      + kdSec("On the leaderboard", "The PAX just above and below.", kdTable([["Rank", x => "#" + x.rank, "l"], ["PAX", x => x.r[0] === p ? `<b>${esc(p)}</b>` : nameBtn(x.r[0]), "l"], ["Posts", x => x.r[1]]], near)) },
+  qs: ({p, qList}) => { const ao = {}; qList.forEach(w => ao[w.ao] = (ao[w.ao] || 0) + 1);
+    return kdSec("By AO", "", kdTable([["AO", r => esc(r[0]), "l"], ["Qs", r => r[1]]], Object.entries(ao).sort((a, b) => b[1] - a[1]), "No Qs in this range."))
+      + kdSec("Every Q", "Newest first, with PAX count.", kdTable([["Date", w => dayCell(w.t), "l"], ["AO", w => esc(w.ao) + (w.qs.length > 1 ? `<small> with ${esc(w.qs.filter(x => x !== p).join(", "))}</small>` : ""), "l"], ["PAX", w => w.n]], qList.slice().reverse(), "No Qs in this range.")) },
+  aos: ({p, list}) => { const m = new Map(); list.forEach(w => { if (!m.has(w.ao)) m.set(w.ao, {ao: w.ao, posts: 0, qs: 0, first: w.t, last: w.t}); const a = m.get(w.ao); a.posts++; if (isQ(w, p)) a.qs++; a.last = w.t });
+    return kdSec("Every AO", "Most posts first, with the first and latest visit in the range.", kdTable([["AO", r => esc(r.ao), "l"], ["Posts", r => r.posts], ["Qs", r => r.qs], ["First", r => short(r.first), "l"], ["Latest", r => short(r.last), "l"]], [...m.values()].sort((a, b) => b.posts - a.posts || a.ao.localeCompare(b.ao)))) },
+  perWeek: ({list}) => { if (!list.length) return ""; const per = new Map(); list.forEach(w => per.set(weekOf(w.t), (per.get(weekOf(w.t)) || 0) + 1));
+    const weeks = []; for (let wk = weekOf(list[0].t); wk <= Math.min(scopeRange().b, lastT()); wk += 7) weeks.push(per.get(wk) || 0);
+    const bands = [["No posts", 0, 0], ["1 post", 1, 1], ["2 posts", 2, 2], ["3 posts", 3, 3], ["4+ posts", 4, 99]].map(([l, lo, hi]) => [l, weeks.filter(n => n >= lo && n <= hi).length]);
+    return kdSec("Weeks by posts", `The ${fmt(weeks.length)} weeks from their first post in the range.`, kdTable([["Posts that week", r => r[0], "l"], ["Weeks", r => r[1]], ["Share", r => kdPct(r[1], weeks.length)]], bands)) },
+  pct: ({all, list}) => { if (!list.length) return ""; const B = kdBuckets(Math.max(scopeRange().a, all[0].t), Math.min(scopeRange().b, lastT()));
+    return kdSec(`By ${B.unit}`, "Posts, region workout days and the Post %.", kdTable([["When", r => r.full, "l"], ["Posts", r => inB(list, r.a, r.b).length], ["Workout days", r => regionDays(r.a, r.b)], ["Post %", r => kdPct(inB(list, r.a, r.b).length, regionDays(r.a, r.b))]], B.rows.slice().reverse())) },
+  longest: ({list}) => kdSec("Longest streaks", `In ${scopeLabel()}.`, STREAK_UNIT === "days" ? runsTable(dayRuns(list), "day") : runsTable(weekRuns(list), "week")),
+  current: ({all}) => kdSec("Longest streaks", "All time.", STREAK_UNIT === "days" ? runsTable(dayRuns(all), "day") : runsTable(weekRuns(all), "week")),
+  last: ({p, list}) => kdSec("Latest posts", "The 15 most recent in the range.", kdTable([["Date", w => dayCell(w.t), "l"], ["AO", w => esc(w.ao) + (isQ(w, p) ? ` <small class="tag">Q</small>` : ""), "l"], ["PAX", w => w.n]], list.slice(-15).reverse())),
+  avgSize: ({list}) => { const m = new Map(); list.forEach(w => { const a = m.get(w.ao) || {ao: w.ao, n: 0, sum: 0}; a.n++; a.sum += w.n; m.set(w.ao, a) });
+    return kdSec("By AO", "Average PAX at their workouts there.", kdTable([["AO", r => esc(r.ao), "l"], ["Avg PAX", r => (r.sum / r.n).toFixed(1)], ["Posts", r => r.n]], [...m.values()].sort((a, b) => b.sum / b.n - a.sum / a.n)))
+      + kdSec("Biggest workouts", "The 10 biggest they posted at.", kdTable([["Date", w => dayCell(w.t), "l"], ["AO", w => esc(w.ao), "l"], ["PAX", w => w.n]], list.slice().sort((a, b) => b.n - a.n || b.t - a.t).slice(0, 10))) },
+  qsrc: ({qsr}) => qsr ? kdSec("Every session", "Newest first.", kdTable([["Date", r => dayCell(r.t), "l"], ["AO", r => esc(r.ao || ""), "l"], ["Led", r => r.q ? "Q" : "", "l"]], qsr.slice().reverse(), "No Q-Source in this range.")) : `<p class="empty">Needs the live sheet.</p>`
+};
+function openDetail(k){
+  if (!LASTP || !VD_DETAILS[k]) return;
+  const c = LASTP.cards.find(x => CARD_KEY[x[0]] === k), d = VD_DESC[k], {all, list} = LASTP;
+  let bars = null;
+  if (VD_BAR[k] && all.length){
+    const a = Math.max(scopeRange().a, all[0].t), b = Math.min(scopeRange().b, lastT());
+    if (b >= a) bars = {f: VD_FMT[k] || fmt, name: c[0], rows: kdBuckets(a, b).rows.map(r => { const x = inB(all, r.a, r.b); return {...r, v: VD_BAR[k](x, x, r.a, r.b)} })};
+  }
+  kdOpen({title: `${c[0]} · ${LASTP.p}`, desc: typeof d === "function" ? d() : d, value: c[1], change: esc(c[2] || ""),
+    range: k === "current" ? `All time · as of ${long(lastT())}` : isAll() ? `All time · ${long(WORKOUTS[0].t)} – ${long(lastT())}` : kdRange(CUR),
+    bars, secs: VD_DETAILS[k](LASTP)});
+}
+kdBind($("cards"), openDetail);
 
 function calendar(p, all, qsr){
   let a, b;

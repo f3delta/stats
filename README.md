@@ -45,6 +45,17 @@ Pages that show ▲/▼ changes (Gloom Report, Q-Source Matrix, Site Query) also
 
 The choice is kept in the link and remembered in the browser, e.g. `gloom-report.html#last-month~ly` (last month vs the same dates last year), `#2026-09-01_2026-09-30~2026-08-01_2026-08-31` (September vs August), or `pax-vault.html#pax=Carter&range=this-year`. Older links (`#m202610`, `#p2026`, `&y=2025`) still work.
 
+## Tap a card for details (every page)
+
+Every summary card (and the numbers above the Heatmap) opens a detail panel when tapped: a plain description of what the number means, the number and its comparison, a bigger chart of it across the range, and the tables behind it. Close with ✕, Esc or a tap outside. The calculation stays in the card's ⓘ. For FiA regions the descriptions say "women" where F3 says "men".
+
+- **Gloom Report:** see below.
+- **PAX Vault:** Posts by AO and the PAX just above and below on the leaderboard; every Q; every AO visited; weeks by posts; Post % by month; the longest streaks; the latest posts; workout size by AO; every Q-Source session.
+- **Site Query:** every workout by weekday; every Q and VQ at the AO; top PAX and biggest workouts; how often PAX posted; every FNG and how much they've posted since; workout sizes; every AO's share of the region; every first visit.
+- **Q Wrangler:** workouts by AO and those with no Q; every Q; who posted but didn't Q; every VQ with the posts it took; coverage by AO; who's carrying the load.
+- **Q-Source Matrix:** studies by AO and every study; top PAX; how much Q-Source the region got; every Q and PAX; biggest studies; who to invite; every first-timer.
+- **Heatmap:** workouts and posts by AO; the ideal, under and over workouts by AO and every one of them.
+
 ## Download a picture of any section
 
 Every card panel, the summary cards and the heatmap grid have a small download button (⤓) at the top right. It saves a PNG of the section as it's shown, in the current light or dark theme, at double resolution, with scrolling tables shown in full and a caption naming the page, PAX or AO, and date range. The picture-making library ([html-to-image](https://github.com/bubkoo/html-to-image)) loads from jsDelivr only the first time someone downloads.
@@ -54,7 +65,7 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 `gloom-report.html` (the **Gloom Report** tab, formerly Insights) summarises any date range. Click the date button to pick a preset (This month, Last month, Last 30 days, Last 90 days, This year, Last year, All time) or enter an exact start and end date. It shows:
 
 - Summary cards with % change against the comparison period and a mini trend line: 1st F Days, Total Workouts, Total Posts, Average Posts per Day, Unique Q's, Unique PAX, Regulars (PAX averaging at least one post a week in the range: 4+ in a month, 13+ in a quarter, 52+ in a year, at least 2), FNG, AO Count, Average Posts per PAX, Avg PAX per Workout, Ideal Attendance (share of workouts with 8–15 PAX).
-- **Tap any summary card for details:** a panel with a plain description of what the number means, the number and its comparison, a bigger chart of it across the range, and the breakdown behind it, e.g. Total Posts by AO and the top PAX; Unique Q's with every Q and the VQs; Regulars with the PAX just short; FNG by AO; Ideal Attendance by workout size and AO. Close with ✕, Esc or a tap outside.
+- **Tap any summary card for details** (every page has these, see above): a panel with a plain description of what the number means, the number and its comparison, a bigger chart of it across the range, and the breakdown behind it, e.g. Total Posts by AO and the top PAX; Unique Q's with every Q and the VQs; Regulars with the PAX just short; FNG by AO; Ideal Attendance by workout size and AO. Close with ✕, Esc or a tap outside.
 - An ⓘ on every card and chart: hover or tap it to see which tab and columns it uses and how it's calculated.
 - Posts per week (per month for all time), and a histogram of workout sizes with the 8–15 ideal and the 18 DRTF line marked.
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
@@ -119,7 +130,7 @@ Q-Source data needs the live sheet (the built-in copy has no Q-Source columns).
 - **Who should Q next** (everything on record; top 10, then Show all; names open the PAX Vault; an "active" tag = a post in the last 30 days):
     - **Future VQ's**: more than 10 posts, no Q yet (active first).
     - **Q More!**: 1–9 Qs (fewest Qs first, then most posts).
-    - **New Guys**: fewer than 10 posts, awaiting their VQ.
+    - **New Guys** ("New Women" for FiA): fewer than 10 posts, awaiting their VQ.
     - **Veteran Q's**: 10+ Qs, to help mentor.
     - **Due for a Q**: active PAX with 15+ posts since their last Q.
     - **Never Q'd their home AO**: 10+ posts at their most-visited AO, never led it.

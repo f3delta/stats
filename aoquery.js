@@ -93,7 +93,7 @@ const CARDS = [
   {k:"perDay", label:"Average Posts per Day", f:v => v.toFixed(2), tip:() => `Average PAX per workout day here.\nCalc: Total Posts ÷ Total Workouts.\nData: ${WD()}`},
   {k:"idealPct", label:"Ideal Attendance", f:v => Math.round(v) + "%", pts:true, tip:() => `Share of workouts here with ${IDEAL_LO} to ${IDEAL_HI} PAX, the ideal size. Change is in percentage points.\nData: ${WD()}`},
   {k:"share", label:"Share of Region", f:v => v.toFixed(1) + "%", pts:true, tip:() => `This AO's posts as a share of all posts in the region in the range. Change is in percentage points.\nData: ${WD()}`},
-  {k:"firsts", label:"First Visits", f:v => fmt(v), tip:() => `PAX whose first post at this AO (on record) is in the range, including PAX new to F3 and regulars of other AOs trying this one.\nData: ${WD()}`}
+  {k:"firsts", label:"First Visits", f:v => fmt(v), tip:() => `PAX whose first post at this AO (on record) is in the range, including PAX new to ${CONFIG.org} and regulars of other AOs trying this one.\nData: ${WD()}`}
 ];
 function nice(max){ if (max <= 4) return 4; const s = Math.pow(10, Math.floor(Math.log10(max))); for (const m of [1,2,2.5,5,10]) if (m*s >= max) return m*s; return 10*s }
 const gridLines = max => [max, max/2].map(v => `<div class="gl" style="bottom:${v/max*100}%"><span>${fmt(Math.round(v))}</span></div>`).join("");
@@ -121,7 +121,7 @@ function kpis(){
       if (d == null) change = `<span class="flat">${c.f(pv)} in ${CUR.prior}</span>`;
       else if (Math.abs(d) < 0.05) change = `<span class="flat">no change</span> vs ${CUR.prior}`;
       else change = `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${c.pts ? Math.abs(d) + " pts" : Math.abs(d).toFixed(1) + "%"}</span> vs ${CUR.prior}` }
-    return `<div class="kpi"><span class="lab">${c.label}${infoTip(c.tip() + `\nLine: per ${B.unit} across the range.`, c.label)}</span><b>${c.f(v)}</b><small>${change}</small>${v == null ? "" : spark(per.map(m => m[c.k]))}</div>`;
+    return `<div class="kpi"${kdCard(c.k, c.label, c.f(v))}><span class="lab">${c.label}${infoTip(c.tip() + `\nLine: per ${B.unit} across the range.\nTap the card for details.`, c.label)}</span><b>${c.f(v)}</b><small>${change}</small>${v == null ? "" : spark(per.map(m => m[c.k]))}</div>`;
   }).join("");
 }
 
@@ -221,6 +221,66 @@ const INFO = {
 };
 
 // ---- Render / start --------------------------------------------------------------
+// ---- Card details: tap a card for a bigger chart, a description and the breakdown behind its number
+const DOW_ORDER = [1,2,3,4,5,6,0];
+const dayCell = t => `${DOW[dOf(t).getUTCDay()]} ${long(t)}`;
+function paxHere(ws){ const m = new Map(); ws.forEach(w => w.pax.forEach(p => m.set(p, (m.get(p) || 0) + 1))); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])) }
+function byDow(ws){ const m = {}; ws.forEach(w => { const d = m[w.dow] || (m[w.dow] = {workouts: 0, posts: 0}); d.workouts++; d.posts += w.n }); return m }
+const sizeOf = n => ideal(n) ? "ideal" : n < IDEAL_LO ? "under" : "over";
+const AQ_DESC = {
+  workouts: "Every workout held at this AO in the range: each date with at least one post counts once.",
+  uniqueQ: "How many different men led a workout here. More names means the AO isn't leaning on one or two Qs.",
+  posts: "Total attendance here: every PAX at every workout, added up. A PAX who posts five times counts five times.",
+  unique: "How many different PAX posted here at least once, from the regulars to men who came out a single time.",
+  fng: () => `New guys whose first post was marked FNG at this AO: the people this AO brought into ${CONFIG.org}.`,
+  perDay: "How many PAX were at a typical workout here.",
+  idealPct: () => `How many workouts here landed in the ${IDEAL_LO}–${IDEAL_HI} PAX sweet spot: big enough for energy, small enough that every man is known and has a chance to lead.`,
+  share: "This AO's slice of all the posts in the region. It shows how much of the region's attendance this AO carries.",
+  firsts: () => `PAX who came to this AO for the first time in the range: men new to ${CONFIG.org}, and regulars of other AOs trying this one.`
+};
+const AQ_DETAILS = {
+  workouts: ws => { const d = byDow(ws);
+    return kdSec("By weekday", "", kdTable([["Weekday", k => DOW_FULL[k], "l"], ["Workouts", k => d[k].workouts], ["Avg PAX", k => (d[k].posts / d[k].workouts).toFixed(1)]], DOW_ORDER.filter(k => d[k])))
+      + kdSec("Every workout", "Newest first.", kdTable([["Date", w => dayCell(w.t), "l"], ["Q", w => w.qs.map(esc).join(", ") || "–", "l"], ["PAX", w => w.n]], ws.slice().reverse())) },
+  uniqueQ: ws => { const m = new Map(); ws.forEach(w => w.qs.forEach(q => { const x = m.get(q) || {n: 0, last: 0}; x.n++; x.last = w.t; m.set(q, x) }));
+    const firstQ = new Map(); for (const w of WORKOUTS) for (const q of w.qs) if (!firstQ.has(q)) firstQ.set(q, w);
+    const vqs = [...firstQ].filter(([, w]) => w.ao === AO && w.t >= CUR.a && w.t <= CUR.b);
+    return kdSec("Every Q here", "Workouts led here in the range (co-Qs each count).", kdTable([["PAX", r => nameBtn(r[0]), "l"], ["Qs", r => r[1].n], ["Last Q", r => long(r[1].last), "l"]], [...m].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]))))
+      + kdSec("VQs here", "First Q on record, led at this AO in the range.", kdTable([["PAX", r => nameBtn(r[0]), "l"], ["Date", r => long(r[1].t), "l"]], vqs.reverse(), "No first-time Qs here in this range.")) },
+  posts: ws => { const tot = ws.reduce((s, w) => s + w.n, 0);
+    return kdSec("Top PAX", "Most posts here in the range, and their share of the AO's posts.", kdTable([["PAX", r => nameBtn(r[0]), "l"], ["Posts", r => r[1]], ["Share", r => kdPct(r[1], tot)]], paxHere(ws).slice(0, 25)))
+      + kdSec("Biggest workouts", "The 10 workouts with the most PAX.", kdTable([["Date", w => dayCell(w.t), "l"], ["PAX", w => w.n]], ws.slice().sort((a, b) => b.n - a.n || b.t - a.t).slice(0, 10))) },
+  unique: ws => { const pp = paxHere(ws), bands = [["1 post", 1, 1], ["2–4 posts", 2, 4], ["5–9 posts", 5, 9], ["10+ posts", 10, Infinity]].map(([l, lo, hi]) => ({l, n: pp.filter(r => r[1] >= lo && r[1] <= hi).length}));
+    return kdSec("How often they posted", "", kdTable([["Posts here", r => r.l, "l"], ["PAX", r => r.n], ["Share", r => kdPct(r.n, pp.length)]], bands))
+      + kdSec("Every PAX", "Most posts first.", kdTable([["PAX", r => nameBtn(r[0]), "l"], ["Posts", r => r[1]]], pp)) },
+  fng: ws => { const list = ws.flatMap(w => (w.fng || []).map(p => ({p, t: w.t})));
+    const since = p => WORKOUTS.filter(w => w.pax.includes(p)).length;
+    return kdSec("Every FNG", "Newest first, with how many times they've posted since (anywhere).", kdTable([["PAX", r => nameBtn(r.p), "l"], ["Date", r => long(r.t), "l"], ["Posts since", r => since(r.p)]], list.sort((a, b) => b.t - a.t), "No FNGs marked here in this range.")) },
+  perDay: ws => { const d = byDow(ws);
+    return kdSec("By weekday", "Average PAX on each weekday.", kdTable([["Weekday", k => DOW_FULL[k], "l"], ["Workouts", k => d[k].workouts], ["Avg PAX", k => (d[k].posts / d[k].workouts).toFixed(1)]], DOW_ORDER.filter(k => d[k])))
+      + kdSec("Biggest workouts", "The 10 workouts with the most PAX.", kdTable([["Date", w => dayCell(w.t), "l"], ["PAX", w => w.n]], ws.slice().sort((a, b) => b.n - a.n || b.t - a.t).slice(0, 10))) },
+  idealPct: ws => { const c = {under: 0, ideal: 0, over: 0}; ws.forEach(w => c[sizeOf(w.n)]++);
+    return kdSec("Workout sizes", `The ideal is ${IDEAL_LO}–${IDEAL_HI} PAX.`, kdTable([["Size", r => r[0], "l"], ["Workouts", r => r[1]], ["Share", r => kdPct(r[1], ws.length)]], [[`Under ${IDEAL_LO}`, c.under], [`${IDEAL_LO}–${IDEAL_HI} (ideal)`, c.ideal], [`Over ${IDEAL_HI}`, c.over]]))
+      + kdSec("Outside the ideal", "Newest first.", kdTable([["Date", w => dayCell(w.t), "l"], ["PAX", w => w.n], ["Size", w => sizeOf(w.n) === "under" ? "small" : "big", "l"]], ws.filter(w => !ideal(w.n)).reverse(), "Every workout was in the ideal range.")) },
+  share: () => { const all = inR(WORKOUTS, CUR.a, CUR.b), m = new Map(); all.forEach(w => m.set(w.ao, (m.get(w.ao) || 0) + w.n)); const tot = all.reduce((s, w) => s + w.n, 0);
+    return kdSec("Every AO", "Each AO's posts and share of the region, biggest first. This AO is in bold.", kdTable([["AO", r => r[0] === AO ? `<b>${esc(r[0])}</b>` : aoBtn(r[0]), "l"], ["Posts", r => fmt(r[1])], ["Share", r => (r[1] / tot * 100).toFixed(1) + "%"]], [...m].sort((a, b) => b[1] - a[1]))) },
+  firsts: () => { const firstHere = new Map(), firstAny = new Map();
+    for (const w of WORKOUTS) for (const p of w.pax){ if (!firstAny.has(p)) firstAny.set(p, w.t); if (w.ao === AO && !firstHere.has(p)) firstHere.set(p, w.t) }
+    const rows = [...firstHere].filter(([, t]) => t >= CUR.a && t <= CUR.b).sort((a, b) => b[1] - a[1]);
+    const back = p => aoWorkouts(AO).filter(w => w.pax.includes(p)).length;
+    return kdSec("Every first visit", `Newest first. “New to ${CONFIG.org}” means it was their first post anywhere.`, kdTable([["PAX", r => nameBtn(r[0]), "l"], ["Date", r => long(r[1]), "l"], [`New to ${CONFIG.org}`, r => firstAny.get(r[0]) === r[1] ? "yes" : "", "l"], ["Posts here", r => back(r[0])]], rows, "No first visits in this range.")) }
+};
+function openDetail(k){
+  const c = CARDS.find(x => x.k === k); if (!c || !CUR) return;
+  const v = metrics(CUR.a, CUR.b)[k], p = CUR.pa != null ? metrics(CUR.pa, CUR.pb)[k] : null, B = kdBuckets(CUR.a, CUR.b), d = AQ_DESC[k];
+  kdOpen({title: `${c.label} · ${AO}`, desc: typeof d === "function" ? d() : d, value: v == null ? "–" : c.f(v),
+    range: kdRange(CUR),
+    change: p != null && v != null ? `${c.f(p)} in ${esc(CUR.prior)}` : "",
+    bars: v == null ? null : {f: c.f, name: c.label, rows: B.rows.map(r => ({...r, v: metrics(r.a, r.b)[k]}))},
+    secs: AQ_DETAILS[k](inR(aoWorkouts(AO), CUR.a, CUR.b))});
+}
+kdBind($("kpis"), openDetail);
+
 function render(){
   picker.draw(CUR);
   document.title = pageTitle(`${AO} · Site Query`);
