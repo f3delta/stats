@@ -407,6 +407,7 @@ Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(R
 const dlg = document.createElement("dialog");
 dlg.className = "kd"; dlg.setAttribute("aria-labelledby", "kdTitle");
 dlg.innerHTML = `<div class="kd-in"><div class="kd-head"><div><h2 id="kdTitle"></h2><p class="kd-range" id="kdRange"></p></div><button type="button" class="kd-x" aria-label="Close">✕</button></div>
+  <p class="kd-desc" id="kdDesc"></p>
   <div class="kd-num"><b id="kdVal"></b><small id="kdChange"></small></div>
   <div class="kd-chart"><div class="cols" id="kdCols"></div><div class="xlab" id="kdX"></div></div>
   <div class="kd-secs" id="kdSecs"></div></div>`;
@@ -431,6 +432,22 @@ function aoStats(ws){
 function paxPosts(ws){ const m = new Map(); ws.forEach(w => w.pax.forEach(p => m.set(p, (m.get(p) || 0) + 1))); return m }
 const pctOf = (x, y) => y ? Math.round(x / y * 100) + "%" : "–";
 const dateCellT = t => `${DOW[dOf(t).getUTCDay()]} ${long(t)}`;
+
+// what each card means, in plain words (the ⓘ on the card has the calculation and columns)
+const DESC = {
+  days: () => "Days the region held at least one workout. Fewer than the days in the range means some days had nothing on the schedule.",
+  workouts: () => "Every workout the region held: each AO on each date counts once, whether 3 PAX showed up or 30.",
+  posts: () => "Total attendance: every PAX at every workout, added up. A PAX who posts five times counts five times.",
+  postsPerDay: () => "How many PAX were out on a typical workout day, across all the AOs that met that day.",
+  uniqueQ: () => "How many different men led at least one workout. More Qs means the leadership is shared around rather than carried by a few.",
+  unique: () => "How many different PAX posted at least once, from regulars to men who came out a single time.",
+  regulars: () => `PAX who came out at least once a week on average: ${regularPosts(CUR.a, CUR.b)} or more posts in this range. These are the men the AOs can count on.`,
+  fng: () => "New guys whose first post was marked FNG in this range: the region's growth.",
+  aoCount: () => "How many different AOs (workout sites) held at least one workout. One-off special events aren't counted.",
+  postsPerPax: () => "How often the average PAX came out. Higher means the men who post are coming back more often.",
+  avg: () => "How many PAX were at a typical workout.",
+  idealPct: () => `How many workouts landed in the ${IDEAL_LO}–${IDEAL_HI} PAX sweet spot: big enough for energy, small enough that every man is known and has a chance to lead.`
+};
 
 // what each card's details show
 const DETAILS = {
@@ -497,6 +514,7 @@ function openDetail(k){
   const c = CARDS.find(x => x.k === k); if (!c || !LASTVIEW) return;
   const {ws, prev, B} = LASTVIEW, s = metrics(ws, CUR.a, CUR.b), p = prev && prev.length ? metrics(prev, CUR.pa, CUR.pb) : null, v = s[k];
   $("kdTitle").textContent = c.label;
+  $("kdDesc").textContent = DESC[k] ? DESC[k]() : "";
   $("kdRange").textContent = CUR.label === "Custom" ? `${short(CUR.a)} – ${long(CUR.b)}` : `${CUR.label} · ${short(CUR.a)} – ${long(CUR.b)}`;
   $("kdVal").textContent = c.f(v);
   $("kdChange").innerHTML = p && v != null && p[k] != null ? `${c.f(p[k])} in ${esc(CUR.prior)}` : "";
