@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.52.0";
-const APP_BUILD = 86;
+const APP_VERSION = "1.52.1";
+const APP_BUILD = 87;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -96,6 +96,8 @@ function fitSplashLogo(img, stage){
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const el = document.createElement("div");
     el.className = "splash" + (calm ? " calm" : ""); el.setAttribute("aria-hidden", "true");
+    const accent = {FiA: "#00c4b4", F3: "#e3262d"}[CONFIG.org];   // ring, glow and "Stats": teal for FiA, red for F3 (others keep the theme color)
+    if (accent) el.style.setProperty("--sp-accent", accent);
     el.innerHTML = `<div class="sp-stage"><div class="sp-glow"></div><svg class="sp-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/></svg><div class="sp-plate"></div><img class="sp-logo" alt="" src="${escHTML(CONFIG.logo) || fallbackLogo()}"></div><div class="sp-title">${escHTML(BRAND)}<span>Stats</span></div>`;
     const img = el.querySelector("img"), stage = el.querySelector(".sp-stage");
     img.onerror = () => { img.onerror = null; img.src = fallbackLogo() };

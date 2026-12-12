@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.52.1 (build 87) - 2026-12-12
+
+- Launch animation: the ring, glow and "Stats" under the name are vibrant teal for FiA regions and red for F3 regions, instead of the theme's gold. Only the intro animation changes; the rest of the site keeps its theme colors.
+
 ## v1.52.0 (build 86) - 2026-12-11
 
 - Every page's summary cards now open a detail panel when tapped, like the Gloom Report's: a plain description, the number and its comparison, a bigger chart across the range, and the tables behind it.
