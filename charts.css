@@ -145,3 +145,5 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 .stat[data-k]{cursor:pointer;border-radius:6px;padding:2px 6px;margin:-2px -6px;transition:background .12s}
 .stat[data-k]:hover{background:color-mix(in srgb,var(--h4) 12%,transparent)}
 .stat[data-k]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ms-h{font-family:var(--display);font-size:20px;margin:0 0 2px}
+.ms-n{font-family:var(--display);font-size:17px;color:var(--h4);margin-left:4px}

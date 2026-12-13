@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.53.0 (build 88) - 2026-12-13
+
+- Gloom Report: new Post milestones card above the FNG's and Kotters row.
+    - Reached: everyone whose 100th, 200th, 300th… post (counting every post on record) fell in the date range, newest first, with the AO and date.
+    - Almost there: active PAX (a post in the last 30 days) within 15 posts of their next 100, closest first, with how many to go and a rough guess in weeks from their last 8 weeks of posting.
+    - Downrange PAX are left out, as in Kotters. Names open the PAX Vault.
+
 ## v1.52.1 (build 87) - 2026-12-12
 
 - Launch animation: the ring, glow and "Stats" under the name are vibrant teal for FiA regions and red for F3 regions, instead of the theme's gold. Only the intro animation changes; the rest of the site keeps its theme colors.
