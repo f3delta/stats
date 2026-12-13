@@ -8,6 +8,7 @@ const DOW_ORDER = [1,2,3,4,5,6,0];
 const DOW_FULL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const HOME_REGION = CONFIG.region;
 const MIA_MIN_POSTS = 10, MIA_FROM_DAYS = 21, MIA_TO_DAYS = 182;
+const MS_EVERY = 100, MS_NEAR = 15, MS_ACTIVE_DAYS = 30;   // post milestones every 100; "almost there" = within 15 and posted in the last 30 days
 
 let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), FIRST = new Map();
 let FIRSTQ = new Map(), LASTVIEW = null;   // first Q on record per PAX (VQs); what the cards last showed (detail view)
@@ -82,6 +83,7 @@ function render(){
   aoTable(ws, prev);
   boards(ws);
   newPax();
+  milestones();
   mia();
   towerBoard();
 }
@@ -343,6 +345,31 @@ function byRegion(ws){
   hbars(el, rows, r => r.posts, r => `<b>${fmt(r.posts)}</b> · ${r.pax.size} PAX`);
 }
 
+// Post milestones: who reached a multiple of 100 posts in the range, and active PAX closing in on the next one
+function milestones(){
+  const end = WORKOUTS[WORKOUTS.length-1].t, m = new Map(), hit = [];
+  for (const w of WORKOUTS) for (const p of w.pax){
+    if (!m.has(p)) m.set(p, {posts: 0, last: 0, recent: 0});
+    const r = m.get(p); r.posts++; r.last = w.t;
+    if (end - w.t < 56) r.recent++;
+    if (r.posts % MS_EVERY === 0 && w.t >= CUR.a && w.t <= CUR.b && !isDownrangeName(p)) hit.push({p, n: r.posts, t: w.t, ao: w.ao});
+  }
+  const link = p => `<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax: p, range: "all"})}">${esc(p)}</a>`;
+  hit.sort((a, b) => b.t - a.t || b.n - a.n || a.p.localeCompare(b.p));
+  $("msSub").textContent = `${hit.length} milestone${hit.length === 1 ? "" : "s"} of ${MS_EVERY}, ${MS_EVERY * 2}, ${MS_EVERY * 3}… posts reached in the range, newest first. Counts every post on record.`;
+  $("msHit").innerHTML = hit.length ? hit.map(r => `<li><span>${link(r.p)} <b class="ms-n">${fmt(r.n)}</b></span><span>${esc(r.ao)} · ${short(r.t)}</span></li>`).join("")
+    : `<li><span class="empty">No one hit a ${MS_EVERY}-post milestone in this range.</span></li>`;
+  $("msHit").style.cssText = hit.length > 10 ? "max-height:400px;overflow:auto" : "";
+  const near = [...m].filter(([p, r]) => !isDownrangeName(p) && end - r.last < MS_ACTIVE_DAYS && r.posts >= MS_EVERY - MS_NEAR && MS_EVERY - r.posts % MS_EVERY <= MS_NEAR)
+    .map(([p, r]) => ({p, posts: r.posts, next: (Math.floor(r.posts / MS_EVERY) + 1) * MS_EVERY, perWk: r.recent / 8}))
+    .sort((a, b) => (a.next - a.posts) - (b.next - b.posts) || b.next - a.next || a.p.localeCompare(b.p));
+  $("msNearSub").textContent = `Active PAX (a post in the last ${MS_ACTIVE_DAYS} days) within ${MS_NEAR} posts of their next milestone, as of ${long(end)}. Closest first, with a guess at when.`;
+  $("msNear").innerHTML = near.length ? near.map(r => { const togo = r.next - r.posts, wks = r.perWk ? Math.ceil(togo / r.perWk) : null;
+      return `<li><span>${link(r.p)} <small style="color:var(--muted)">· ${fmt(r.posts)} → ${fmt(r.next)}</small></span><span>${togo} to go${wks != null ? ` · ~${wks} wk${wks === 1 ? "" : "s"}` : ""}</span></li>` }).join("")
+    : `<li><span class="empty">Nobody is within ${MS_NEAR} posts right now.</span></li>`;
+  $("msNear").style.cssText = near.length > 10 ? "max-height:400px;overflow:auto" : "";
+}
+
 function mia(){
   const end = WORKOUTS[WORKOUTS.length-1].t, m = new Map();
   WORKOUTS.forEach(w => w.pax.forEach(p => {
@@ -372,6 +399,7 @@ const PANEL_INFO = {
   bStreak: () => (STREAK_UNIT === "days" ? `Longest run of consecutive region workout days with a post, within the range. Days with no workout anywhere in the region don't break it (as Daily Streak on the PAX Vault).` : `Most consecutive Monday–Sunday weeks with at least one post, within the range.`) + ` Switch with Days / Weeks.\nData: ${colsUsed("master",["date","pax","post"])}`,
   tower: () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Same numbers as the PAX Vault's Tower Challenge table; downrange PAX and 2.0s are left out. Goals are set in site-config.js.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   newpax: () => `PAX marked as an FNG on a post in the range (${CONFIG.cols.master.fng} = 1), newest first, with the AO and date.\nData: ${colsUsed("master",["date","ao","pax","post","fng"])}`,
+  milestones: () => `Reached: the post that took a PAX to ${MS_EVERY}, ${MS_EVERY*2}, ${MS_EVERY*3}… posts (all posts on record count), when that post is in the range.\nAlmost there: PAX who posted in the last ${MS_ACTIVE_DAYS} days and are ${MS_NEAR} or fewer posts from their next one. Not affected by the date range. The weeks guess uses their posts over the last 8 weeks.\nDownrange PAX are left out.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
   mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Downrange PAX (a region in parentheses, e.g. Raid (Delta)) are left out. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`
 };
 function drawPanelInfo(){
