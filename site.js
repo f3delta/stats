@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.54.0";
-const APP_BUILD = 90;
+const APP_VERSION = "1.54.1";
+const APP_BUILD = 91;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -265,10 +265,13 @@ function fitSplashLogo(img, stage){
     const subject = subjEl ? subjEl.firstChild.textContent : "", label = txt(".pick-label").trim(), span = txt(".pick-btn .range").trim();
     const [dates, vs] = span.split(" · ").map(x => x.trim());        // "Oct 1 – Oct 31, 2026" · "vs the month before"
     cap.textContent = [BRAND, document.body.dataset.title, subject.trim(), label && (dates ? `${label} (${dates})` : label), vs].filter(Boolean).join(" · ");
-    const old = el.getAttribute("style") || "";
+    const old = el.getAttribute("style") || "", freed = [];
     try {
       const [h2i, fontEmbedCSS] = await Promise.all([loadLib(), fonts()]);
       el.classList.add("snapping"); el.appendChild(cap);
+      // any box with a height limit (e.g. a long table or list that scrolls) shows in full, so the footer lands at the bottom
+      for (const n of el.querySelectorAll("*")){ const cs = getComputedStyle(n);
+        if (cs.maxHeight !== "none" && n.scrollHeight > n.clientHeight + 1){ freed.push([n, n.getAttribute("style")]); n.style.maxHeight = "none"; n.style.overflow = "visible" } }
       // let scrolling tables and lists show in full
       const inner = [...el.querySelectorAll(".tbl-wrap, .cal-wrap, .list, .grid-wrap")];
       const wide = Math.max(el.scrollWidth, ...inner.map(i => i.scrollWidth + el.clientWidth - i.clientWidth));
@@ -284,6 +287,7 @@ function fitSplashLogo(img, stage){
     } catch(e) {
       alert("Sorry, the picture couldn't be made: " + e.message);
     } finally {
+      for (const [n, st] of freed) st == null ? n.removeAttribute("style") : n.setAttribute("style", st);
       cap.remove(); el.classList.remove("snapping"); el.setAttribute("style", old); if (!old) el.removeAttribute("style");
       btn.disabled = false; btn.classList.remove("busy");
     }

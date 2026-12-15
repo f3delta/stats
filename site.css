@@ -166,7 +166,7 @@ footer.foot .notes.version{text-align:center}
 .kpis.has-snap>.snap,.heat-sec.has-snap>.snap{top:-21px;right:0;width:28px;height:20px;border-radius:5px}
 .kpis.has-snap>.snap svg,.heat-sec.has-snap>.snap svg{width:13px;height:13px}
 .snap-cap{grid-column:1 / -1;font:500 11px var(--mono);color:var(--muted);padding-top:6px;border-top:1px solid var(--line)}
-.snapping .tbl-wrap,.snapping .cal-wrap,.snapping .grid-wrap{overflow:visible!important}
+.snapping .tbl-wrap,.snapping .cal-wrap,.snapping .grid-wrap{overflow:visible!important;max-height:none!important}
 .snapping .list{max-height:none!important;overflow:visible!important}
 .heat-sec.snapping{background:var(--bg)}
 .heat-sec .snap-cap{margin-top:8px}
