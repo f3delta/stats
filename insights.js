@@ -8,6 +8,7 @@ const DOW_ORDER = [1,2,3,4,5,6,0];
 const DOW_FULL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const HOME_REGION = CONFIG.region;
 const MIA_MIN_POSTS = 10, MIA_FROM_DAYS = 21, MIA_TO_DAYS = 182;
+const QK_FROM = 30, QK_TO = 364;   // Q Kotters: last Q 30 to 364 days ago, as on the PAX Vault
 const MS_EVERY = 100, MS_NEAR = 15, MS_ACTIVE_DAYS = 30;   // post milestones every 100; "almost there" = within 15 and posted in the last 30 days
 
 let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), FIRST = new Map();
@@ -85,6 +86,7 @@ function render(){
   newPax();
   milestones();
   mia();
+  qKotters();
   towerBoard();
 }
 
@@ -386,6 +388,25 @@ function mia(){
   $("mia").style.cssText = list.length > 12 ? "max-height:440px;overflow:auto" : "";
 }
 
+// Q Kotters: PAX who have Q'd, but not for 30 to 364 days (to today). Same list as the PAX Vault's Q Kotter tab (downrange and 2.0s left out)
+function qKotters(){
+  const n = new Date(), today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / DAY, m = new Map();
+  for (const w of WORKOUTS) for (const p of w.pax){
+    if (!m.has(p)) m.set(p, {posts: 0, q: 0, last: 0, lastQ: null});
+    const r = m.get(p); r.posts++; r.last = w.t; if (w.qs.includes(p)){ r.q++; r.lastQ = w.t }
+  }
+  const rows = [...m].filter(([p, r]) => r.lastQ != null && !isDownrangeName(p) && !/\(\s*2\.0\s*\)/.test(p))
+    .map(([p, r]) => ({p, ...r, days: today - r.lastQ})).filter(r => r.days >= QK_FROM && r.days <= QK_TO)
+    .sort((a, b) => b.days - a.days || a.p.localeCompare(b.p));
+  const d = t => { const x = dOf(t); return `${x.getUTCMonth() + 1}/${x.getUTCDate()}/${String(x.getUTCFullYear()).slice(2)}` };
+  const link = p => `<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax: p, range: "all", board: "qkotter"})}">${esc(p)}</a>`;
+  $("qkSub").textContent = `${rows.length} PAX who have Q'd, but not for ${QK_FROM} to ${QK_TO} days (as of today, ${long(today)}). Longest since their last Q first; “active” means they posted in the last ${QK_FROM} days, so they’re still around to ask. Not affected by the date range.`;
+  $("qk").innerHTML = rows.length ? `<thead><tr><th class="l">PAX</th><th>Posts</th><th>Qs</th><th>Last Q</th><th>Last post</th><th>Days since Q</th></tr></thead><tbody>${
+    rows.map(r => `<tr><td class="name">${link(r.p)}${today - r.last < QK_FROM ? ` <span class="tag" title="Posted in the last ${QK_FROM} days">active</span>` : ""}</td><td>${fmt(r.posts)}</td><td>${r.q}</td><td>${d(r.lastQ)}</td><td>${d(r.last)}</td><td>${r.days}</td></tr>`).join("")}</tbody>`
+    : `<tbody><tr><td class="empty">Everyone who has Q'd has led in the last ${QK_FROM} days.</td></tr></tbody>`;
+  $("qkWrap").style.cssText = rows.length > 12 ? "max-height:480px;overflow:auto" : "";
+}
+
 // ---- ⓘ explanations on each chart and table ---------------------------------
 const PANEL_INFO = {
   trend: () => `Calc: PAX posts added up for each day, week or month (by range length).\nHover a bar for workouts and unique PAX.\nData: ${W_COLS()}`,
@@ -400,6 +421,7 @@ const PANEL_INFO = {
   tower: () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Same numbers as the PAX Vault's Tower Challenge table; downrange PAX and 2.0s are left out. Goals are set in site-config.js.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   newpax: () => `PAX marked as an FNG on a post in the range (${CONFIG.cols.master.fng} = 1), newest first, with the AO and date.\nData: ${colsUsed("master",["date","ao","pax","post","fng"])}`,
   milestones: () => `Reached: the post that took a PAX to ${MS_EVERY}, ${MS_EVERY*2}, ${MS_EVERY*3}… posts (all posts on record count), when that post is in the range.\nAlmost there: PAX who posted in the last ${MS_ACTIVE_DAYS} days and are ${MS_NEAR} or fewer posts from their next one. Not affected by the date range. The weeks guess uses their posts over the last 8 weeks.\nDownrange PAX are left out.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
+  qkotter: () => `PAX with at least one Q whose last Q was ${QK_FROM} to ${QK_TO} days ago, counted to today, with all-time posts and Qs and their last post. The same list as the PAX Vault's Q Kotter leaderboard; downrange PAX and 2.0s are left out. Not affected by the date range. Tap a name to open them in the PAX Vault.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
   mia: () => `PAX with ${MIA_MIN_POSTS}+ posts in all the data whose last post was 3 to 26 weeks before the latest workout. Downrange PAX (a region in parentheses, e.g. Raid (Delta)) are left out. Not affected by the date range.\nData: ${colsUsed("master",["date","ao","pax","post"])}`
 };
 function drawPanelInfo(){
