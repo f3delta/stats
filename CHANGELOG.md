@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.54.0 (build 90) - 2026-12-15
+
+- Gloom Report: new Q Kotters table at the bottom. It shows PAX who have Q'd but not for 30 to 364 days (counted to today), longest since their last Q first, with posts, Qs, last Q, last post and days since their last Q.
+    - It's the same list as the PAX Vault's Q Kotter leaderboard, with downrange PAX and 2.0s left out, and it isn't affected by the date range.
+    - An "active" tag marks those who posted in the last 30 days: still around, so they're easy to ask to Q. Names open the PAX Vault.
+
 ## v1.53.1 (build 89) - 2026-12-15
 
 - Downloaded pictures: a tab bar (e.g. the PAX Vault Leaderboards) shows only the chosen tab, e.g. "Q Kotter". Phones can draw the picture's text a little wider than the page, which wrapped the tabs onto a second line and cut off "AOs".
