@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.53.1 (build 89) - 2026-12-15
+
+- Downloaded pictures: a tab bar (e.g. the PAX Vault Leaderboards) shows only the chosen tab, e.g. "Q Kotter". Phones can draw the picture's text a little wider than the page, which wrapped the tabs onto a second line and cut off "AOs".
+
 ## v1.53.0 (build 88) - 2026-12-13
 
 - Gloom Report: new Post milestones card above the FNG's and Kotters row.
