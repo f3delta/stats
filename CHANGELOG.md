@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.54.1 (build 91) - 2026-12-15
+
+- Downloaded pictures: long tables and lists that scroll on the page (e.g. Q Kotters, Kotters, FNG's, Post milestones, Site Query Kotters, Q-Source milestones, the PAX Vault Q history) now show in full, so the footer line lands at the bottom instead of partway down. Any box with a height limit is opened up while the picture is taken, then put back.
+
 ## v1.54.0 (build 90) - 2026-12-15
 
 - Gloom Report: new Q Kotters table at the bottom. It shows PAX who have Q'd but not for 30 to 364 days (counted to today), longest since their last Q first, with posts, Qs, last Q, last post and days since their last Q.
