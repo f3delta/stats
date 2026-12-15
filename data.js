@@ -24,7 +24,7 @@ function parseCSV(text){
 }
 function parseDate(s){
   s=(s||"").trim();let m;
-  if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return{y:+m[3],m:+m[1],d:+m[2]};
+  if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?!\d)/))return{y:m[3].length===2?2000+ +m[3]:+m[3],m:+m[1],d:+m[2]};   // 7/22/2023 or 7/22/23
   if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return{y:+m[1],m:+m[2],d:+m[3]};
   if(/^\d{5}(\.0)?$/.test(s)){const dt=new Date((+s-25569)*864e5);return{y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()}} // sheet serial date
   return null;
@@ -88,7 +88,7 @@ function sitesFromRows(rows){
   const v=(r,f)=>I[f]>=0?(r[I[f]]||"").trim():"";
   const map=new Map();
   for(const r of rows.slice(1)){const ao=v(r,"ao");if(!ao)continue;
-    map.set(ao,{day:v(r,"day"),city:v(r,"city"),qsource:yes(v(r,"qsource")),qsourceOnly:yes(v(r,"qsourceOnly")),retired:yes(v(r,"retired")),challenge:yes(v(r,"challenge"))})}
+    map.set(ao,{day:v(r,"day"),city:v(r,"city"),qsource:yes(v(r,"qsource")),qsourceOnly:yes(v(r,"qsourceOnly")),retired:yes(v(r,"retired"))||!!parseDate(v(r,"retired")),challenge:yes(v(r,"challenge"))})}
   if(map.size)cachePut("sites",[...map]);
   return map;
 }

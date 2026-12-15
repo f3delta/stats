@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.54.2 (build 92) - 2026-12-15
+
+- Dates with 2-digit years (e.g. 7/22/23) are now read, in workout dates and Roster Date Joined. Sheets formatted that way showed "Couldn't read the sheet: no workouts found" because every row was skipped. Found on F3 Plumas Lake.
+- Sites › Retired: a date in that column (when the AO retired) now counts as retired, as well as Yes / TRUE / 1.
+
 ## v1.54.1 (build 91) - 2026-12-15
 
 - Downloaded pictures: long tables and lists that scroll on the page (e.g. Q Kotters, Kotters, FNG's, Post milestones, Site Query Kotters, Q-Source milestones, the PAX Vault Q history) now show in full, so the footer line lands at the bottom instead of partway down. Any box with a height limit is opened up while the picture is taken, then put back.

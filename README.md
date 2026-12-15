@@ -176,6 +176,7 @@ Counting rules:
 
 - Only rows with a `1` in the **Post** column count. Q-Source rows (McKinley's QSource column, and the Q-Source AO) are excluded, as are AOs marked **Q Source Only** on the Sites tab.
 - A PAX listed twice at the same workout counts once.
+- Dates can be written 7/22/2026, 7/22/26 or 2026-07-22. An AO is retired on the Sites tab when its Retired column says Yes / TRUE / 1 or holds a date.
 - "Site Closed (Archived)" placeholder rows are ignored.
 - AOs with a year or CSAUP in the name (e.g. `2026 QvQ Inter-Regional Championship`) are grouped as events.
 
