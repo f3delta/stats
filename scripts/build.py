@@ -184,6 +184,7 @@ def make_icons(data):
 PAGES = {   # file -> (page name, description); the old addresses redirect, so they preview as their new page
   "gloom-report.html": ("Gloom Report", "Region totals, trends, workout sizes, leaderboards and FNGs for {b}."),
   "pax-vault.html":    ("PAX Vault", "Every {b} PAX's record: posts, Qs, streaks, milestones and where they rank."),
+  "challenge.html":    ("Challenge", "The {b} challenge: the goals, the time left, each PAX's progress and the standings."),
   "site-query.html":   ("Site Query", "Everything about one {b} AO: attendance, Qs, FNGs and regulars."),
   "q-wrangler.html":   ("Q Wrangler", "Who should Q next at {b}: future VQs, PAX due for a Q, veteran Qs to help, and AOs leaning on one Q."),
   "heatmap.html":      ("Attendance Heatmap", "Every {b} workout by AO and week, with the PAX count."),

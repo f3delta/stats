@@ -304,11 +304,11 @@ function towerBoard(){
     .sort((a,b) => b.pct - a.pct || b.posts - a.posts || a.name.localeCompare(b.name));
   const done = rows.filter(r => r.pct >= 100).length, missing = [SHOW_QSOURCE && !QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
   $("twTitle").textContent = `${challengeName()} ${G.year}`;
-  $("twSub").textContent = `${towerRuleText(SITES)}. Most complete first; tap a name for their full progress in the PAX Vault. Not affected by the date range.` + (missing.length ? ` Not available yet: ${missing.join("; ")}.` : "");
+  $("twSub").textContent = `${towerRuleText(SITES)}. Most complete first; tap a name for their full progress on the Challenge page. Not affected by the date range.` + (missing.length ? ` Not available yet: ${missing.join("; ")}.` : "");
   const avg = rows.length ? rows.reduce((s,r) => s + r.pct, 0)/rows.length : 0;
   $("twSum").innerHTML = rows.length ? [`<span><b>${fmt(rows.length)}</b> PAX in the running</span>`, `<span><b>${done}</b> complete</span>`, `<span><b>${rows.filter(r => r.pct >= 75).length}</b> at 75%+</span>`, `<span>average <b>${Math.floor(avg)}%</b></span>`].join("") : "";
   const shown = twAll ? rows : rows.slice(0, TW_ROWS);
-  const link = n => `<a class="namebtn" href="pax-vault.html#${new URLSearchParams({pax:n, range:"p" + G.year})}">${esc(n)}</a>`;
+  const link = n => `<a class="namebtn" href="challenge.html#${new URLSearchParams({pax:n})}">${esc(n)}</a>`;
   const SHORT = {"Posts":"Posts", "Qs":"Qs", "Q Source":"Q Source", "Q Source Qs":"QS Qs", "1st F events":"1st F"};
   $("twList").innerHTML = shown.map((r,i) => `<li class="tw${r.pct >= 100 ? " done" : ""}"><span class="rank">${i+1}.</span><span class="who">${link(r.name)}</span>
       <span class="pct" data-tip="${esc(r.name)}\n${r.parts.map(x => `${x.label}: ${fmt(x.value)} of ${fmt(x.goal)}`).join("\n")}">${`<span class="pbar"><i style="width:${Math.min(100, r.pct)}%"></i></span>`}<b>${Math.floor(r.pct)}%</b></span>

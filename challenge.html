@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="stats-build" content="97">
+<script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stats">
+<meta name="application-name" content="Stats">
+<title>Challenge</title>
+<meta name="color-scheme" content="light dark">
+<script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="palette.js?v=97"></script>
+<script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css?v=97">
+<link rel="stylesheet" href="palettes.css?v=97">
+<link rel="stylesheet" href="charts.css?v=97">
+<style>
+/* Challenge: one PAX's progress on the current challenge, plus the standings */
+.finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.finder input{font:600 16px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:min(340px,100%)}
+.finder input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.find-err{font-size:13px;color:var(--bad);min-height:1em;margin:-12px 0 0}
+.ok{color:var(--good)}
+.behind{color:var(--bad)}
+.clock{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.clock b{font-family:var(--display);font-size:40px;line-height:1}
+.clock span{color:var(--muted);font-size:14px}
+.clock .pbar{flex-basis:100%;height:10px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.goal{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.goal b{font:700 28px var(--display);line-height:1}
+.goal span{font-size:13px;color:var(--muted)}
+.ch-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.ch-sum b{color:var(--ink);font-weight:600}
+.who{display:grid;gap:4px}
+.who h2{font-size:38px!important}
+.who .meta{display:flex;flex-wrap:wrap;gap:6px 0;font-size:14px;color:var(--muted)}
+.who .meta span:not(:last-child)::after{content:" · ";white-space:pre;color:var(--muted);font-weight:400}
+.who .meta b{color:var(--ink);font-weight:600}
+.tpct{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.tpct b{font-family:var(--display);font-size:52px;line-height:1;display:inline-flex;align-items:center;gap:4px}
+.tpct b .info{font-family:var(--body)}
+.tpct .pbar{flex:1;min-width:160px;height:16px;border-radius:8px}
+.tpct .done{font:600 13px var(--body);color:var(--good)}
+.gks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gk b small{font:500 16px var(--mono);color:var(--muted)}
+.gk .pbar{width:100%;height:8px}
+.gk.ok .pbar i{background:var(--good)}
+.gk.ok{border-color:var(--good)}
+.kpi[data-k],.st[data-k]{cursor:pointer;transition:box-shadow .12s}
+.kpi[data-k]:hover,.st[data-k]:hover{box-shadow:0 2px 10px color-mix(in srgb,var(--h4) 25%,transparent)}
+.kpi[data-k]:focus-visible,.st[data-k]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.st{display:grid;gap:3px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);background:var(--bg);min-width:0}
+.st.some,.st.ok{border-style:solid}
+.st.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--bg))}
+.st .ao{font-weight:600;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.st .wd{font-size:12px;color:var(--muted)}
+.st .n{font:500 12px var(--mono);color:var(--muted)}
+.st .n b{font:700 24px var(--display);color:var(--ink);margin-right:4px}
+.st .pbar{width:100%;height:6px}
+.st.ok .pbar i{background:var(--good)}
+.sites{display:flex;flex-wrap:wrap;gap:6px}
+.site{font-size:13px;white-space:nowrap;display:inline-block;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.site.ok{border-color:var(--good);color:var(--ink);background:color-mix(in srgb,var(--good) 12%,transparent)}
+#meMonths .bar i{background:var(--h3)}
+#meMonths .bar.hit i{background:var(--good)}
+#meMonths .pace{position:absolute;left:34px;right:0;border-top:2px dashed var(--ideal);pointer-events:none;z-index:2}
+#meMonths .pace span{position:absolute;right:0;top:-16px;font:500 10px var(--mono);color:var(--ideal-ink,var(--muted))}
+#stand td.name,#stand th:nth-child(2){min-width:140px;text-align:left}
+#stand .rk{width:2.8em;text-align:right;font:500 12px var(--mono);color:var(--muted);padding-right:4px}
+#stand tr.me td{background:color-mix(in srgb,var(--h4) 18%,transparent);font-weight:600}
+#stand tr.me td:first-child{box-shadow:inset 3px 0 0 var(--h4);color:var(--ink)}
+#stand tr[data-done] .pbar i{background:var(--good)}
+#stand tr.gap td{text-align:center;color:var(--muted);padding:4px}
+.pcell{display:inline-flex;align-items:center;gap:8px}
+.pcell .pbar{width:70px}
+.hint{color:var(--muted);font-size:15px;margin:0}
+@media (max-width:600px){.who h2{font-size:30px!important}.tpct b{font-size:42px}}
+</style>
+</head>
+<body data-page="challenge" data-title="Challenge">
+<div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Pages"></nav>
+  <header>
+    <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
+    <div class="eyebrow"><span data-brand></span></div>
+    <h1>Challenge</h1>
+    <p class="lede">The region's current challenge: its goals, the time left, and one PAX's progress on every goal, with each qualifying post, site visit, Q and event. The challenge sets the dates, so there's no date range. Find a PAX, or tap a name in the standings.</p>
+  </header>
+
+  <section class="panel" id="noChallenge" hidden>
+    <h2>No challenge right now</h2>
+    <p class="sub" style="margin:0">There isn't a challenge set up for this region. An admin can add one with the CHALLENGE repository variable (see the README).</p>
+  </section>
+
+  <div class="finder needs-data">
+    <input type="search" id="find" list="paxList" placeholder="Find a PAX" aria-label="Find a PAX" autocomplete="off">
+    <datalist id="paxList"></datalist>
+  </div>
+  <p class="find-err needs-data" id="findErr" aria-live="polite"></p>
+  <span class="source" id="source" style="margin-top:-12px">Loading…</span>
+
+  <section class="panel needs-data">
+    <h2><span id="chTitle">Challenge</span><span data-info="challenge" data-what="The challenge"></span></h2>
+    <p class="sub" id="chSub"></p>
+    <div class="clock" id="chClock"></div>
+    <div class="goals" id="chGoals"></div>
+    <div class="ch-sum" id="chSum"></div>
+  </section>
+
+  <p class="hint needs-data" id="pickHint">Find a PAX above to see their progress.</p>
+
+  <div id="me" hidden style="scroll-margin-top:12px"><div style="display:grid;gap:22px">
+    <section class="panel who">
+      <h2 id="meName"></h2>
+      <div class="meta" id="meMeta"></div>
+      <div class="tpct" id="mePct"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Goals<span data-info="goals" data-what="Goals"></span></h2>
+      <p class="sub">Tap a goal for every post, Q or event that counts.</p>
+      <div class="gks" id="meGoals"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Challenge sites<span data-info="sites" data-what="Challenge sites"></span></h2>
+      <p class="sub" id="meSitesSub"></p>
+      <div class="stg" id="meSites"></div>
+    </section>
+
+    <div class="two">
+      <section class="panel">
+        <h2>Posts by month<span data-info="months" data-what="Posts by month"></span></h2>
+        <p class="sub" id="meMonthsSub"></p>
+        <div><div class="cols" id="meMonths"></div><div class="xlab" id="meMonthsX"></div></div>
+      </section>
+      <section class="panel">
+        <h2>1st F events<span data-info="events" data-what="1st F events"></span></h2>
+        <p class="sub" id="meEvSub"></p>
+        <div class="sites" id="meEvents"></div>
+      </section>
+    </div>
+  </div></div>
+
+  <section class="panel needs-data">
+    <h2>Standings<span data-info="stand" data-what="Standings"></span></h2>
+    <p class="sub" id="standSub"></p>
+    <div class="tbl-wrap"><table class="t" id="stand"></table></div>
+    <button class="more" id="standMore" type="button"></button>
+  </section>
+
+  <p class="notes needs-data">Counts follow the same rules as the heatmap: only rows marked as a post count, Q-Source rows are left out of posts, and a PAX listed twice at the same workout counts once. AOs marked Q-Source-only on the Sites tab are left out. Q-Source posts and Qs count once per day. Retired PAX are hidden.</p>
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<script src="site-config.js?v=97"></script>
+<script src="config.js?v=97"></script>
+<script src="data.js?v=97"></script>
+<script src="site.js?v=97"></script>
+<script src="tower.js?v=97"></script>
+<script src="challenge.js?v=97"></script>
+</body>
+</html>
