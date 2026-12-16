@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.56.1 (build 96) - 2026-12-16
+
+- PAX Vault › Tower Challenge: each site chip (e.g. "The Ruff 3") stays on one line, so the count no longer drops under the name in downloaded pictures. The goal bars (Posts, All sites 3x, Qs…) now all end at the same point.
+- Downloaded pictures in general keep chips, tags and counts on one line with their label.
+
 ## v1.56.0 (build 95) - 2026-12-16
 
 - PAX Vault: tap any AO tile for the exact dates.
