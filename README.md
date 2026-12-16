@@ -2,7 +2,7 @@
 
 A one-page site that shows every F3 SacTown workout for a chosen month as a heatmap: one row per AO, one column per week, each cell shaded by how many PAX posted. **8–15 PAX is the ideal range** and is ringed in gold; fewer PAX is lighter, more PAX is darker.
 
-**Live site:** https://stats.f3sactown.com/ — pages, left to right: [Gloom Report](https://stats.f3sactown.com/gloom-report.html), [PAX Vault](https://stats.f3sactown.com/pax-vault.html), [Site Query](https://stats.f3sactown.com/site-query.html), [Heatmap](https://stats.f3sactown.com/heatmap.html), [Q-Source](https://stats.f3sactown.com/q-source.html), [Settings](https://stats.f3sactown.com/settings.html).
+**Live site:** https://stats.f3sactown.com/ — pages, left to right: [Gloom Report](https://stats.f3sactown.com/gloom-report.html), [PAX Vault](https://stats.f3sactown.com/pax-vault.html), [Challenge](https://stats.f3sactown.com/challenge.html) (when a challenge is set up), [Site Query](https://stats.f3sactown.com/site-query.html), [Heatmap](https://stats.f3sactown.com/heatmap.html), [Q-Source](https://stats.f3sactown.com/q-source.html), [Settings](https://stats.f3sactown.com/settings.html).
 
 Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of the page.
 
@@ -97,7 +97,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 - Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), longest and current streak in days (consecutive region workout days with a post) or weeks, switched with a Days / Weeks toggle shared with the Gloom Report, last post, average workout size, and Q Source (sessions attended and led, from the QSource and Q QSource columns; separate from workouts).
 - Attendance calendar (one square per day; darker with a number when they posted at 2+ workouts that day, Q days ringed in gold, a green dot on Q-Source days), posts per month, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
-- **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits.
+- **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits. Tap the panel (or Full details →) to open it on the Challenge page.
 - **Where they've posted:** a tile for every AO the PAX posted at in the period, shaded by visits (darkest = most), with visits, share of their posts, Qs there and the latest visit; active AOs they haven't been to show dashed with 0, and a bar counts active AOs visited. Tap a tile for every visit there, with dates, PAX count and who Q'd.
 - **Where they've Q'd:** every active AO (Sites tab, not retired or Q-Source only), filled in where the PAX has Q'd with the count and last Q date, outlined where they haven't yet; all time. Tap a tile for every Q there, with dates and co-Qs.
 - Q Source sessions, special events (AO names with a year or CSAUP), Q history and a full workout log (its count matches the Posts card).
@@ -106,6 +106,18 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 The challenge (name and goals) comes from the optional `CHALLENGE` repository variable; without it these sections are hidden. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
 
 Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `&range=2026-01-01_2026-12-31`, …).
+
+## Challenge
+
+`challenge.html` (the **Challenge** tab, shown only when the `CHALLENGE` variable is set) has every detail of the current challenge. There's no date range: the challenge runs January 1 – December 31 of its year.
+
+- **The challenge:** its goals, the days left (with how much of the year has gone) and the region at a glance: PAX in the running, how many are complete or at 75%+, and the average.
+- **One PAX** (find them by name, tap a name in the standings, or tap the Tower Challenge panel in their PAX Vault): rank, goals met, the challenge % with a bar, and a card per goal with what's left, the pace needed each week and whether they're on pace. Tap a goal for every post, Q, Q-Source session or event that counts.
+- **Challenge sites:** a tile per site (with its day and city) showing visits out of the number needed; tap one for each visit.
+- **Posts by month** against the even pace for the posts goal, and the **1st F events** with the ones they attended ticked.
+- **Standings:** everyone who has posted in the challenge year, most complete first (downrange PAX and 2.0s left out); tap a name to see their progress.
+
+Link straight to a PAX with `challenge.html#pax=Name`. The Gloom Report's Tower Challenge names open here too.
 
 ## Q-Source Matrix
 
@@ -244,7 +256,8 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `heatmap.html` | Heatmap page |
 | `gloom-report.html`, `insights.js` | Gloom Report page (formerly Insights): KPIs, trends, workout-size histogram, AO table, leaderboards, FNG's, regulars gone quiet |
 | `site-query.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
-| `tower.js` | Tower Challenge progress, shared by the Gloom Report and PAX Vault |
+| `tower.js` | Tower Challenge progress, shared by the Gloom Report, PAX Vault and Challenge page |
+| `challenge.html`, `challenge.js` | Challenge page: the current challenge, one PAX's progress and the standings |
 | `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
 | `charts.css` | Shared card, chart and table styles |
 | `q-source.html`, `qsource.js` | Q-Source Matrix page |

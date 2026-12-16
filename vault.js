@@ -531,12 +531,18 @@ const pbar = v => `<span class="pbar"><i style="width:${Math.max(0,Math.min(100,
 function towerPanel(p){
   const t = towerOf(p), sites = challengeSites();
   $("towerTitle").textContent = `${challengeName()} ${G.year}`;
+  $("towerGo").href = "challenge.html#" + new URLSearchParams({pax: p});
   $("towerSub").textContent = `The ${challengeName()} is ${towerRule()}. Progress = everything done so far (each goal capped) ÷ everything required.` + (towerMissing().length ? ` Not available yet: ${towerMissing().join("; ")}.` : "");
   $("towerPct").innerHTML = `<b>${Math.floor(t.pct)}%${infoTip(towerPctTip(t), challengePctLabel())}</b>${pbar(t.pct)}${t.pct >= 100 ? `<span class="done">Complete</span>` : ""}`;
   $("towerParts").innerHTML = t.parts.map(x => `<div class="tp${x.ratio >= 1 ? " ok" : ""}"><span class="lab">${x.label}</span>${pbar(x.ratio*100)}<span class="val"><b>${fmt(x.value)}</b> / ${fmt(x.goal)}</span></div>`).join("");
   $("towerSites").innerHTML = sites.map(a => `<span class="site${t.visits[a] >= G.siteVisits ? " ok" : ""}" data-tip="${esc(a)}\n${t.visits[a]} of ${G.siteVisits} visits in ${G.year}">${esc(a)} <b>${t.visits[a]}</b></span>`).join("");
   $("towerEvents").innerHTML = TOWER ? (t.attended.length ? `Events: ${t.attended.map(esc).join(", ")}` : "No qualifying 1st F events recorded yet.") : "";
 }
+// Tapping the Tower panel opens the Challenge page with this PAX picked
+document.querySelector(".panel.tower").addEventListener("click", e => {
+  if (!WHO || e.target.closest(".info, .snap")) return;
+  location.href = "challenge.html#" + new URLSearchParams({pax: WHO});
+});
 TABLES.tower = {get label(){ return challengeName() }, get cols(){ return [["name","Name"],["pct",challengePctLabel()],["posts","Posts"],["sitesDone",`All Sites ${G.siteVisits}x`],["qs","Qs"],...(SHOW_QSOURCE ? [["qsource","Q Source"],["qsourceQs","Q Source Qs"]] : []),["events","1st F Events"]] },
   sub: () => `The ${challengeName()} is ${towerRule()}. Not affected by the period.` + (towerMissing().length ? ` Not available yet: ${towerMissing().join("; ")}.` : ""),
   info: () => `${challengePctLabel()} = everything done (each goal capped at its target) ÷ everything required, e.g. ${fmt(G.posts)} posts + ${challengeSites().length} sites + ${G.qs} Qs + ${G.qsource} Q Source + ${G.qsourceQs} + ${G.events}. All Sites ${G.siteVisits}x = challenge sites (Challenge = Y on ${CONFIG.tabs.sites}) visited ${G.siteVisits}+ times. Q Source posts/Qs come from the QSource columns; 1st F events from the ${CONFIG.tabs.tower} tab. Goals are set in site-config.js.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
