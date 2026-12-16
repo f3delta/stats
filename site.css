@@ -229,3 +229,5 @@ table.setup-t th,table.setup-t td,table.setup-t td *{white-space:normal!importan
 /* pictures: a tab bar shows only the chosen tab, so it can't wrap and get cut off when the picture's fonts render wider */
 .snapping [role="tablist"] button:not([aria-selected="true"]){display:none!important}
 .snapping [role="tablist"],.snapping [role="tablist"] button,.snapping .seg{flex-wrap:nowrap!important;white-space:nowrap!important}
+/* pictures: a label and its number stay together (the picture's fonts can render a little wider than the page) */
+.snapping .site,.snapping .chip,.snapping .tag,.snapping .g,.snapping .val,.snapping .hb .val{white-space:nowrap!important}
