@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.55.0 (build 94) - 2026-12-16
+
+- PAX Vault: new "Where they've posted" map, below "Where they've Q'd". It has a tile for every AO the PAX posted at in the chosen period, shaded darker the more visits, most-visited first.
+    - Each tile shows the visits, the share of their posts (as a % and a bar), Qs there, the AO's day (or event / retired) and the latest visit.
+    - Active AOs they haven't been to in the period show as dashed tiles with 0, and a summary bar counts active AOs visited (e.g. 17 / 18).
+
 ## v1.54.3 (build 93) - 2026-12-15
 
 - 

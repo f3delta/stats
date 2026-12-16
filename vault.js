@@ -228,6 +228,7 @@ function profile(p){
   calendar(p, all, SHOW_QSOURCE ? qsrAll || [] : []);
   document.querySelector(".cal-key .key-qs").hidden = !SHOW_QSOURCE;
   qmap(p, all);
+  aomap(p, list);
   monthChart(p, list);
   hbars($("aos"), Object.entries(aoCount).sort((a,b) => b[1]-a[1]).slice(0, 10).map(([name,posts]) => ({name, posts, qs:qList.filter(w => w.ao === name).length})),
     r => r.posts, r => `<b>${r.posts}</b>${r.qs ? ` · ${r.qs} Q` : ""}`);
@@ -388,6 +389,25 @@ function events(p, list){
 }
 
 // Where they've Q'd: every active AO (Sites tab: not retired, not Q-Source only; special events left out), Q'd or not, all time
+// Where they've posted: every AO they went to in the period, shaded by visits, plus the active AOs they haven't been to
+function aomap(p, list){
+  const by = new Map();
+  list.forEach(w => { const x = by.get(w.ao) || {n:0, q:0, last:0}; x.n++; if (isQ(w, p)) x.q++; x.last = Math.max(x.last, w.t); by.set(w.ao, x) });
+  const active = [...SITES].filter(([ao,v]) => !v.retired && !v.qsourceOnly && !isEventAO(ao)).map(([ao]) => ao);
+  const max = Math.max(1, ...[...by.values()].map(x => x.n)), total = list.length;
+  const shade = n => "h" + Math.min(6, 1 + Math.floor(n / max * 5.999));   // 6 steps, the most-visited AO darkest
+  const tag = ao => isEventAO(ao) ? "event" : (SITES.get(ao) || {}).retired ? "retired" : (SITES.get(ao) || {}).day || "";
+  const went = [...by].map(([ao, x]) => ({ao, ...x})).sort((a, b) => b.n - a.n || b.last - a.last || a.ao.localeCompare(b.ao));
+  const missed = active.filter(ao => !by.has(ao)).sort((a, b) => a.localeCompare(b));
+  const been = active.filter(ao => by.has(ao)).length;
+  $("amapSub").textContent = total ? `${fmt(total)} post${total === 1 ? "" : "s"} at ${went.length} AO${went.length === 1 ? "" : "s"} in ${scopeLabel()}. The darker the tile, the more visits; the line is the share of their posts.${missed.length ? " Dashed tiles are active AOs they haven't posted at in this period." : ""}` : `No posts in ${scopeLabel()}.`;
+  $("amapSum").innerHTML = active.length && total ? `<b>${been}<span style="font-size:22px;color:var(--muted)"> / ${active.length}</span></b>${pbar(been / active.length * 100)}<span class="sub" style="margin:0">active AOs visited</span>` : "";
+  $("amap").innerHTML = went.map(x => { const pct = x.n / total * 100;
+      return `<div class="at ${shade(x.n)}" data-tip="${esc(x.ao)}\n${x.n} post${x.n === 1 ? "" : "s"} (${Math.round(pct)}% of theirs)${x.q ? ` · ${x.q} Q${x.q === 1 ? "" : "s"}` : ""}\nLast: ${long(x.last)}"><span class="ao">${esc(x.ao)}</span><span class="n"><b>${fmt(x.n)}</b>${Math.round(pct)}%${x.q ? ` · ${x.q} Q` : ""}</span><span class="wd">${esc(tag(x.ao))}${tag(x.ao) ? " · " : ""}last ${short(x.last)}</span><span class="bar"><i style="width:${pct}%"></i></span></div>` }).join("")
+    + (total ? missed.map(ao => `<div class="at" data-tip="${esc(ao)}\nNo posts in ${esc(scopeLabel())}"><span class="ao">${esc(ao)}</span><span class="n"><b>0</b></span><span class="wd">${esc((SITES.get(ao) || {}).day || "")}</span></div>`).join("") : "");
+  $("amapKey").innerHTML = total ? `<span>Fewer</span>${[1,2,3,4,5,6].map(i => `<i style="background:var(--h${i})"></i>`).join("")}<span>More visits (most: ${fmt(max)})</span>` : "";
+}
+
 function qmap(p, all){
   const qs = all.filter(w => isQ(w, p)), by = new Map();
   qs.forEach(w => { const x = by.get(w.ao) || {n:0, last:0}; x.n++; x.last = Math.max(x.last, w.t); by.set(w.ao, x) });
@@ -586,6 +606,7 @@ $("tblMore").addEventListener("click", () => { TBL.all = !TBL.all; regionTable()
 
 const BOARD_INFO = {
   cal: () => `One square per day. Shaded = posted that day; darker with a number = that many workouts that day; ringed = Q'd${SHOW_QSOURCE ? "; green dot = attended Q Source" : ""}.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}`,
+  amap: () => `Every AO this PAX posted at in the period, with how many times (once per workout), their share of this PAX's posts, Qs there and the latest visit. Tiles are shaded by visits: the most-visited AO is darkest. Dashed tiles are active AOs on the ${CONFIG.tabs.sites} tab (not retired${SHOW_QSOURCE ? ", not Q-Source only" : ""}; special events left out) with no post from this PAX in the period.\nData: ${W(["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","retired"])}`,
   qmap: () => `Every active AO on the ${CONFIG.tabs.sites} tab (not retired${SHOW_QSOURCE ? ", not Q-Source only" : ""}; special events left out), showing whether this PAX has Q'd there, how many times and the last time. All time, not affected by the date range.\nData: ${W(["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
   qsrc: () => `Q-Source sessions this PAX attended in the period, newest first, marked Q when they led. Kept separate from workouts and posts.\nData: ${W(["date","ao","pax","qsource","qqsource"])}`,
   months: () => `Calc: this PAX's posts in each month (from their first post, or across the chosen year).\nData: ${W(["date","pax","post","q"])}`,
