@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="93">
+<meta name="stats-build" content="94">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>PAX Vault</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=93"></script>
+<script src="palette.js?v=94"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=93">
-<link rel="stylesheet" href="palettes.css?v=93">
-<link rel="stylesheet" href="charts.css?v=93">
+<link rel="stylesheet" href="site.css?v=94">
+<link rel="stylesheet" href="palettes.css?v=94">
+<link rel="stylesheet" href="charts.css?v=94">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -106,6 +106,21 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
 .cal .d.s::after{content:"";position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 0 1.5px var(--surface)}
 .cal-key .dot{position:relative}
 .cal-key .dot::after{content:"";position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 0 1.5px var(--surface)}
+/* Where they've posted */
+.amap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.at{display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--muted);background:var(--bg);min-width:0}
+.at .ao{font-weight:600;color:var(--ink);font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.at .n{font:500 12px var(--mono)}
+.at .n b{font:700 26px var(--display);margin-right:4px}
+.at .wd{font-size:12px}
+.at .bar{height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;margin-top:4px}
+.at .bar i{display:block;height:100%;background:currentColor}
+.at[class*=" h"]{border-style:solid}
+.at.h1{background:var(--h1);border-color:var(--h1);color:var(--t1)}.at.h2{background:var(--h2);border-color:var(--h2);color:var(--t2)}.at.h3{background:var(--h3);border-color:var(--h3);color:var(--t3)}
+.at.h4{background:var(--h4);border-color:var(--h4);color:var(--t4)}.at.h5{background:var(--h5);border-color:var(--h5);color:var(--t5)}.at.h6{background:var(--h6);border-color:var(--h6);color:var(--t6)}
+.at[class*=" h"] .ao{color:inherit}
+.amap-key{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.amap-key i{display:inline-block;width:18px;height:12px;border-radius:3px}
 /* Where they've Q'd */
 .qmap-sum{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .qmap-sum b{font-family:var(--display);font-size:40px;line-height:1}
@@ -180,6 +195,13 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
         <div class="qmap" id="qmap"></div>
         <div class="qmap-key"><span><i style="background:var(--h4)"></i>Q'd here (Qs · last time)</span><span><i style="background:var(--bg);border:1px dashed var(--line)"></i>Hasn't Q'd here yet</span></div>
         <p class="sub" id="qmapOther" style="margin:0"></p>
+      </section>
+      <section class="panel">
+        <h2>Where they've posted<span data-info="amap" data-what="Where they've posted"></span></h2>
+        <p class="sub" id="amapSub"></p>
+        <div class="qmap-sum" id="amapSum"></div>
+        <div class="amap" id="amap"></div>
+        <div class="amap-key" id="amapKey"></div>
       </section>
       <section class="panel">
         <h2>Posts per month<span data-info="months" data-what="Posts per month"></span></h2>
@@ -267,12 +289,12 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=93"></script>
-<script src="config.js?v=93"></script>
-<script src="data.js?v=93"></script>
-<script src="site.js?v=93"></script>
-<script src="picker.js?v=93"></script>
-<script src="tower.js?v=93"></script>
-<script src="vault.js?v=93"></script>
+<script src="site-config.js?v=94"></script>
+<script src="config.js?v=94"></script>
+<script src="data.js?v=94"></script>
+<script src="site.js?v=94"></script>
+<script src="picker.js?v=94"></script>
+<script src="tower.js?v=94"></script>
+<script src="vault.js?v=94"></script>
 </body>
 </html>
