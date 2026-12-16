@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="94">
+<meta name="stats-build" content="95">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>PAX Vault</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=94"></script>
+<script src="palette.js?v=95"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=94">
-<link rel="stylesheet" href="palettes.css?v=94">
-<link rel="stylesheet" href="charts.css?v=94">
+<link rel="stylesheet" href="site.css?v=95">
+<link rel="stylesheet" href="palettes.css?v=95">
+<link rel="stylesheet" href="charts.css?v=95">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -115,6 +115,9 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
 .at .wd{font-size:12px}
 .at .bar{height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;margin-top:4px}
 .at .bar i{display:block;height:100%;background:currentColor}
+.at[data-k],.qt[data-k]{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.at[data-k]:hover,.qt[data-k]:hover{box-shadow:0 2px 10px color-mix(in srgb,var(--h4) 25%,transparent)}
+.at[data-k]:focus-visible,.qt[data-k]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .at[class*=" h"]{border-style:solid}
 .at.h1{background:var(--h1);border-color:var(--h1);color:var(--t1)}.at.h2{background:var(--h2);border-color:var(--h2);color:var(--t2)}.at.h3{background:var(--h3);border-color:var(--h3);color:var(--t3)}
 .at.h4{background:var(--h4);border-color:var(--h4);color:var(--t4)}.at.h5{background:var(--h5);border-color:var(--h5);color:var(--t5)}.at.h6{background:var(--h6);border-color:var(--h6);color:var(--t6)}
@@ -151,7 +154,7 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
     <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand></span></div>
     <h1>PAX Vault</h1>
-    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, favorite AOs, special events, Tower Challenge progress and who they post with. Find a PAX, or tap any name on the leaderboards (here or on the Gloom Report). Pick a date range.</p>
+    <p class="lede">Every PAX's record in one place: posts, Qs, Post %, streaks, milestones, where they post and Q, special events, Tower Challenge progress and who they post with. Find a PAX, or tap any name on the leaderboards (here or on the Gloom Report). Pick a date range.</p>
   </header>
 
   <div class="finder">
@@ -209,12 +212,7 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
         <div><div class="cols" id="months"></div><div class="xlab" id="monthsX"></div></div>
       </section>
 
-      <div class="three">
-        <section class="panel">
-          <h2>Favorite AOs<span data-info="aos" data-what="Favorite AOs"></span></h2>
-          <p class="sub">Posts at each AO, with Qs.</p>
-          <div class="hbars" id="aos"></div>
-        </section>
+      <div class="two">
         <section class="panel">
           <h2>By day of week<span data-info="dow" data-what="By day of week"></span></h2>
           <p class="sub">Posts on each weekday.</p>
@@ -289,12 +287,12 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=94"></script>
-<script src="config.js?v=94"></script>
-<script src="data.js?v=94"></script>
-<script src="site.js?v=94"></script>
-<script src="picker.js?v=94"></script>
-<script src="tower.js?v=94"></script>
-<script src="vault.js?v=94"></script>
+<script src="site-config.js?v=95"></script>
+<script src="config.js?v=95"></script>
+<script src="data.js?v=95"></script>
+<script src="site.js?v=95"></script>
+<script src="picker.js?v=95"></script>
+<script src="tower.js?v=95"></script>
+<script src="vault.js?v=95"></script>
 </body>
 </html>

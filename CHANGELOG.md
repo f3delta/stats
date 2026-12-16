@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.56.0 (build 95) - 2026-12-16
+
+- PAX Vault: tap any AO tile for the exact dates.
+    - Where they've posted: every visit in the chosen period, newest first and numbered (#1 = first visit), with the weekday and date, PAX count and who Q'd. It also shows visits per week or month and their all-time posts and Qs there.
+    - Where they've Q'd: every Q at that AO (all time), with the date, PAX count and co-Qs.
+- PAX Vault: removed Favorite AOs (Where they've posted replaces it). By day of week and Workout buddies now share a row.
+
 ## v1.55.0 (build 94) - 2026-12-16
 
 - PAX Vault: new "Where they've posted" map, below "Where they've Q'd". It has a tile for every AO the PAX posted at in the chosen period, shaded darker the more visits, most-visited first.
