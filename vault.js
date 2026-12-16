@@ -1,5 +1,5 @@
 // PAX Vault: one PAX's full record (posts, Qs, Post %, streaks, milestones,
-// calendar, favorite AOs, buddies, special events, Q history, workout log),
+// calendar, where they post and Q, buddies, special events, Q history, workout log),
 // region leaderboards, region tables (All PAX, Kotter, Q Kotter, Q Source, AOs,
 // Tower Challenge) and each PAX's Tower Challenge progress (Tower Data tab + Sites Challenge).
 // Uses only the configured workout data (date, AO, PAX, post, Q, FNG, QSource,
@@ -230,8 +230,6 @@ function profile(p){
   qmap(p, all);
   aomap(p, list);
   monthChart(p, list);
-  hbars($("aos"), Object.entries(aoCount).sort((a,b) => b[1]-a[1]).slice(0, 10).map(([name,posts]) => ({name, posts, qs:qList.filter(w => w.ao === name).length})),
-    r => r.posts, r => `<b>${r.posts}</b>${r.qs ? ` · ${r.qs} Q` : ""}`);
   hbars($("dow"), DOW_ORDER.map(d => ({name:DOW_FULL[d], posts:list.filter(w => w.dow === d).length})).filter(r => r.posts),
     r => r.posts, r => `<b>${r.posts}</b> · ${Math.round(r.posts/list.length*100)}%`);
   const bud = new Map(); list.forEach(w => w.pax.forEach(x => { if (x !== p) bud.set(x, (bud.get(x)||0) + 1) }));
@@ -400,13 +398,40 @@ function aomap(p, list){
   const went = [...by].map(([ao, x]) => ({ao, ...x})).sort((a, b) => b.n - a.n || b.last - a.last || a.ao.localeCompare(b.ao));
   const missed = active.filter(ao => !by.has(ao)).sort((a, b) => a.localeCompare(b));
   const been = active.filter(ao => by.has(ao)).length;
-  $("amapSub").textContent = total ? `${fmt(total)} post${total === 1 ? "" : "s"} at ${went.length} AO${went.length === 1 ? "" : "s"} in ${scopeLabel()}. The darker the tile, the more visits; the line is the share of their posts.${missed.length ? " Dashed tiles are active AOs they haven't posted at in this period." : ""}` : `No posts in ${scopeLabel()}.`;
+  $("amapSub").textContent = total ? `${fmt(total)} post${total === 1 ? "" : "s"} at ${went.length} AO${went.length === 1 ? "" : "s"} in ${scopeLabel()}. The darker the tile, the more visits; the line is the share of their posts. Tap a tile for every visit.${missed.length ? " Dashed tiles are active AOs they haven't posted at in this period." : ""}` : `No posts in ${scopeLabel()}.`;
   $("amapSum").innerHTML = active.length && total ? `<b>${been}<span style="font-size:22px;color:var(--muted)"> / ${active.length}</span></b>${pbar(been / active.length * 100)}<span class="sub" style="margin:0">active AOs visited</span>` : "";
   $("amap").innerHTML = went.map(x => { const pct = x.n / total * 100;
-      return `<div class="at ${shade(x.n)}" data-tip="${esc(x.ao)}\n${x.n} post${x.n === 1 ? "" : "s"} (${Math.round(pct)}% of theirs)${x.q ? ` · ${x.q} Q${x.q === 1 ? "" : "s"}` : ""}\nLast: ${long(x.last)}"><span class="ao">${esc(x.ao)}</span><span class="n"><b>${fmt(x.n)}</b>${Math.round(pct)}%${x.q ? ` · ${x.q} Q` : ""}</span><span class="wd">${esc(tag(x.ao))}${tag(x.ao) ? " · " : ""}last ${short(x.last)}</span><span class="bar"><i style="width:${pct}%"></i></span></div>` }).join("")
-    + (total ? missed.map(ao => `<div class="at" data-tip="${esc(ao)}\nNo posts in ${esc(scopeLabel())}"><span class="ao">${esc(ao)}</span><span class="n"><b>0</b></span><span class="wd">${esc((SITES.get(ao) || {}).day || "")}</span></div>`).join("") : "");
+      return `<div class="at ${shade(x.n)}"${kdCard(x.ao, x.ao, `${x.n} post${x.n === 1 ? "" : "s"}`)}><span class="ao">${esc(x.ao)}</span><span class="n"><b>${fmt(x.n)}</b>${Math.round(pct)}%${x.q ? ` · ${x.q} Q` : ""}</span><span class="wd">${esc(tag(x.ao))}${tag(x.ao) ? " · " : ""}last ${short(x.last)}</span><span class="bar"><i style="width:${pct}%"></i></span></div>` }).join("")
+    + (total ? missed.map(ao => `<div class="at"${kdCard(ao, ao, "no posts")}><span class="ao">${esc(ao)}</span><span class="n"><b>0</b></span><span class="wd">${esc((SITES.get(ao) || {}).day || "")}</span></div>`).join("") : "");
   $("amapKey").innerHTML = total ? `<span>Fewer</span>${[1,2,3,4,5,6].map(i => `<i style="background:var(--h${i})"></i>`).join("")}<span>More visits (most: ${fmt(max)})</span>` : "";
 }
+
+// Tap an AO tile (Where they've posted / Where they've Q'd) for every visit or Q there, with the date
+function aoVisits(ao, qOnly){
+  if (!WHO) return;
+  const p = WHO, all = PAX.get(p) || [], here = all.filter(w => w.ao === ao), list = qOnly ? here.filter(w => isQ(w, p)) : here.filter(inScope);
+  const num = new Map(list.map((w, i) => [w, i + 1]));
+  const others = w => w.qs.filter(x => x !== p);
+  const qCell = w => isQ(w, p) ? `<b style="color:var(--ink)">${esc(p)}</b>${others(w).length ? ` + ${esc(others(w).join(", "))}` : ""}` : esc(w.qs.join(", ")) || "–";
+  const site = SITES.get(ao) || {}, when = [site.day, site.city].filter(Boolean).join(" · ");
+  const n = list.length, word = qOnly ? "Q" : "post";
+  let bars = null;
+  if (n){ const a = qOnly ? list[0].t : Math.max(scopeRange().a, all[0].t), b = qOnly ? lastT() : Math.min(scopeRange().b, lastT());
+    if (b >= a) bars = {name: qOnly ? "Qs" : "Visits", rows: kdBuckets(a, b).rows.map(r => ({...r, v: list.filter(w => w.t >= r.a && w.t <= r.b).length}))} }
+  const allHere = here.length, qsHere = here.filter(w => isQ(w, p)).length;
+  kdOpen({title: `${ao} · ${p}`,
+    range: qOnly ? `All time · as of ${long(lastT())}` : isAll() ? `All time · ${long(WORKOUTS[0].t)} – ${long(lastT())}` : kdRange(CUR),
+    desc: qOnly ? `Every workout ${p} has led at ${ao}${when ? ` (${when})` : ""}, newest first. Co-Qs are listed with each one.`
+                : `Every workout ${p} posted at ${ao}${when ? ` (${when})` : ""} in ${scopeLabel()}, newest first, with who Q'd and how many PAX were there.`,
+    value: `${fmt(n)} ${word}${n === 1 ? "" : "s"}`,
+    change: qOnly ? `${fmt(allHere)} post${allHere === 1 ? "" : "s"} here all time` : `${fmt(qsHere)} Q${qsHere === 1 ? "" : "s"} · ${fmt(allHere)} post${allHere === 1 ? "" : "s"} here all time`,
+    bars,
+    secs: kdSec(qOnly ? "Every Q here" : "Every visit", n ? (qOnly ? `First Q here: ${long(list[0].t)}.` : `First visit in the range: ${long(list[0].t)}. Latest: ${long(list[n - 1].t)}.`) : "",
+      kdTable([["#", w => num.get(w)], ["Date", w => `${DOW[w.dow]} ${long(w.t)}`, "l"], ["PAX", w => w.n], [qOnly ? "Co-Qs" : "Q", w => qOnly ? (esc(others(w).join(", ")) || "–") : qCell(w), "l"]],
+        list.slice().reverse(), qOnly ? `${esc(p)} hasn't Q'd at ${esc(ao)} yet.` : `No posts at ${esc(ao)} in ${esc(scopeLabel())}.`))});
+}
+kdBind($("amap"), ao => aoVisits(ao, false));
+kdBind($("qmap"), ao => aoVisits(ao, true));
 
 function qmap(p, all){
   const qs = all.filter(w => isQ(w, p)), by = new Map();
@@ -415,9 +440,9 @@ function qmap(p, all){
   const tiles = active.map(([ao,v]) => ({ao, v, ...(by.get(ao) || {n:0, last:null})}))
     .sort((a,b) => (b.n > 0) - (a.n > 0) || (b.last || 0) - (a.last || 0) || a.ao.localeCompare(b.ao));
   const done = tiles.filter(x => x.n).length, lastQ = qs.length ? qs[qs.length-1] : null;
-  $("qmapSub").textContent = active.length ? `All time, at the region's ${active.length} active AOs.${lastQ ? ` Last Q: ${lastQ.ao}, ${long(lastQ.t)} (${fmt(lastT() - lastQ.t)} days before the latest workout).` : " No Qs yet."}` : "Needs the Sites tab.";
+  $("qmapSub").textContent = active.length ? `All time, at the region's ${active.length} active AOs. Tap a tile for every Q there.${lastQ ? ` Last Q: ${lastQ.ao}, ${long(lastQ.t)} (${fmt(lastT() - lastQ.t)} days before the latest workout).` : " No Qs yet."}` : "Needs the Sites tab.";
   $("qmapSum").innerHTML = active.length ? `<b>${done}<span style="font-size:22px;color:var(--muted)"> / ${active.length}</span></b>${pbar(done/active.length*100)}<span class="sub" style="margin:0">AOs Q'd</span>` : "";
-  $("qmap").innerHTML = tiles.map(x => `<div class="qt${x.n ? " yes" : ""}" data-tip="${esc(x.ao)}\n${x.n ? `${x.n} Q${x.n===1?"":"s"} · last ${long(x.last)}` : "Hasn't Q'd here yet"}"><span class="ao">${esc(x.ao)}</span><span class="wd">${esc([x.v.day, x.v.city].filter(Boolean).join(" · "))}</span><span class="n">${x.n ? `<b>${x.n}</b>Q${x.n===1?"":"s"}</span><span class="wd">Last Q'd ${long(x.last)}` : "Not Q'd yet"}</span></div>`).join("");
+  $("qmap").innerHTML = tiles.map(x => `<div class="qt${x.n ? " yes" : ""}"${kdCard(x.ao, x.ao, x.n ? `${x.n} Q${x.n===1?"":"s"}` : "no Qs yet")}><span class="ao">${esc(x.ao)}</span><span class="wd">${esc([x.v.day, x.v.city].filter(Boolean).join(" · "))}</span><span class="n">${x.n ? `<b>${x.n}</b>Q${x.n===1?"":"s"}</span><span class="wd">Last Q'd ${long(x.last)}` : "Not Q'd yet"}</span></div>`).join("");
   const other = [...by].filter(([ao]) => !active.some(([a]) => a === ao)).sort((a,b) => b[1].last - a[1].last);
   $("qmapOther").textContent = other.length ? `Also Q'd at (retired AOs and special events): ${other.map(([ao,x]) => `${ao} (${x.n}, last ${short(x.last)} ’${String(dOf(x.last).getUTCFullYear()).slice(2)})`).join(", ")}.` : "";
 }
@@ -610,7 +635,6 @@ const BOARD_INFO = {
   qmap: () => `Every active AO on the ${CONFIG.tabs.sites} tab (not retired${SHOW_QSOURCE ? ", not Q-Source only" : ""}; special events left out), showing whether this PAX has Q'd there, how many times and the last time. All time, not affected by the date range.\nData: ${W(["date","ao","pax","post","q"])}; ${colsUsed("sites",["ao","day","city","retired","qsourceOnly"])}`,
   qsrc: () => `Q-Source sessions this PAX attended in the period, newest first, marked Q when they led. Kept separate from workouts and posts.\nData: ${W(["date","ao","pax","qsource","qqsource"])}`,
   months: () => `Calc: this PAX's posts in each month (from their first post, or across the chosen year).\nData: ${W(["date","pax","post","q"])}`,
-  aos: () => `Calc: this PAX's posts at each AO (top 10), and how many of those they Q'd.\nData: ${W(["ao","pax","post","q"])}`,
   dow: () => `Calc: this PAX's posts by weekday of the workout date, and the share of their posts.\nData: ${W(["date","pax","post"])}`,
   buddies: () => `Calc: for every workout this PAX posted at, count the other PAX there; top 10 with the share of this PAX's workouts they shared.\nData: ${W(["date","ao","pax","post"])}`,
   ms: () => `Post milestones (1st, 25, 50, 100, …) and Q milestones (1st, 10, 25, …) from all of this PAX's data, with the AO and date each was reached, plus the next one to go.\nData: ${W(["date","ao","pax","post","q"])}`,
