@@ -117,7 +117,7 @@ Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `
 - **Posts by month** against the even pace for the posts goal, and the **1st F events** with the ones they attended ticked.
 - **Standings:** everyone who has posted in the challenge year, most complete first (downrange PAX and 2.0s left out); tap a name to see their progress.
 
-Link straight to a PAX with `challenge.html#pax=Name`. The Gloom Report's Tower Challenge names open here too.
+Link straight to a PAX with `challenge.html#pax=Name`. Tapping a PAX's row in the Gloom Report's Tower Challenge standings opens here too.
 
 ## Q-Source Matrix
 

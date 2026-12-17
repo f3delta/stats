@@ -310,7 +310,7 @@ function towerBoard(){
   const shown = twAll ? rows : rows.slice(0, TW_ROWS);
   const link = n => `<a class="namebtn" href="challenge.html#${new URLSearchParams({pax:n})}">${esc(n)}</a>`;
   const SHORT = {"Posts":"Posts", "Qs":"Qs", "Q Source":"Q Source", "Q Source Qs":"QS Qs", "1st F events":"1st F"};
-  $("twList").innerHTML = shown.map((r,i) => `<li class="tw${r.pct >= 100 ? " done" : ""}"><span class="rank">${i+1}.</span><span class="who">${link(r.name)}</span>
+  $("twList").innerHTML = shown.map((r,i) => `<li class="tw${r.pct >= 100 ? " done" : ""}" data-pax="${esc(r.name)}"><span class="rank">${i+1}.</span><span class="who">${link(r.name)}</span>
       <span class="pct" data-tip="${esc(r.name)}\n${r.parts.map(x => `${x.label}: ${fmt(x.value)} of ${fmt(x.goal)}`).join("\n")}">${`<span class="pbar"><i style="width:${Math.min(100, r.pct)}%"></i></span>`}<b>${Math.floor(r.pct)}%</b></span>
       <span class="goals">${r.parts.map(x => `<span class="g${x.ratio >= 1 ? " ok" : ""}" style="--p:${Math.round(x.ratio*100)}%">${SHORT[x.label] || "Sites"} <b>${fmt(x.value)}/${fmt(x.goal)}</b></span>`).join("")}</span></li>`).join("")
     || `<li class="tw"><span></span><span class="empty">No posts in ${G.year} yet.</span></li>`;
@@ -318,6 +318,9 @@ function towerBoard(){
   $("twMore").textContent = twAll ? `Show the top ${TW_ROWS}` : `Show all ${fmt(rows.length)} PAX`;
 }
 $("twMore").addEventListener("click", () => { twAll = !twAll; towerBoard() });
+// Tapping anywhere on a PAX's row opens the Challenge page with them picked
+$("twList").addEventListener("click", e => { const li = e.target.closest("li[data-pax]"); if (!li || e.target.closest("a, .info")) return;
+  location.href = "challenge.html#" + new URLSearchParams({pax: li.dataset.pax}) });
 
 // FNG's: PAX marked as an FNG (the workout data's FNG column) on a post in the range, newest first
 function newPax(){

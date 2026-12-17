@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.57.1 (build 98) - 2026-12-17
+
+- Gloom Report › Tower Challenge: tapping anywhere on a PAX's row (their chips, bar or %), not just the name, opens the Challenge page with that PAX picked.
+
 ## v1.57.0 (build 97) - 2026-12-16
 
 - New **Challenge** page (tab after PAX Vault, shown only when a challenge is set up). Pick a PAX to see the current challenge in full: the goals, days left, their rank and challenge %, a card per goal with what's left, the weekly pace needed and whether they're on pace, a tile per challenge site with visits, posts by month against the pace, and the 1st F events they've attended. Tap a goal or a site for every post, visit, Q, Q-Source session or event that counts. The standings list everyone in the challenge year; tap a name to switch. No date range: the challenge sets the period.
